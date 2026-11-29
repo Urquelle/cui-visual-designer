@@ -76,3 +76,4 @@ Standalone VS Code custom editor extension for `*.cui.json` files (managed with 
 
 - Repository VCS is Jujutsu (`jj`), not Git.
 - Generated build artifacts (`build/`, `media/designer.wasm`, `media/runtime.js`, `*.vsix`) are ignored and rebuilt from pinned `cui.json`.
+- Always keep an `## [Unreleased]` section at the top of `CHANGELOG.md` updated with all notable changes (Added / Changed / Fixed) since the last release; on release, promote it to `## [<version>] - YYYY-MM-DD` so `.github/workflows/release.yml` publishes those notes directly into the GitHub Release via `scripts/release-notes.js`.

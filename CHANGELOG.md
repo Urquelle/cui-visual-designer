@@ -2,6 +2,11 @@
 
 All notable changes to **CUI Visual Designer** are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- **Release workflow resilience & notes:** GitHub Releases now use the matching version section from `CHANGELOG.md` (`scripts/release-notes.js`) as release notes and still run when `Publish to VS Code Marketplace` fails (as long as build, tests, and VSIX packaging succeeded).
+
 ## [1.1.0] - 2026-11-29
 
 ### Added
