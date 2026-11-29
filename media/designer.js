@@ -182,7 +182,12 @@ function frame(now) {
     c.style.cursor = CURSORS[x.inst_cursor(inst)] || 'default';
     for (let e; (e = x.dsg_take_event()) >= 0;) reportEvent(order[e]);
   } else {
-    while (x.dsg_take_event() >= 0) { /* design mode: no input reaches the preview */ }
+    while (x.dsg_take_event() >= 0) { /* design mode: suppress preview events */ }
+    if (doc && lastOverlayPt) {
+      const [px, py] = lastOverlayPt;
+      if (drag && drag.active) dropHint = dropAt(px, py, drag.node);
+      else if (!drag) { const h = hit(px, py, false); hovered = h ? h.id : null; }
+    }
   }
   drawOverlay();
   const animating = !!x.inst_needs_redraw(inst);
@@ -199,6 +204,33 @@ function rectOf(n) {
   return { x: f[0], y: f[1], w: f[2], h: f[3] };
 }
 
+function clipRect(a, b) {
+  const x0 = Math.max(a.x, b.x), y0 = Math.max(a.y, b.y);
+  const x1 = Math.min(a.x + a.w, b.x + b.w), y1 = Math.min(a.y + a.h, b.y + b.h);
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
+function scrollClipOf(n, includeSelf = false) {
+  let clip = null;
+  for (let cur = n, p = includeSelf ? n : parentOf.get(n.id); p; cur = p, p = parentOf.get(cur.id)) {
+    if (cur !== p) {
+      const sp = specOf(cur);
+      if (sp && (sp.modal || sp.popover)) break;
+    }
+    if (p.type === 'scroll') {
+      const pr = rectOf(p);
+      if (pr) { clip = clip ? clipRect(clip, pr) : pr; if (!clip) return false; }
+    }
+  }
+  return clip;
+}
+function visibleRectOf(n) {
+  const r = rectOf(n);
+  if (!r) return null;
+  const clip = scrollClipOf(n, false);
+  if (clip === false) return null;
+  return clip ? clipRect(r, clip) : r;
+}
+
 // ---------------------------------------------------------------- overlay
 
 function box(r, cls, tag) {
@@ -208,23 +240,28 @@ function box(r, cls, tag) {
   return b;
 }
 let dropHint = null;   // { parent, at, line: {x, y, w, h} } while dragging
+let lastOverlayPt = null;
 function drawOverlay() {
   const o = $('#overlay');
   o.replaceChildren();
   for (const n of order) {
-    if (isContainer(n) && n.children.length === 0) { const r = rectOf(n); if (r) o.append(box(r, 'empty')); }
+    if (isContainer(n) && n.children.length === 0) { const r = visibleRectOf(n); if (r) o.append(box(r, 'empty')); }
   }
   if (dropHint) {
-    const r = rectOf(dropHint.parent);
+    const r = visibleRectOf(dropHint.parent);
     if (r) o.append(box(r, 'target'));
-    const l = dropHint.line, d = el('div', { class: 'drop' });
-    Object.assign(d.style, { left: l.x + 'px', top: l.y + 'px', width: l.w + 'px', height: l.h + 'px' });
-    o.append(d);
+    const clip = scrollClipOf(dropHint.parent, true);
+    const l = clip === false ? null : clip ? clipRect(dropHint.line, clip) : dropHint.line;
+    if (l) {
+      const d = el('div', { class: 'drop' });
+      Object.assign(d.style, { left: l.x + 'px', top: l.y + 'px', width: l.w + 'px', height: l.h + 'px' });
+      o.append(d);
+    }
   }
   const h = hovered && hovered !== selected && nodeById(hovered);
-  if (h) { const r = rectOf(h); if (r) o.append(box(r, 'hover')); }
+  if (h) { const r = visibleRectOf(h); if (r) o.append(box(r, 'hover')); }
   const s = selected && nodeById(selected);
-  if (s) { const r = rectOf(s); if (r) o.append(box(r, 'sel', label(s))); }
+  if (s) { const r = visibleRectOf(s); if (r) o.append(box(r, 'sel', label(s))); }
 }
 
 function label(n) {
@@ -243,7 +280,9 @@ function hit(px, py, containers, skip) {
   let best = null, bestDepth = -1;
   const visit = (n, depth) => {
     if (skip && n === skip) return;
-    if ((!containers || isContainer(n)) && pointIn(rectOf(n), px, py) && depth >= bestDepth) { best = n; bestDepth = depth; }
+    const r = rectOf(n);
+    if ((!containers || isContainer(n)) && pointIn(r, px, py) && depth >= bestDepth) { best = n; bestDepth = depth; }
+    if (n.type === 'scroll' && r && !pointIn(r, px, py)) return;
     for (const c of n.children || []) visit(c, depth + 1);
   };
   visit(root, 0);
@@ -315,8 +354,9 @@ window.addEventListener('pointermove', (e) => {
   const r = $('#overlay').getBoundingClientRect();
   if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
     const [px, py] = overlayPos(e);
+    lastOverlayPt = [px, py];
     dropHint = dropAt(px, py, drag.node);
-  } else dropHint = null;
+  } else { lastOverlayPt = null; dropHint = null; }
   drawOverlay();
 });
 window.addEventListener('pointerup', () => {
@@ -346,23 +386,50 @@ window.addEventListener('pointerup', () => {
 
 // ---------------------------------------------------------------- design mode input
 
+function forwardWheel(elem, e) {
+  if (!inst) return;
+  const k = e.deltaMode === 1 ? 1 : e.deltaMode === 2 ? 10 : 1 / 100;
+  let dx = -e.deltaX * k, dy = -e.deltaY * k;
+  if (e.shiftKey && !e.deltaX) { dx = dy; dy = 0; }
+  const [px, py] = toPoints(elem, e);
+  x.inst_mouse_move(inst, px, py);
+  x.inst_scroll(inst, dx, dy);
+  // Build without painting so inst_scroll_consumed reports whether a scrollable
+  // area inside the scene took the wheel; otherwise let #stage scroll.
+  x.inst_frame(inst, 0, 0);
+  const consumed = !!x.inst_scroll_consumed(inst);
+  if (mode === 'design') {
+    while (x.dsg_take_event() >= 0) { /* design mode: suppress preview events */ }
+    x.inst_mouse_leave(inst);
+  }
+  if (consumed) e.preventDefault();
+  poke();
+}
+
 function bindOverlay() {
   const o = $('#overlay');
   o.addEventListener('pointermove', (e) => {
-    if (drag) return;
     const [px, py] = overlayPos(e);
+    lastOverlayPt = [px, py];
+    if (drag) return;
     const h = hit(px, py, false);
     const id = h ? h.id : null;
     if (id !== hovered) { hovered = id; drawOverlay(); }
   });
-  o.addEventListener('pointerleave', () => { if (hovered) { hovered = null; drawOverlay(); } });
+  o.addEventListener('pointerleave', () => { lastOverlayPt = null; if (hovered) { hovered = null; drawOverlay(); } });
   o.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const [px, py] = overlayPos(e);
+    lastOverlayPt = [px, py];
     const n = hit(px, py, false) || doc.root;
     select(n.id);
     if (n !== doc.root) startDrag(e, { node: n });
   });
+  o.addEventListener('wheel', (e) => {
+    if (mode !== 'design') return;
+    lastOverlayPt = overlayPos(e);
+    forwardWheel(o, e);
+  }, { passive: false });
 }
 
 function select(id) {
@@ -440,8 +507,7 @@ function bindCanvas() {
   c.addEventListener('pointerleave', () => { x.inst_mouse_leave(inst); poke(); });
   c.addEventListener('wheel', (e) => {
     if (mode !== 'test') return;
-    const k = e.deltaMode === 1 ? 1 : e.deltaMode === 2 ? 10 : 1 / 100;
-    x.inst_mouse_move(inst, ...pos(e)); x.inst_scroll(inst, -e.deltaX * k, -e.deltaY * k); poke(); e.preventDefault();
+    forwardWheel(c, e);
   }, { passive: false });
   c.addEventListener('paste', (e) => {
     if (mode !== 'test') return;
@@ -465,6 +531,7 @@ function reportEvent(n) {
 
 function setMode(m) {
   mode = m;
+  lastOverlayPt = null;
   document.body.classList.toggle('test', m === 'test');
   document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
   x.dsg_set_design_mode(m === 'design' ? 1 : 0);
