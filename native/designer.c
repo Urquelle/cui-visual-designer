@@ -2786,14 +2786,14 @@ static void dsg_event(int i) {
     if (dsg_event_count < DSG_MAX_EVENTS) dsg_events[dsg_event_count++] = i;
 }
 
-/* A button's "opens" and "closes": the state field/id of a dialog, sheet, command palette, toast or popover. */
+/* A button's "opens" and "closes": the state field/id of a dialog, sheet, command palette, file picker, veil, toast or popover. */
 static void dsg_open_by_field(const dsg_node *n, const char *key, bool open) {
     const char *field = dsg_opt(n, key);
     if (!field) return;
     for (int k = 0; k < dsg_node_count; k++) {
         dsg_kind kind = dsg_nodes[k].kind;
         if (strcmp(dsg_str(&dsg_nodes[k], "bind"), field) != 0) continue;
-        if (kind == DSG_DIALOG || kind == DSG_SHEET || kind == DSG_COMMAND_PALETTE || kind == DSG_TOAST)
+        if (kind == DSG_DIALOG || kind == DSG_SHEET || kind == DSG_COMMAND_PALETTE || kind == DSG_TOAST || kind == DSG_FILE_PICKER || kind == DSG_VEIL)
             dsg_nodes[k].on = open;
         else if ((kind == DSG_POPOVER || kind == DSG_CONFIRM_POPOVER) && dsg_last_ui) {
             if (open) cui_popover_open(dsg_last_ui, field);

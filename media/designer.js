@@ -256,7 +256,8 @@ function openModal() {
   return top;
 }
 
-const axisOf = (n) => n.type === 'row' || n.type === 'dialog_footer' || n.type === 'button_group' || (n.type === 'card' && n.props.dir === 'row') || (n.type === 'split' && !n.props.vertical) ? 'x'
+const HORIZ_CONTAINERS = new Set(['row', 'dialog_footer', 'button_group', 'title_bar', 'menu_bar', 'toolbar', 'toolbar_group', 'status_bar', 'dock', 'kanban', 'carousel']);
+const axisOf = (n) => HORIZ_CONTAINERS.has(n.type) || (n.type === 'card' && n.props.dir === 'row') || (n.type === 'split' && !n.props.vertical) ? 'x'
   : n.type === 'grid' ? 'grid' : 'y';
 
 // Where a drop at the point would go: the container and the index among its children.
@@ -629,11 +630,25 @@ function renderOutline() {
   row(doc.root, 0);
 }
 
+let lastCode = null;
 function renderCode() {
   try {
     const g = generate(doc, baseName());
+    lastCode = g;
     $('#code').textContent = `/* ${g.headerName} */\n${g.header}\n/* ${g.sourceName} */\n${g.source}`;
-  } catch (e) { $('#code').textContent = String(e); }
+  } catch (e) { lastCode = null; $('#code').textContent = String(e); }
+}
+
+async function copyCode(part) {
+  if (!lastCode) return;
+  const text = part === 'h' ? lastCode.header : part === 'c' ? lastCode.source : $('#code').textContent;
+  const what = part === 'h' ? lastCode.headerName : part === 'c' ? lastCode.sourceName : `${lastCode.headerName} + ${lastCode.sourceName}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    status(`Copied <b>${esc(what)}</b> to clipboard.`);
+  } catch (e) {
+    status(`Could not copy to clipboard: ${esc(e.message || String(e))}`);
+  }
 }
 
 function field(prop, n) {
@@ -741,8 +756,11 @@ function bindToolbar() {
   document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach((k) => k.classList.toggle('on', k === b));
     $('#props').hidden = b.dataset.tab !== 'props';
-    $('#code').hidden = b.dataset.tab !== 'code';
+    $('#code-pane').hidden = b.dataset.tab !== 'code';
   }));
+  $('#copy-h')?.addEventListener('click', () => copyCode('h'));
+  $('#copy-c')?.addEventListener('click', () => copyCode('c'));
+  $('#copy-all')?.addEventListener('click', () => copyCode('all'));
 }
 
 // ---------------------------------------------------------------- start

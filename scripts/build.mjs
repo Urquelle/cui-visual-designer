@@ -100,7 +100,7 @@ async function main() {
 
   const cflags = [
     '--target=wasm32',
-    '-O2',
+    '-Os',
     '-std=c99',
     '-g0',
     '-mbulk-memory',

@@ -6,6 +6,20 @@
   "publisher": "urquelle",
   "license": "MIT",
   "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#181818",
+    "theme": "dark"
+  },
+  "keywords": [
+    "cui",
+    "c99",
+    "gui",
+    "ui-designer",
+    "visual-designer",
+    "code-generator",
+    "immediate-mode",
+    "wasm"
+  ],
   "preview": true,
   "repository": {
     "type": "git",
@@ -48,13 +62,19 @@
           "description": "Write <name>.ui.h and <name>.ui.c next to a design whenever it is saved."
         }
       }
-    }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": "*.cui.json",
+        "url": "./schemas/cui.schema.json"
+      }
+    ]
   },
   "scripts": {
     "fetch-cui": "node scripts/cui.js",
     "build": "node scripts/build.mjs",
     "vscode:prepublish": "npm run build",
     "package": "npx --yes @vscode/vsce package",
-    "test": "node test/codegen.test.js && node --no-warnings test/fidelity.mjs && node test/palette.test.js && node test/extension.test.js && node --no-warnings test/smoke.mjs"
+    "test": "node test/parity.test.js && node test/codegen.test.js && node --no-warnings test/fidelity.mjs && node test/palette.test.js && node test/extension.test.js && node --no-warnings test/smoke.mjs"
   }
 }
