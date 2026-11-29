@@ -1,0 +1,104 @@
+name: Release & Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build, test and package without publishing to the VS Code Marketplace'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, verify and publish extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify version and tag
+        id: meta
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "vsix=cui-visual-designer-${VERSION}.vsix" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            EXPECTED="v${VERSION}"
+            if [ "${{ github.ref_name }}" != "${EXPECTED}" ]; then
+              echo "::error::Tag '${{ github.ref_name }}' does not match package.json version '${VERSION}' (expected '${EXPECTED}')."
+              exit 1
+            fi
+          fi
+
+      - name: Install clang and LLVM tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm
+          echo "$(ls -d /usr/lib/llvm-*/bin | sort -V | tail -1)" >> "$GITHUB_PATH"
+
+      - name: Cache pinned CUI sources
+        uses: actions/cache@v4
+        with:
+          path: build/cui
+          key: cui-${{ hashFiles('cui.json') }}
+
+      - name: Build preview WASM module
+        run: npm run build
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Package VSIX
+        run: |
+          npx --yes @vscode/vsce package \
+            --baseImagesUrl "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}" \
+            --out "${{ steps.meta.outputs.vsix }}"
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cui-visual-designer-${{ steps.meta.outputs.version }}
+          path: ${{ steps.meta.outputs.vsix }}
+          retention-days: 30
+
+      - name: Publish to VS Code Marketplace
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "${VSCE_PAT}" ]; then
+            echo "::error::Secret VSCE_PAT is not set. Add an Azure DevOps Personal Access Token with Marketplace (Manage) scope in GitHub repository secrets."
+            exit 1
+          fi
+          npx --yes @vscode/vsce publish \
+            --packagePath "${{ steps.meta.outputs.vsix }}" \
+            --pat "${VSCE_PAT}"
+
+      - name: Create GitHub Release
+        if: ${{ github.ref_type == 'tag' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" "${{ steps.meta.outputs.vsix }}" --clobber
+          else
+            gh release create "${{ github.ref_name }}" "${{ steps.meta.outputs.vsix }}" \
+              --title "${{ github.ref_name }}" \
+              --generate-notes
+          fi
