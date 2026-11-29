@@ -3,7 +3,7 @@
   "displayName": "CUI Visual Designer",
   "description": "Visual UI designer for CUI: build CUI interfaces with drag and drop, live WebAssembly preview, and instant C99 code generation.",
   "version": "1.0.0",
-  "publisher": "urquelle",
+  "publisher": "Urquelle",
   "license": "MIT",
   "icon": "icon.png",
   "galleryBanner": {
