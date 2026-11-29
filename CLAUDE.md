@@ -64,7 +64,7 @@ Requires Node.js, `clang` (`wasm32` target), `wasm-ld`, and `tar`. The pinned CU
 
 ```sh
 npm run build      # fetch pinned CUI (if needed) and build media/designer.wasm + media/runtime.js
-npm test           # parity, codegen, fidelity, palette, extension, and smoke tests
+npm test           # parity, codegen, fidelity, palette, outline, presets, extension, scroll, and smoke tests
 npm run package    # build .vsix via @vscode/vsce
 ```
 

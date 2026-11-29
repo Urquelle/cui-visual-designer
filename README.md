@@ -103,7 +103,7 @@ To package and install locally:
 
 ```sh
 npm run package
-code --install-extension cui-visual-designer-1.0.0.vsix
+code --install-extension cui-visual-designer-1.1.0.vsix
 ```
 
 To publish a release automatically to the VS Code Marketplace, bump `version` in `package.json`, push to GitHub, and create the matching tag `v<version>` (requires the `VSCE_PAT` repository secret; see `docs/ci-cd.md`).
@@ -132,11 +132,14 @@ To work on the webview without VS Code, `node test/serve.js` serves it at http:/
 ```sh
 npm test
 # or individually:
-node test/parity.test.js           # 1:1 JS <-> C <-> JSON schema parity, valid icons, 100% sample coverage
+node test/parity.test.js           # 1:1 JS <-> C <-> JSON schema & CUI header parity (icons, colors, spinner styles), 100% sample coverage
 node test/codegen.test.js          # every sample's generated C compiles (clang -Wall -Wextra -Werror) + generateNode tests
 node test/fidelity.mjs             # every sample's generated C, compiled to wasm, matches the live preview byte for byte
 node test/palette.test.js          # palette search, ranking, group filter, and webview markup tests
+node test/outline.test.js          # outline tree filtering, ancestor context, and markup tests
+node test/presets.test.js          # preview viewport presets, matching, and schema bounds tests
 node test/extension.test.js        # extension activation, webview HTML/CSP, edits both ways, generate on save, layout prefs
+node test/scroll.test.mjs          # design-mode scene scrolling, clipping, outline filter, and preset integration tests
 node test/smoke.mjs                # preview module builds a tree, reports rectangles, and renders pixels
 ```
 

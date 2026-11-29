@@ -2,12 +2,16 @@
 
 All notable changes to **CUI Visual Designer** are documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-11-29
 
 ### Added
-- **Outline search filter:** Filter the outline tree by node ID, C type, component title, group, state field, text/label, or handler name (`Ctrl+F` / `Cmd+F`), preserving ancestor context rows with `↑`/`↓`/`Enter`/`Esc` keyboard navigation and live match counter.
-- **Preview size presets:** Quick viewport size selector in the toolbar (*Mobile 390×844*, *Dialog 480×360*, *Compact 640×480*, *Tablet 768×1024*, *Window 960×640*, *Desktop 1280×800*, *Wide 1440×900*, plus automatic *Custom* sync with manual `W`/`H` edits).
+- **Design-mode scene scrolling:** Scrollable CUI scenes and nested `scroll` containers can now be scrolled with the mouse wheel directly in *Design* mode, with scroll-aware hit testing and overlay clipping (`test/scroll.test.mjs`).
+- **Outline search filter:** Filter the outline tree by node ID, C type, component title, group, state field, text/label, or handler name (`Ctrl+F` / `Cmd+F`), preserving ancestor context rows with `↑`/`↓`/`Enter`/`Esc` keyboard navigation and live match counter (`test/outline.test.js`).
+- **Preview size presets:** Quick viewport size selector in the toolbar (*Mobile 390×844*, *Dialog 480×360*, *Compact 640×480*, *Tablet 768×1024*, *Window 960×640*, *Desktop 1280×800*, *Wide 1440×900*, plus automatic *Custom* sync with manual `W`/`H` edits, `test/presets.test.js`).
 - **Full CUI `40a53ba` color & spinner parity:** Added all 7 newer semantic `CUI_COLOR_*` tokens (`surface_raised`, `border_subtle`, `border_strong`, `accent_strong`, `accent_foreground`, `hover`, `scrim`) and all 7 newer `cui_spinner_style` styles (`fill_drain`, `upload`, `download`, `transfer`, `scan`, `spiral`, `plasma`) across palette options, C99 codegen, and the WebAssembly preview, locked down by `test/parity.test.js`.
+
+### Fixed
+- Emit `(void)s;` in generated `*_ui_build` functions for stateless designs so they compile cleanly under `clang -Wall -Wextra -Werror`.
 
 ## [1.0.0] - 2026-11-29
 
