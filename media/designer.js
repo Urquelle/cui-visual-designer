@@ -8,6 +8,8 @@ import { initLayout } from './layout.js';
 
 const { list: COMPONENTS, byType, groups: GROUPS } = window.CuiComponents;
 const { filterPalette } = window.CuiPalette;
+const { filterOutline } = window.CuiOutline;
+const { PREVIEW_PRESETS, presetLabel, findPresetById, matchPreset } = window.CuiPresets;
 const { resolveNames, generate, generateNode, isIdent, walk } = window.CuiCodegen;
 const host = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : window.cuiDevHost;
 const $ = (s) => document.querySelector(s);
@@ -455,6 +457,11 @@ document.addEventListener('keydown', (e) => {
     if (s) { e.preventDefault(); s.focus(); s.select(); }
     return;
   }
+  if (e.key.toLowerCase() === 'f' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+    const s = $('#outline-search');
+    if (s) { e.preventDefault(); s.focus(); s.select(); }
+    return;
+  }
   if (e.key === 't' && !e.ctrlKey && !e.metaKey) { setMode('test'); return; }
   const s = selected && nodeById(selected);
   if (!s) return;
@@ -540,7 +547,7 @@ function setMode(m) {
   else { $('#canvas').style.cursor = 'default'; $('#canvas').blur(); status(hint()); sendToPreview(); }
   poke();
 }
-const hint = () => 'Drag components from the palette onto the preview, or click one to add it. <b>/</b> filters palette, <b>Del</b> deletes, <b>Alt+↑/↓</b> moves, <b>Ctrl+D</b> duplicates, <b>Esc</b> selects the parent.';
+const hint = () => 'Drag components from the palette onto the preview, or click one to add it. <b>/</b> filters palette, <b>Ctrl+F</b> filters outline, <b>Del</b> deletes, <b>Alt+↑/↓</b> moves, <b>Ctrl+D</b> duplicates, <b>Esc</b> selects the parent.';
 
 // ---------------------------------------------------------------- panels
 
@@ -684,18 +691,70 @@ function renderPalette() {
   }
 }
 
+let outlineQuery = '', outlineMatches = [];
+
+function setOutlineFilter(query = '') {
+  outlineQuery = String(query || '');
+  const search = $('#outline-search');
+  if (search && search.value !== outlineQuery) search.value = outlineQuery;
+  renderOutline();
+}
+
+function initOutlineControls() {
+  const search = $('#outline-search'), clear = $('#outline-clear');
+  if (search) {
+    search.addEventListener('input', (e) => { outlineQuery = e.target.value; renderOutline(); });
+    search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (outlineQuery) setOutlineFilter('');
+        else search.blur();
+      } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && outlineMatches.length) {
+        e.preventDefault();
+        const cur = outlineMatches.findIndex((n) => n.id === selected);
+        const next = e.key === 'ArrowDown'
+          ? (cur < 0 ? 0 : (cur + 1) % outlineMatches.length)
+          : (cur <= 0 ? outlineMatches.length - 1 : cur - 1);
+        select(outlineMatches[next].id);
+        const selRow = $('#outline').querySelector('.tree-row.sel');
+        if (selRow) selRow.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && outlineMatches.length) {
+        e.preventDefault();
+        const pick = outlineMatches.find((n) => n.id === selected) || outlineMatches[0];
+        if (pick) select(pick.id);
+        const selRow = $('#outline').querySelector('.tree-row.sel');
+        if (selRow) selRow.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+  if (clear) clear.addEventListener('click', () => { setOutlineFilter(''); if (search) search.focus(); });
+}
+
 function renderOutline() {
   const o = $('#outline');
+  if (!o || !doc) return;
+  const res = filterOutline(doc.root, { query: outlineQuery, byType, names });
+  outlineMatches = res.matches;
+  const countEl = $('#outline-count');
+  if (countEl) countEl.textContent = res.active ? `${res.matched} / ${res.total}` : String(res.total);
+  const clear = $('#outline-clear');
+  if (clear) clear.hidden = !res.active;
+
   o.replaceChildren();
-  const row = (n, depth) => {
-    const spec = specOf(n), t = n.props.label || n.props.text || n.props.title || '';
-    const r = el('div', { class: 'tree-row' + (n.id === selected ? ' sel' : ''), role: 'treeitem', style: `padding-left:${4 + depth * 14}px`,
+  if (res.active && res.matched === 0) {
+    o.append(el('div', { class: 'pal-empty' },
+      el('div', {}, `No nodes match "${outlineQuery.trim()}".`),
+      el('button', { type: 'button', onclick: () => { setOutlineFilter(''); const s = $('#outline-search'); if (s) s.focus(); } }, 'Reset filter')));
+    return;
+  }
+  for (const { node: n, depth, matched } of res.rows) {
+    const spec = specOf(n), t = n.props.label || n.props.text || n.props.title || n.props.name || '';
+    const cls = 'tree-row' + (n.id === selected ? ' sel' : '') + (res.active ? (matched ? ' match' : ' ancestor') : '');
+    const r = el('div', { class: cls, role: 'treeitem', 'data-id': n.id, style: `padding-left:${4 + depth * 14}px`,
                           onpointerdown: (e) => { select(n.id); if (n !== doc.root) startDrag(e, { node: n }); } },
                  spec ? spec.title : n.type, t ? el('span', { class: 'kind' }, ` ${String(t).slice(0, 28)}`) : null);
     o.append(r);
-    for (const c of n.children || []) row(c, depth + 1);
-  };
-  row(doc.root, 0);
+  }
 }
 
 let lastCode = null;
@@ -827,19 +886,46 @@ function renderPanel() {
   }
 }
 
+function syncPresetSelect(w, h) {
+  const sel = $('#preset');
+  if (!sel) return;
+  const m = matchPreset(w, h);
+  sel.value = m ? m.id : '';
+}
+
+function applyPreviewPreset(id) {
+  if (!doc) return false;
+  const p = findPresetById(id);
+  if (!p) return false;
+  doc.preview.width = p.width;
+  doc.preview.height = p.height;
+  $('#pw').value = p.width;
+  $('#ph').value = p.height;
+  syncPresetSelect(p.width, p.height);
+  applyPreviewSettings();
+  changed({ keepPanel: true });
+  return true;
+}
+
 function syncToolbar() {
   const p = doc.preview, { w, h } = previewSize();
   $('#pw').value = w; $('#ph').value = h;
+  syncPresetSelect(w, h);
   $('#theme').value = p.theme === 'dark' ? 'dark' : 'light';
   $('#accent').value = ACCENTS.includes(p.accent) ? p.accent : 'neutral';
 }
 
 function bindToolbar() {
+  const presetSel = $('#preset');
+  if (presetSel) {
+    presetSel.append(el('option', { value: '' }, 'Custom'), ...PREVIEW_PRESETS.map((p) => el('option', { value: p.id }, presetLabel(p))));
+    presetSel.addEventListener('change', (e) => { if (e.target.value) applyPreviewPreset(e.target.value); });
+  }
   $('#accent').append(...ACCENTS.map((a) => el('option', { value: a }, a)));
   document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
   const setPreview = (k, v, typing) => { doc.preview[k] = v; applyPreviewSettings(); changed({ keepPanel: true, typing }); };
-  $('#pw').addEventListener('input', (e) => { if (+e.target.value >= 120) setPreview('width', +e.target.value, true); });
-  $('#ph').addEventListener('input', (e) => { if (+e.target.value >= 80) setPreview('height', +e.target.value, true); });
+  $('#pw').addEventListener('input', (e) => { if (+e.target.value >= 120) { setPreview('width', +e.target.value, true); syncPresetSelect(previewSize().w, previewSize().h); } });
+  $('#ph').addEventListener('input', (e) => { if (+e.target.value >= 80) { setPreview('height', +e.target.value, true); syncPresetSelect(previewSize().w, previewSize().h); } });
   $('#theme').addEventListener('change', (e) => setPreview('theme', e.target.value));
   $('#accent').addEventListener('change', (e) => setPreview('accent', e.target.value));
   $('#gen').addEventListener('click', () => host.postMessage({ type: 'generate' }));
@@ -869,6 +955,7 @@ window.addEventListener('message', (e) => {
 async function main() {
   initLayout(prefs, savePrefs);
   initPaletteControls();
+  initOutlineControls();
   renderPalette();
   bindToolbar();
   try {
@@ -891,7 +978,7 @@ async function main() {
   bindCanvas();
   status(hint());
   // for tests and the console: the document, the module and a node's rectangle
-  window.cuiDesigner = { get doc() { return doc; }, mod, inst, rect: (id) => rectOf(nodeById(id)), select, setMode, setPaletteFilter, setCodeScope, frame: () => frame(performance.now()) };
+  window.cuiDesigner = { get doc() { return doc; }, mod, inst, rect: (id) => rectOf(nodeById(id)), select, setMode, setPaletteFilter, setOutlineFilter, applyPreviewPreset, setCodeScope, frame: () => frame(performance.now()) };
   if (doc) { applyPreviewSettings(); sendToPreview(); }
   host.postMessage({ type: 'ready' });
 }

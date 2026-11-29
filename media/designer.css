@@ -53,12 +53,12 @@ body.moving-panel, body.moving-panel * { cursor: grabbing !important; }
 h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 4px 0 8px; }
 h3 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
 
-#palette-tools { display: flex; flex-direction: column; gap: 4px; padding: 2px 6px 6px 10px; border-bottom: 1px solid var(--line); flex: none; }
+#palette-tools, #outline-tools { display: flex; flex-direction: column; gap: 4px; padding: 2px 6px 6px 10px; border-bottom: 1px solid var(--line); flex: none; }
 .pal-search-wrap { position: relative; display: flex; align-items: center; }
-#pal-search { width: 100%; min-width: 0; padding: 3px 22px 3px 6px; font-size: 12px; }
-#pal-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-#pal-clear { position: absolute; right: 2px; padding: 0 5px; line-height: 18px; background: transparent; color: var(--muted); border: none; font-size: 14px; }
-#pal-clear:hover { color: var(--fg); filter: none; }
+#pal-search, #outline-search { width: 100%; min-width: 0; padding: 3px 22px 3px 6px; font-size: 12px; }
+#pal-search::-webkit-search-cancel-button, #outline-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+#pal-clear, #outline-clear { position: absolute; right: 2px; padding: 0 5px; line-height: 18px; background: transparent; color: var(--muted); border: none; font-size: 14px; }
+#pal-clear:hover, #outline-clear:hover { color: var(--fg); filter: none; }
 .pal-filter-row { display: flex; align-items: center; gap: 4px; }
 #pal-group { flex: 1; min-width: 0; font-size: 11px; padding: 2px 4px; }
 #pal-toggle-fold { flex: none; font-size: 11px; padding: 2px 7px; }
@@ -79,9 +79,11 @@ h3 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 10px 0 4px;
 .pal-empty { padding: 14px 6px; text-align: center; color: var(--muted); font-size: 12px; }
 .pal-empty button { margin-top: 8px; font-size: 11px; }
 
-#outline { overflow: auto; flex: 1; min-height: 0; font-size: 12px; padding: 2px 10px 8px; }
+#outline { overflow: auto; flex: 1; min-height: 0; font-size: 12px; padding: 4px 10px 8px; }
 .tree-row { padding: 2px 4px; border-radius: 3px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tree-row:hover { background: var(--hover); }
+.tree-row.ancestor { opacity: .55; }
+.tree-row.ancestor:hover, .tree-row.sel { opacity: 1; }
 .tree-row.sel { background: var(--active); color: var(--active-fg); }
 .tree-row .kind { color: var(--muted); }
 .tree-row.sel .kind { color: inherit; opacity: .8; }

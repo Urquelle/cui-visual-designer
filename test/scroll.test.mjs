@@ -156,7 +156,9 @@ const pComp = make('section', '', { class: 'panel', 'data-panel': 'components', 
 pComp.append(make('header', '', { class: 'panel-head' }), make('div', 'palette-tools'), make('div', 'palette'));
 pComp.children[1].append(make('input', 'pal-search'), make('button', 'pal-clear'), make('select', 'pal-group'), make('button', 'pal-toggle-fold'), make('span', 'pal-count'));
 const pOut = make('section', '', { class: 'panel', 'data-panel': 'outline', 'data-title': 'Outline' });
-pOut.append(make('header', '', { class: 'panel-head' }), make('div', 'outline'));
+pOut.append(make('header', '', { class: 'panel-head' }), make('div', 'outline-tools'), make('div', 'outline'));
+pOut.children[0].append(make('span', 'outline-count'));
+pOut.children[1].append(make('input', 'outline-search'), make('button', 'outline-clear'));
 dockLeft.append(pComp, pOut);
 
 const center = make('main', 'center');
@@ -164,6 +166,7 @@ const toolbar = make('div', 'toolbar');
 toolbar.append(
   make('button', '', { 'data-mode': 'design', class: 'on' }),
   make('button', '', { 'data-mode': 'test' }),
+  make('select', 'preset'),
   make('input', 'pw'), make('input', 'ph'),
   make('select', 'theme'), make('select', 'accent'), make('select', 'zoom'),
   make('button', 'gen'),
@@ -213,6 +216,8 @@ let simNow = 1000;
 globalThis.window = globalThis;
 globalThis.window.CuiComponents = require(path.join(HERE, 'media/components.js'));
 globalThis.window.CuiPalette = require(path.join(HERE, 'media/palette.js'));
+globalThis.window.CuiOutline = require(path.join(HERE, 'media/outline.js'));
+globalThis.window.CuiPresets = require(path.join(HERE, 'media/presets.js'));
 globalThis.window.CuiCodegen = require(path.join(HERE, 'media/codegen.js'));
 globalThis.window.cuiPrefs = null;
 globalThis.window.devicePixelRatio = 1;
@@ -365,4 +370,78 @@ assert.strictEqual(evTestDown.defaultPrevented, true, 'test mode consumes wheel 
 const testAfterDown = window.cuiDesigner.rect('n2');
 assert.ok(testAfterDown.y < testAfterUp.y - 50, `test mode scrolled showcase down (${testAfterUp.y} -> ${testAfterDown.y})`);
 
-console.log('ok   scroll: design mode, nested scroll, hit/overlay clipping, stage passthrough, test mode');
+// 6. Outline search filter & keyboard navigation in media/designer.js
+window.cuiDesigner.setMode('design');
+loadSample('devtools.cui.json');
+const outlineEl = byId.get('outline');
+const outlineCount = byId.get('outline-count');
+const outlineSearch = byId.get('outline-search');
+const outlineClear = byId.get('outline-clear');
+const totalDevNodes = outlineEl.querySelectorAll('.tree-row').length;
+assert.ok(totalDevNodes >= 50, `devtools renders full outline (${totalDevNodes} rows)`);
+assert.strictEqual(outlineCount.textContent, String(totalDevNodes));
+assert.strictEqual(outlineClear.hidden, true);
+
+window.cuiDesigner.setOutlineFilter('cpu_flame');
+const flameMatches = outlineEl.querySelectorAll('.tree-row.match');
+const flameAncestors = outlineEl.querySelectorAll('.tree-row.ancestor');
+assert.strictEqual(flameMatches.length, 1, 'outline filter isolates flame_graph match via state field');
+assert.ok(flameAncestors.length >= 1, 'outline filter keeps ancestor context rows');
+assert.strictEqual(outlineCount.textContent, `1 / ${totalDevNodes}`);
+assert.strictEqual(outlineClear.hidden, false);
+
+// ArrowDown selects first matched node; Escape clears the filter
+outlineSearch.dispatchEvent({ type: 'keydown', key: 'ArrowDown' });
+assert.strictEqual(outlineEl.querySelector('.tree-row.sel')?.dataset.id, flameMatches[0].dataset.id, 'ArrowDown selects matched outline node');
+outlineSearch.dispatchEvent({ type: 'keydown', key: 'Escape' });
+assert.strictEqual(outlineSearch.value, '', 'Escape clears outline filter');
+assert.strictEqual(outlineEl.querySelectorAll('.tree-row').length, totalDevNodes, 'clearing filter restores all outline rows');
+
+// Multi-match ArrowDown/ArrowUp cycles through matched nodes in order
+window.cuiDesigner.select(window.cuiDesigner.doc.root.id);
+window.cuiDesigner.setOutlineFilter('flame_graph');
+const multiMatches = outlineEl.querySelectorAll('.tree-row.match');
+assert.ok(multiMatches.length >= 2, 'query matches both flame_graph widget and regex_tester mentioning it');
+outlineSearch.dispatchEvent({ type: 'keydown', key: 'ArrowDown' });
+assert.strictEqual(outlineEl.querySelector('.tree-row.sel')?.dataset.id, multiMatches[0].dataset.id);
+outlineSearch.dispatchEvent({ type: 'keydown', key: 'ArrowDown' });
+assert.strictEqual(outlineEl.querySelector('.tree-row.sel')?.dataset.id, multiMatches[1].dataset.id);
+outlineSearch.dispatchEvent({ type: 'keydown', key: 'ArrowUp' });
+assert.strictEqual(outlineEl.querySelector('.tree-row.sel')?.dataset.id, multiMatches[0].dataset.id);
+window.cuiDesigner.setOutlineFilter('');
+
+// Empty match state
+window.cuiDesigner.setOutlineFilter('no_such_node_xyz');
+assert.strictEqual(outlineCount.textContent, `0 / ${totalDevNodes}`);
+assert.ok(outlineEl.querySelector('.pal-empty'), 'no-match outline shows empty state');
+window.cuiDesigner.setOutlineFilter('');
+
+// 7. Preview size presets in toolbar stay synced with doc.preview and W/H inputs
+const presetSel = byId.get('preset');
+const pwInput = byId.get('pw');
+const phInput = byId.get('ph');
+loadSample('workspace.cui.json');
+assert.strictEqual(presetSel.value, 'window', 'workspace 960x640 matches Window preset');
+
+loadSample('login.cui.json');
+assert.strictEqual(presetSel.value, '', 'login 440x560 selects Custom preset');
+
+assert.strictEqual(window.cuiDesigner.applyPreviewPreset('mobile'), true);
+assert.strictEqual(window.cuiDesigner.doc.preview.width, 390);
+assert.strictEqual(window.cuiDesigner.doc.preview.height, 844);
+assert.strictEqual(pwInput.value, 390);
+assert.strictEqual(phInput.value, 844);
+assert.strictEqual(presetSel.value, 'mobile');
+
+// Editing W manually switches preset back to Custom, and matching Desktop snaps back to desktop
+pwInput.value = '500';
+pwInput.dispatchEvent({ type: 'input', target: pwInput });
+assert.strictEqual(presetSel.value, '', 'custom width switches preset dropdown back to Custom');
+
+pwInput.value = '1280';
+pwInput.dispatchEvent({ type: 'input', target: pwInput });
+phInput.value = '800';
+phInput.dispatchEvent({ type: 'input', target: phInput });
+assert.strictEqual(presetSel.value, 'desktop', 'typing 1280x800 snaps preset dropdown to Desktop');
+
+console.log('ok   scroll: design mode, nested scroll, hit/overlay clipping, stage passthrough, test mode, outline filter, preview presets');

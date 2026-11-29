@@ -74,6 +74,6 @@
     "build": "node scripts/build.mjs",
     "vscode:prepublish": "npm run build",
     "package": "npx --yes @vscode/vsce package",
-    "test": "node test/parity.test.js && node test/codegen.test.js && node --no-warnings test/fidelity.mjs && node test/palette.test.js && node test/extension.test.js && node --no-warnings test/scroll.test.mjs && node --no-warnings test/smoke.mjs"
+    "test": "node test/parity.test.js && node test/codegen.test.js && node --no-warnings test/fidelity.mjs && node test/palette.test.js && node test/outline.test.js && node test/presets.test.js && node test/extension.test.js && node --no-warnings test/scroll.test.mjs && node --no-warnings test/smoke.mjs"
   }
 }
