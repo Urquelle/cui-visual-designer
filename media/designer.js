@@ -7,6 +7,7 @@ import { loadModule } from './runtime.js';
 import { initLayout } from './layout.js';
 
 const { list: COMPONENTS, byType, groups: GROUPS } = window.CuiComponents;
+const { filterPalette } = window.CuiPalette;
 const { resolveNames, generate, isIdent, walk } = window.CuiCodegen;
 const host = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : window.cuiDevHost;
 const $ = (s) => document.querySelector(s);
@@ -380,6 +381,11 @@ document.addEventListener('keydown', (e) => {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
   if (mode === 'test') { if (t === $('#canvas')) testKey(e, 1); return; }
+  if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) {
+    const s = $('#pal-search');
+    if (s) { e.preventDefault(); s.focus(); s.select(); }
+    return;
+  }
   if (e.key === 't' && !e.ctrlKey && !e.metaKey) { setMode('test'); return; }
   const s = selected && nodeById(selected);
   if (!s) return;
@@ -465,7 +471,7 @@ function setMode(m) {
   else { $('#canvas').style.cursor = 'default'; $('#canvas').blur(); status(hint()); sendToPreview(); }
   poke();
 }
-const hint = () => 'Drag components from the palette onto the preview, or click one to add it after the selection. <b>Del</b> deletes, <b>Alt+↑/↓</b> moves, <b>Ctrl+D</b> duplicates, <b>Esc</b> selects the parent.';
+const hint = () => 'Drag components from the palette onto the preview, or click one to add it. <b>/</b> filters palette, <b>Del</b> deletes, <b>Alt+↑/↓</b> moves, <b>Ctrl+D</b> duplicates, <b>Esc</b> selects the parent.';
 
 // ---------------------------------------------------------------- panels
 
@@ -478,23 +484,132 @@ function status(html) { $('#status').innerHTML = html; }
 const prefs = { folded: [], ...(window.cuiPrefs || {}) };
 const savePrefs = () => host.postMessage({ type: 'prefs', prefs });
 
+let palQuery = '', palGroup = '', palActiveIdx = -1, palVisible = [];
+
+function insertComponent(type) {
+  if (!doc || !byType[type]) return;
+  const n = newNode(type), ip = insertionPoint();
+  insertNode(n, ip.parent, ip.at);
+  selected = n.id;
+  changed();
+}
+
+function updateFoldButton() {
+  const btn = $('#pal-toggle-fold');
+  if (!btn) return;
+  const allFolded = GROUPS.every((g) => prefs.folded.includes(g));
+  btn.textContent = allFolded ? 'Expand' : 'Fold';
+  btn.title = allFolded ? 'Expand all component groups' : 'Collapse all component groups';
+  btn.disabled = !!(palQuery.trim() || palGroup);
+}
+
+function setPaletteFilter(query = '', group = '') {
+  palQuery = String(query || '');
+  palGroup = String(group || '');
+  palActiveIdx = palQuery.trim() ? 0 : -1;
+  const search = $('#pal-search'), sel = $('#pal-group');
+  if (search && search.value !== palQuery) search.value = palQuery;
+  if (sel && sel.value !== palGroup) sel.value = palGroup;
+  renderPalette();
+}
+
+function updatePaletteHighlight() {
+  const els = [...$('#palette').querySelectorAll('.pal')];
+  els.forEach((elItem, idx) => elItem.classList.toggle('active', idx === palActiveIdx));
+  if (palActiveIdx >= 0 && els[palActiveIdx]) els[palActiveIdx].scrollIntoView({ block: 'nearest' });
+}
+
+function initPaletteControls() {
+  const search = $('#pal-search'), clear = $('#pal-clear'), sel = $('#pal-group'), foldBtn = $('#pal-toggle-fold');
+  if (sel) {
+    sel.append(el('option', { value: '' }, `All groups (${GROUPS.length})`));
+    for (const g of GROUPS) {
+      const cnt = COMPONENTS.filter((c) => c.group === g).length;
+      sel.append(el('option', { value: g }, `${g} (${cnt})`));
+    }
+    sel.addEventListener('change', (e) => { palGroup = e.target.value; palActiveIdx = palQuery.trim() ? 0 : -1; renderPalette(); });
+  }
+  if (search) {
+    search.addEventListener('input', (e) => { palQuery = e.target.value; palActiveIdx = palQuery.trim() ? 0 : -1; renderPalette(); });
+    search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (palQuery) { setPaletteFilter('', palGroup); }
+        else if (palGroup) { setPaletteFilter('', ''); }
+        else { search.blur(); }
+      } else if (e.key === 'ArrowDown' && palVisible.length) {
+        e.preventDefault();
+        palActiveIdx = (palActiveIdx + 1) % palVisible.length;
+        updatePaletteHighlight();
+      } else if (e.key === 'ArrowUp' && palVisible.length) {
+        e.preventDefault();
+        palActiveIdx = palActiveIdx <= 0 ? palVisible.length - 1 : palActiveIdx - 1;
+        updatePaletteHighlight();
+      } else if (e.key === 'Enter' && palVisible.length) {
+        e.preventDefault();
+        const pick = palVisible[Math.max(0, palActiveIdx)] || palVisible[0];
+        if (pick) insertComponent(pick.type);
+      }
+    });
+  }
+  if (clear) clear.addEventListener('click', () => { setPaletteFilter('', ''); if (search) search.focus(); });
+  if (foldBtn) {
+    foldBtn.addEventListener('click', () => {
+      const allFolded = GROUPS.every((g) => prefs.folded.includes(g));
+      prefs.folded = allFolded ? [] : [...GROUPS];
+      savePrefs();
+      renderPalette();
+    });
+  }
+}
+
 function renderPalette() {
   const p = $('#palette'), folded = new Set(prefs.folded);
-  for (const g of GROUPS) {
-    const items = COMPONENTS.filter((c) => c.group === g);
-    const box = el('div', { class: 'pal-group' + (folded.has(g) ? ' folded' : '') });
-    const head = el('button', { class: 'pal-head', 'aria-expanded': String(!folded.has(g)), title: 'Fold or unfold this group',
+  const res = filterPalette(COMPONENTS, GROUPS, { query: palQuery, group: palGroup });
+  palVisible = res.items;
+  if (palActiveIdx >= palVisible.length) palActiveIdx = palVisible.length ? 0 : -1;
+
+  const countEl = $('#pal-count');
+  if (countEl) countEl.textContent = res.active ? `${res.matched} / ${res.total}` : String(res.total);
+  const clear = $('#pal-clear');
+  if (clear) clear.hidden = !res.active;
+  updateFoldButton();
+
+  p.replaceChildren();
+  if (res.matched === 0) {
+    p.append(el('div', { class: 'pal-empty' },
+      el('div', {}, `No components match "${palQuery.trim() || palGroup}".`),
+      el('button', { type: 'button', onclick: () => { setPaletteFilter('', ''); const s = $('#pal-search'); if (s) s.focus(); } }, 'Reset filter')));
+    return;
+  }
+
+  let flatIdx = 0;
+  for (const grp of res.groups) {
+    const isFolded = !res.active && folded.has(grp.group);
+    const box = el('div', { class: 'pal-group' + (isFolded ? ' folded' : '') });
+    const countLabel = res.active && grp.items.length !== grp.total ? `${grp.items.length}/${grp.total}` : String(grp.items.length);
+    const head = el('button', { class: 'pal-head', 'aria-expanded': String(!isFolded), title: 'Fold or unfold this group',
                                 onclick: () => {
                                   const nowFolded = box.classList.toggle('folded');
                                   head.setAttribute('aria-expanded', String(!nowFolded));
-                                  prefs.folded = [...p.querySelectorAll('.pal-group.folded')].map((b) => b.dataset.group);
-                                  savePrefs();
+                                  if (!res.active) {
+                                    prefs.folded = [...p.querySelectorAll('.pal-group.folded')].map((b) => b.dataset.group);
+                                    savePrefs();
+                                    updateFoldButton();
+                                  }
                                 } },
-                    g, el('span', { class: 'count' }, String(items.length)));
-    box.dataset.group = g;
+                    grp.group, el('span', { class: 'count' }, countLabel));
+    box.dataset.group = grp.group;
     const grid = el('div', { class: 'pal-items' });
-    for (const c of items)
-      grid.append(el('div', { class: 'pal', title: `Drag onto the preview, or click to add (${c.type})`, onpointerdown: (e) => startDrag(e, { type: c.type }) }, c.title));
+    for (const c of grp.items) {
+      const idx = flatIdx++;
+      grid.append(el('div', {
+        class: 'pal' + (idx === palActiveIdx ? ' active' : ''),
+        'data-type': c.type,
+        title: `Drag onto the preview, or click to add (${c.type})`,
+        onpointerdown: (e) => startDrag(e, { type: c.type }),
+      }, c.title));
+    }
     box.append(head, grid);
     p.append(box);
   }
@@ -639,6 +754,7 @@ window.addEventListener('message', (e) => {
 
 async function main() {
   initLayout(prefs, savePrefs);
+  initPaletteControls();
   renderPalette();
   bindToolbar();
   try {
@@ -661,7 +777,7 @@ async function main() {
   bindCanvas();
   status(hint());
   // for tests and the console: the document, the module and a node's rectangle
-  window.cuiDesigner = { get doc() { return doc; }, mod, inst, rect: (id) => rectOf(nodeById(id)), select, setMode, frame: () => frame(performance.now()) };
+  window.cuiDesigner = { get doc() { return doc; }, mod, inst, rect: (id) => rectOf(nodeById(id)), select, setMode, setPaletteFilter, frame: () => frame(performance.now()) };
   if (doc) { applyPreviewSettings(); sendToPreview(); }
   host.postMessage({ type: 'ready' });
 }

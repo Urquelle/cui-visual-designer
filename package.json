@@ -55,6 +55,6 @@
     "build": "node scripts/build.mjs",
     "vscode:prepublish": "npm run build",
     "package": "npx --yes @vscode/vsce package",
-    "test": "node test/codegen.test.js && node --no-warnings test/fidelity.mjs && node test/extension.test.js && node --no-warnings test/smoke.mjs"
+    "test": "node test/codegen.test.js && node --no-warnings test/fidelity.mjs && node test/palette.test.js && node test/extension.test.js && node --no-warnings test/smoke.mjs"
   }
 }

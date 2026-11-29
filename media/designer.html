@@ -12,7 +12,17 @@
   <!-- the panels start in their default places; media/layout.js moves them into columns -->
   <div class="dock" id="dock-left">
     <section class="panel" data-panel="components" data-title="Components">
-      <header class="panel-head" title="Drag to move the panel"><span class="grip"></span><h2>Components</h2></header>
+      <header class="panel-head" title="Drag to move the panel"><span class="grip"></span><h2>Components</h2><span id="pal-count" class="panel-count" aria-live="polite"></span></header>
+      <div id="palette-tools">
+        <div class="pal-search-wrap">
+          <input id="pal-search" type="search" placeholder="Filter components… (/)" aria-label="Filter components" spellcheck="false" autocomplete="off">
+          <button id="pal-clear" type="button" title="Clear filter (Esc)" aria-label="Clear filter" hidden>×</button>
+        </div>
+        <div class="pal-filter-row">
+          <select id="pal-group" aria-label="Filter by group"></select>
+          <button id="pal-toggle-fold" type="button" title="Collapse or expand all groups">Fold</button>
+        </div>
+      </div>
       <div id="palette"></div>
     </section>
     <section class="panel" data-panel="outline" data-title="Outline">
@@ -64,6 +74,7 @@
 <datalist id="sizes"><option value="fit"><option value="fill"><option value="200"><option value="50%"></datalist>
 {{bootstrap}}
 <script nonce="{{nonce}}" src="{{media}}/components.js"></script>
+<script nonce="{{nonce}}" src="{{media}}/palette.js"></script>
 <script nonce="{{nonce}}" src="{{media}}/codegen.js"></script>
 <script nonce="{{nonce}}" type="module" src="{{media}}/designer.js"></script>
 </body>
