@@ -707,12 +707,15 @@ static uint32_t dsg_parse_seed(const char *v) {
 
 static const char *const dsg_work_names[] = { "idle", "busy", "success", "error" };
 
-static const char *const dsg_color_names[] = { "", "background", "surface", "surface_muted", "foreground", "secondary", "muted", "border",
-                                               "accent", "accent_subtle", "success", "warning", "danger", "info" };
+static const char *const dsg_color_names[] = { "", "background", "surface", "surface_raised", "surface_muted", "foreground", "secondary", "muted",
+                                               "border", "border_subtle", "border_strong", "accent", "accent_strong", "accent_subtle",
+                                               "accent_foreground", "success", "warning", "danger", "info", "hover", "scrim" };
 static cui_color dsg_color_by_name(const char *v) {
-    static const cui_color colors[] = { { 0, 0, 0, 0 }, CUI_COLOR_BACKGROUND, CUI_COLOR_SURFACE, CUI_COLOR_SURFACE_MUTED, CUI_COLOR_FOREGROUND,
-                                        CUI_COLOR_TEXT_SECONDARY, CUI_COLOR_TEXT_MUTED, CUI_COLOR_BORDER, CUI_COLOR_ACCENT, CUI_COLOR_ACCENT_SUBTLE,
-                                        CUI_COLOR_SUCCESS, CUI_COLOR_WARNING, CUI_COLOR_DANGER, CUI_COLOR_INFO };
+    static const cui_color colors[] = { { 0, 0, 0, 0 }, CUI_COLOR_BACKGROUND, CUI_COLOR_SURFACE, CUI_COLOR_SURFACE_RAISED, CUI_COLOR_SURFACE_MUTED,
+                                        CUI_COLOR_FOREGROUND, CUI_COLOR_TEXT_SECONDARY, CUI_COLOR_TEXT_MUTED, CUI_COLOR_BORDER,
+                                        CUI_COLOR_BORDER_SUBTLE, CUI_COLOR_BORDER_STRONG, CUI_COLOR_ACCENT, CUI_COLOR_ACCENT_STRONG,
+                                        CUI_COLOR_ACCENT_SUBTLE, CUI_COLOR_ACCENT_FOREGROUND, CUI_COLOR_SUCCESS, CUI_COLOR_WARNING,
+                                        CUI_COLOR_DANGER, CUI_COLOR_INFO, CUI_COLOR_HOVER, CUI_COLOR_SCRIM };
     if (v) for (int k = 0; k < (int)(sizeof dsg_color_names / sizeof dsg_color_names[0]); k++)
         if (strcmp(dsg_color_names[k], v) == 0) return colors[k];
     return colors[0];
@@ -2761,9 +2764,12 @@ static const char *const dsg_control_size_names[] = { "md", "sm", "lg" };
 static const char *const dsg_tone_names[] = { "neutral", "info", "success", "warning", "danger", "violet", "teal", "rose", "accent" };
 static const char *const dsg_tabs_variant_names[] = { "underline", "pill" };
 static const char *const dsg_dir_names[] = { "column", "row" };
-static const char *const dsg_spinner_names[] = { "arc", "comet", "dot_matrix", "radar", "ripple", "orbit", "bounce", "pulse" };
-static const cui_spinner_style dsg_spinner_styles[] = { CUI_SPINNER_ARC, CUI_SPINNER_COMET, CUI_SPINNER_DOT_MATRIX, CUI_SPINNER_RADAR,
-                                                        CUI_SPINNER_RIPPLE, CUI_SPINNER_ORBIT, CUI_SPINNER_BOUNCE, CUI_SPINNER_PULSE };
+static const char *const dsg_spinner_names[] = { "arc", "comet", "dot_matrix", "fill_drain", "radar", "ripple", "upload", "download",
+                                                 "transfer", "orbit", "bounce", "scan", "pulse", "spiral", "plasma" };
+static const cui_spinner_style dsg_spinner_styles[] = { CUI_SPINNER_ARC, CUI_SPINNER_COMET, CUI_SPINNER_DOT_MATRIX, CUI_SPINNER_FILL_DRAIN,
+                                                        CUI_SPINNER_RADAR, CUI_SPINNER_RIPPLE, CUI_SPINNER_UPLOAD, CUI_SPINNER_DOWNLOAD,
+                                                        CUI_SPINNER_TRANSFER, CUI_SPINNER_ORBIT, CUI_SPINNER_BOUNCE, CUI_SPINNER_SCAN,
+                                                        CUI_SPINNER_PULSE, CUI_SPINNER_SPIRAL, CUI_SPINNER_PLASMA };
 static const char *const dsg_status_names[] = { "", "online", "busy", "away", "offline" };
 static const char *const dsg_tag_status_names[] = { "pending", "in_progress", "submitted", "in_review", "success", "failed", "expired", "custom" };
 static const char *const dsg_loader_names[] = { "dots", "bars", "pulse", "orbit", "grid" };

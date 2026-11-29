@@ -18,12 +18,18 @@
   const DIR = [['column', 'CUI_COLUMN'], ['row', 'CUI_ROW']];
   const TABS_VARIANT = [['underline', 'CUI_TABS_UNDERLINE'], ['pill', 'CUI_TABS_PILL']];
   // theme colors: '' leaves the option at zero, which means "the default" to every component
-  const COLOR = [['', 'none'], ['background', 'CUI_COLOR_BACKGROUND'], ['surface', 'CUI_COLOR_SURFACE'], ['surface_muted', 'CUI_COLOR_SURFACE_MUTED'],
-                 ['foreground', 'CUI_COLOR_FOREGROUND'], ['secondary', 'CUI_COLOR_TEXT_SECONDARY'], ['muted', 'CUI_COLOR_TEXT_MUTED'], ['border', 'CUI_COLOR_BORDER'],
-                 ['accent', 'CUI_COLOR_ACCENT'], ['accent_subtle', 'CUI_COLOR_ACCENT_SUBTLE'], ['success', 'CUI_COLOR_SUCCESS'], ['warning', 'CUI_COLOR_WARNING'],
-                 ['danger', 'CUI_COLOR_DANGER'], ['info', 'CUI_COLOR_INFO']];
-  const SPINNER_STYLE = [['arc', 'CUI_SPINNER_ARC'], ['comet', 'CUI_SPINNER_COMET'], ['dot_matrix', 'CUI_SPINNER_DOT_MATRIX'], ['radar', 'CUI_SPINNER_RADAR'],
-                         ['ripple', 'CUI_SPINNER_RIPPLE'], ['orbit', 'CUI_SPINNER_ORBIT'], ['bounce', 'CUI_SPINNER_BOUNCE'], ['pulse', 'CUI_SPINNER_PULSE']];
+  const COLOR = [['', 'none'], ['background', 'CUI_COLOR_BACKGROUND'], ['surface', 'CUI_COLOR_SURFACE'], ['surface_raised', 'CUI_COLOR_SURFACE_RAISED'],
+                 ['surface_muted', 'CUI_COLOR_SURFACE_MUTED'], ['foreground', 'CUI_COLOR_FOREGROUND'], ['secondary', 'CUI_COLOR_TEXT_SECONDARY'],
+                 ['muted', 'CUI_COLOR_TEXT_MUTED'], ['border', 'CUI_COLOR_BORDER'], ['border_subtle', 'CUI_COLOR_BORDER_SUBTLE'],
+                 ['border_strong', 'CUI_COLOR_BORDER_STRONG'], ['accent', 'CUI_COLOR_ACCENT'], ['accent_strong', 'CUI_COLOR_ACCENT_STRONG'],
+                 ['accent_subtle', 'CUI_COLOR_ACCENT_SUBTLE'], ['accent_foreground', 'CUI_COLOR_ACCENT_FOREGROUND'],
+                 ['success', 'CUI_COLOR_SUCCESS'], ['warning', 'CUI_COLOR_WARNING'], ['danger', 'CUI_COLOR_DANGER'], ['info', 'CUI_COLOR_INFO'],
+                 ['hover', 'CUI_COLOR_HOVER'], ['scrim', 'CUI_COLOR_SCRIM']];
+  const SPINNER_STYLE = [['arc', 'CUI_SPINNER_ARC'], ['comet', 'CUI_SPINNER_COMET'], ['dot_matrix', 'CUI_SPINNER_DOT_MATRIX'],
+                         ['fill_drain', 'CUI_SPINNER_FILL_DRAIN'], ['radar', 'CUI_SPINNER_RADAR'], ['ripple', 'CUI_SPINNER_RIPPLE'],
+                         ['upload', 'CUI_SPINNER_UPLOAD'], ['download', 'CUI_SPINNER_DOWNLOAD'], ['transfer', 'CUI_SPINNER_TRANSFER'],
+                         ['orbit', 'CUI_SPINNER_ORBIT'], ['bounce', 'CUI_SPINNER_BOUNCE'], ['scan', 'CUI_SPINNER_SCAN'],
+                         ['pulse', 'CUI_SPINNER_PULSE'], ['spiral', 'CUI_SPINNER_SPIRAL'], ['plasma', 'CUI_SPINNER_PLASMA']];
   const STATUS = [['', 'none'], ['online', '"online"'], ['busy', '"busy"'], ['away', '"away"'], ['offline', '"offline"']];
   // the work a status button or status spinner shows: a state field the app sets
   const WORK = [['idle', 'CUI_STATUS_IDLE'], ['busy', 'CUI_STATUS_BUSY'], ['success', 'CUI_STATUS_SUCCESS'], ['error', 'CUI_STATUS_ERROR']];

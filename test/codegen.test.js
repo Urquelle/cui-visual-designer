@@ -66,5 +66,38 @@ assert.match(flameSnap.snippet, /cui_flame_graph\(/);
 const fallbackSnap = generateNode(loginDoc, 'login', 'nonexistent_id');
 assert.strictEqual(fallbackSnap.nodeId, loginDoc.root.id);
 
-console.log('ok   generateNode: selected leaf, cross-doc opens binding, static arrays + init, root fallback');
+// Newer CUI_COLOR_* tokens and cui_spinner_style values compile cleanly against cui.h
+const driftDoc = {
+  cui_designer: 1,
+  name: 'drift_check',
+  preview: { width: 480, height: 360, theme: 'dark', accent: 'blue' },
+  root: {
+    id: 'n1', type: 'column', props: { bg: 'surface_raised', gap: 8, pad: 12 },
+    children: [
+      { id: 'n2', type: 'row', props: { bg: 'border_subtle' }, children: [] },
+      { id: 'n3', type: 'row', props: { bg: 'border_strong' }, children: [] },
+      { id: 'n4', type: 'row', props: { bg: 'accent_strong' }, children: [] },
+      { id: 'n5', type: 'row', props: { bg: 'accent_foreground' }, children: [] },
+      { id: 'n6', type: 'row', props: { bg: 'hover' }, children: [] },
+      { id: 'n7', type: 'row', props: { bg: 'scrim' }, children: [] },
+      { id: 'n8', type: 'spinner', props: { style: 'fill_drain', color: 'accent_strong' } },
+      { id: 'n9', type: 'spinner', props: { style: 'upload', color: 'surface_raised' } },
+      { id: 'n10', type: 'spinner', props: { style: 'download', color: 'border_strong' } },
+      { id: 'n11', type: 'spinner', props: { style: 'transfer', color: 'hover' } },
+      { id: 'n12', type: 'spinner', props: { style: 'scan', color: 'scrim' } },
+      { id: 'n13', type: 'spinner', props: { style: 'spiral', color: 'accent_foreground' } },
+      { id: 'n14', type: 'spinner', props: { style: 'plasma', color: 'border_subtle' } },
+    ],
+  },
+};
+const driftGen = generate(driftDoc, 'drift_check');
+fs.writeFileSync(path.join(out, driftGen.headerName), driftGen.header);
+fs.writeFileSync(path.join(out, driftGen.sourceName), driftGen.source);
+execFileSync('clang', ['-std=c99', '-fsyntax-only', '-Wall', '-Wextra', '-Werror', '-I', path.join(root, 'include'), path.join(out, driftGen.sourceName)], { stdio: 'pipe' });
+assert.match(driftGen.source, /CUI_SPINNER_FILL_DRAIN/);
+assert.match(driftGen.source, /CUI_SPINNER_PLASMA/);
+assert.match(driftGen.source, /CUI_COLOR_SURFACE_RAISED/);
+assert.match(driftGen.source, /CUI_COLOR_SCRIM/);
+
+console.log('ok   generateNode: selected leaf, cross-doc opens binding, static arrays + init, root fallback, extended colors & spinner styles');
 process.exit(failed ? 1 : 0);

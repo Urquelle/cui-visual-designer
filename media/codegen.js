@@ -104,10 +104,13 @@
   }
   // Pattern meter parts, "name | value | color | density" per line: native/designer.c dsg_parse_meter_parts
   const COLOR_MAP = {
-    background: 'CUI_COLOR_BACKGROUND', surface: 'CUI_COLOR_SURFACE', surface_muted: 'CUI_COLOR_SURFACE_MUTED',
-    foreground: 'CUI_COLOR_FOREGROUND', secondary: 'CUI_COLOR_TEXT_SECONDARY', muted: 'CUI_COLOR_TEXT_MUTED',
-    border: 'CUI_COLOR_BORDER', accent: 'CUI_COLOR_ACCENT', accent_subtle: 'CUI_COLOR_ACCENT_SUBTLE',
+    background: 'CUI_COLOR_BACKGROUND', surface: 'CUI_COLOR_SURFACE', surface_raised: 'CUI_COLOR_SURFACE_RAISED',
+    surface_muted: 'CUI_COLOR_SURFACE_MUTED', foreground: 'CUI_COLOR_FOREGROUND', secondary: 'CUI_COLOR_TEXT_SECONDARY',
+    muted: 'CUI_COLOR_TEXT_MUTED', border: 'CUI_COLOR_BORDER', border_subtle: 'CUI_COLOR_BORDER_SUBTLE',
+    border_strong: 'CUI_COLOR_BORDER_STRONG', accent: 'CUI_COLOR_ACCENT', accent_strong: 'CUI_COLOR_ACCENT_STRONG',
+    accent_subtle: 'CUI_COLOR_ACCENT_SUBTLE', accent_foreground: 'CUI_COLOR_ACCENT_FOREGROUND',
     success: 'CUI_COLOR_SUCCESS', warning: 'CUI_COLOR_WARNING', danger: 'CUI_COLOR_DANGER', info: 'CUI_COLOR_INFO',
+    hover: 'CUI_COLOR_HOVER', scrim: 'CUI_COLOR_SCRIM',
   };
   function parseMeterParts(text) {
     return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
@@ -2356,13 +2359,14 @@
       `/* Sets the values chosen in the designer. */\nvoid ${prefix}_ui_init(${type} *s);\n` +
       `/* Builds the UI; call it every frame. */\nvoid ${prefix}_ui_build(cui_ctx *ui, ${type} *s);\n\n#endif\n`;
 
+    const usesState = /s->|\(\s*s\s*[,)]|,\s*s\s*\)/.test(body);
     const source =
       banner('') +
       `#include "${headerName}"\n` + (usesIcons ? '#include <cui/cui_icons.h>\n' : '') + (usesText ? '#include <stdio.h>\n' : '') +
       '#include <string.h>\n\n' +
       (arrays.length ? arrays.join('\n') + '\n\n' : '') +
       `void ${prefix}_ui_init(${type} *s) {\n    memset(s, 0, sizeof *s);\n${inits.join('\n')}${inits.length ? '\n' : ''}}\n\n` +
-      `void ${prefix}_ui_build(cui_ctx *ui, ${type} *s) {\n${body}}\n`;
+      `void ${prefix}_ui_build(cui_ctx *ui, ${type} *s) {\n${usesState ? '' : '    (void)s;\n'}${body}}\n`;
 
     return { headerName, sourceName, header, source, dataFunctions };
   }
