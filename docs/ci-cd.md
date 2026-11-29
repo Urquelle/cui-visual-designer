@@ -23,19 +23,18 @@ Dieses Repository nutzt GitHub Actions unter `https://github.com/Urquelle/cui-vi
 
 ## Neue Version veröffentlichen
 
-1. Version in `package.json` erhöhen (z. B. `0.3.0` → `0.3.1`).
-2. Änderungen mit Jujutsu committen und pushen:
+Da das Repository ein nicht-colocated Jujutsu-Repo ist, laufen Bookmark-, Tag- und Push-Befehle vollständig über `jj`:
+
+1. Version in `package.json` erhöhen (z. B. `1.0.0` → `1.0.1`) und committen:
    ```sh
-   jj describe -m "Release v0.3.1"
-   jj bookmark set main -r @
-   jj git push --bookmark main
+   jj commit -m "Release v1.0.1"
    ```
-3. Release-Tag `v0.3.1` erzeugen (entspricht exakt `v<version>` aus `package.json`):
-   - Entweder direkt über GitHub (*Releases → Draft a new release → Choose a tag: `v0.3.1`*), oder lokal über Git:
-     ```sh
-     git tag v0.3.1 <commit-sha>
-     git push origin v0.3.1
-     ```
-4. GitHub Actions startet automatisch **Release & Publish**, verifiziert Build & Tests, veröffentlicht die neue Version im VS Code Marketplace und hängt die `.vsix` an das GitHub Release an.
+2. Bookmark `main` und Release-Tag `v1.0.1` auf den Release-Commit setzen und pushen:
+   ```sh
+   jj bookmark set main -r @-
+   jj tag set v1.0.1 -r @-
+   jj git push --bookmark main --tag v1.0.1
+   ```
+3. GitHub Actions startet automatisch **Release & Publish**, verifiziert Build & Tests, veröffentlicht die neue Version im VS Code Marketplace und hängt die `.vsix` an das GitHub Release an.
 
 > **Tipp (Dry-Run vor dem ersten Release):** Über *Actions → Release & Publish → Run workflow* mit `dry_run = true` lässt sich die gesamte Release-Pipeline testen, ohne tatsächlich im Marketplace zu veröffentlichen.
