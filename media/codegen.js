@@ -722,7 +722,7 @@
     });
   }
 
-  function generate(doc, baseName) {
+  function generate(doc, baseName, opts = {}) {
     const prefix = ident(doc.name || baseName, 'screen');
     const type = `${prefix}_ui`;
     const names = resolveNames(doc);
@@ -2322,6 +2322,24 @@
       return `${pad}/* "${n.type}" is not generated yet */\n`;
     }
 
+    if (opts && opts.nodeId) {
+      let target = doc.root;
+      walk(doc.root, (n) => { if (n.id === opts.nodeId) target = n; });
+      const body = emit(target, 0);
+      const spec = C.byType[target.type];
+      const title = spec ? spec.title : target.type;
+      const dedent = (line) => line.replace(/^ {4}/, '');
+      const parts = [`/* Selected: ${title} (${target.type}) */`];
+      if (fields.length) parts.push(`/* State fields (in ${type}) */\n${fields.map(dedent).join('\n')}`);
+      if (handlers.size) parts.push(`/* Event handlers */\n${[...handlers.keys()].map((h) => `void ${h}(cui_ctx *ui, ${type} *s);`).join('\n')}`);
+      if (dataFunctions.length) parts.push(`/* Data callbacks */\n${dataFunctions.map((d) => `int ${d.rows}(${type} *s);\nconst char *${d.cell}(${type} *s, int row, int column);`).join('\n')}`);
+      if (arrays.length) parts.push(`/* Static data */\n${arrays.join('\n')}`);
+      if (inits.length) parts.push(`/* Init (in ${prefix}_ui_init) */\n${inits.map(dedent).join('\n')}`);
+      parts.push(`/* Build (in ${prefix}_ui_build) */\n${body.replace(/\n+$/, '')}`);
+      const snippet = parts.join('\n\n') + '\n';
+      return { nodeId: target.id, type: target.type, title, fields, arrays, inits, handlers: [...handlers.keys()], dataFunctions, body, snippet };
+    }
+
     const body = emit(doc.root, 1);
     const guard = `${prefix.toUpperCase()}_UI_H`;
     const headerName = `${baseName}.ui.h`, sourceName = `${baseName}.ui.c`;
@@ -2349,6 +2367,10 @@
     return { headerName, sourceName, header, source, dataFunctions };
   }
 
+  function generateNode(doc, baseName, nodeId) {
+    return generate(doc, baseName, { nodeId });
+  }
+
   // A new document: a padded column that fills the window.
   function newDocument(name) {
     return {
@@ -2359,5 +2381,5 @@
     };
   }
 
-  return { generate, resolveNames, ident, isIdent, newDocument, walk, parseColumns, parseRows, parseHex, parseChoices, parseCommands, parseMeterParts, parseDocTabs, parseTabBar, parseFilters, parseTreeRows, parseSpark, parseIndexes, parseTime };
+  return { generate, generateNode, resolveNames, ident, isIdent, newDocument, walk, parseColumns, parseRows, parseHex, parseChoices, parseCommands, parseMeterParts, parseDocTabs, parseTabBar, parseFilters, parseTreeRows, parseSpark, parseIndexes, parseTime };
 });

@@ -66,9 +66,14 @@
       <div id="props"></div>
       <div id="code-pane" hidden>
         <div id="code-tools">
+          <div class="seg code-scope" role="radiogroup" aria-label="Code scope">
+            <button data-code-scope="all" type="button" class="on" title="Show C code for the entire design">All</button>
+            <button data-code-scope="selected" type="button" title="Show C code for the selected component only">Selected</button>
+          </div>
+          <span class="fill"></span>
           <button id="copy-h" type="button" title="Copy generated .ui.h header">Copy .h</button>
           <button id="copy-c" type="button" title="Copy generated .ui.c source">Copy .c</button>
-          <button id="copy-all" type="button" title="Copy header and source">Copy all</button>
+          <button id="copy-all" type="button" title="Copy displayed C code">Copy all</button>
         </div>
         <pre id="code"></pre>
       </div>

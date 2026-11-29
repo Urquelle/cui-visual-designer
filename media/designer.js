@@ -8,7 +8,7 @@ import { initLayout } from './layout.js';
 
 const { list: COMPONENTS, byType, groups: GROUPS } = window.CuiComponents;
 const { filterPalette } = window.CuiPalette;
-const { resolveNames, generate, isIdent, walk } = window.CuiCodegen;
+const { resolveNames, generate, generateNode, isIdent, walk } = window.CuiCodegen;
 const host = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : window.cuiDevHost;
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -370,6 +370,7 @@ function select(id) {
   selected = id;
   tellSelection();
   renderOutline(); renderPanel(); drawOverlay();
+  if (codeScope === 'selected') renderCode();
 }
 // The preview shows a dialog while the selection is in it.
 function tellSelection() {
@@ -631,18 +632,42 @@ function renderOutline() {
 }
 
 let lastCode = null;
+let codeScope = prefs.codeScope === 'selected' ? 'selected' : 'all';
+
+function setCodeScope(scope) {
+  codeScope = scope === 'selected' ? 'selected' : 'all';
+  prefs.codeScope = codeScope;
+  savePrefs();
+  document.querySelectorAll('[data-code-scope]').forEach((b) => b.classList.toggle('on', b.dataset.codeScope === codeScope));
+  renderCode();
+}
+
 function renderCode() {
+  if (!doc) return;
+  const selMode = codeScope === 'selected';
+  const copyH = $('#copy-h'), copyC = $('#copy-c'), copyAll = $('#copy-all');
+  if (copyH) copyH.hidden = selMode;
+  if (copyC) copyC.hidden = selMode;
+  if (copyAll) copyAll.textContent = selMode ? 'Copy' : 'Copy all';
   try {
-    const g = generate(doc, baseName());
-    lastCode = g;
-    $('#code').textContent = `/* ${g.headerName} */\n${g.header}\n/* ${g.sourceName} */\n${g.source}`;
+    if (selMode) {
+      const targetId = (selected && nodeById(selected)) ? selected : doc.root.id;
+      const g = generateNode(doc, baseName(), targetId);
+      lastCode = g;
+      $('#code').textContent = g.snippet;
+    } else {
+      const g = generate(doc, baseName());
+      lastCode = g;
+      $('#code').textContent = `/* ${g.headerName} */\n${g.header}\n/* ${g.sourceName} */\n${g.source}`;
+    }
   } catch (e) { lastCode = null; $('#code').textContent = String(e); }
 }
 
 async function copyCode(part) {
   if (!lastCode) return;
-  const text = part === 'h' ? lastCode.header : part === 'c' ? lastCode.source : $('#code').textContent;
-  const what = part === 'h' ? lastCode.headerName : part === 'c' ? lastCode.sourceName : `${lastCode.headerName} + ${lastCode.sourceName}`;
+  const selMode = codeScope === 'selected';
+  const text = selMode ? lastCode.snippet : (part === 'h' ? lastCode.header : part === 'c' ? lastCode.source : $('#code').textContent);
+  const what = selMode ? `${lastCode.title} (${lastCode.type})` : (part === 'h' ? lastCode.headerName : part === 'c' ? lastCode.sourceName : `${lastCode.headerName} + ${lastCode.sourceName}`);
   try {
     await navigator.clipboard.writeText(text);
     status(`Copied <b>${esc(what)}</b> to clipboard.`);
@@ -758,6 +783,10 @@ function bindToolbar() {
     $('#props').hidden = b.dataset.tab !== 'props';
     $('#code-pane').hidden = b.dataset.tab !== 'code';
   }));
+  document.querySelectorAll('[data-code-scope]').forEach((b) => {
+    b.classList.toggle('on', b.dataset.codeScope === codeScope);
+    b.addEventListener('click', () => setCodeScope(b.dataset.codeScope));
+  });
   $('#copy-h')?.addEventListener('click', () => copyCode('h'));
   $('#copy-c')?.addEventListener('click', () => copyCode('c'));
   $('#copy-all')?.addEventListener('click', () => copyCode('all'));
@@ -795,7 +824,7 @@ async function main() {
   bindCanvas();
   status(hint());
   // for tests and the console: the document, the module and a node's rectangle
-  window.cuiDesigner = { get doc() { return doc; }, mod, inst, rect: (id) => rectOf(nodeById(id)), select, setMode, setPaletteFilter, frame: () => frame(performance.now()) };
+  window.cuiDesigner = { get doc() { return doc; }, mod, inst, rect: (id) => rectOf(nodeById(id)), select, setMode, setPaletteFilter, setCodeScope, frame: () => frame(performance.now()) };
   if (doc) { applyPreviewSettings(); sendToPreview(); }
   host.postMessage({ type: 'ready' });
 }

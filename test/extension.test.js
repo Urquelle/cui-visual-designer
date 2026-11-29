@@ -77,6 +77,7 @@ Module._load = function (req, ...rest) { return req === 'vscode' ? vscode : load
   const nonce = /nonce-([^']+)'/.exec(html)[1];
   for (const s of html.match(/<script[^>]*>/g)) assert.ok(s.includes(`nonce="${nonce}"`), 'every script carries the nonce: ' + s);
   assert.match(html, /id="pal-search"/, 'palette search input present in webview HTML');
+  assert.match(html, /data-code-scope="selected"/, 'selected component code toggle present in webview HTML');
   assert.match(html, /id="copy-c"/, 'Copy C button present in webview HTML');
   assert.match(html, /palette\.js/, 'palette filter module loaded in webview HTML');
   assert.match(html, /window\.cuiPrefs = null;/, 'no layout kept yet');

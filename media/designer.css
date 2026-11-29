@@ -127,8 +127,10 @@ body.test #overlay > * { display: none; }
 #props { overflow: auto; padding: 8px 10px 16px; flex: 1; }
 #code-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #code-pane[hidden] { display: none; }
-#code-tools { display: flex; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex: none; }
+#code-tools { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; }
+#code-tools .fill { flex: 1; }
 #code-tools button { font-size: 11px; padding: 2px 8px; }
+#code-tools button[hidden] { display: none; }
 #code { overflow: auto; margin: 0; padding: 8px 10px; flex: 1; min-height: 0; font: 12px/1.45 var(--mono); white-space: pre; }
 .field { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 6px; margin: 5px 0; }
 .field > input:not([type=checkbox]), .field > select, .field > textarea { min-width: 0; width: 100%; }   /* long option texts must not widen the panel */
