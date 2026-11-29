@@ -19,6 +19,7 @@ typedef enum dsg_kind {
     DSG_TITLE_BAR, DSG_MENU_BAR, DSG_MENU_BAR_MENU, DSG_TOOLBAR, DSG_TOOLBAR_GROUP, DSG_STATUS_BAR, DSG_DOCK, DSG_DOCKSPACE, DSG_DOCK_PANEL,
     DSG_USER_MENU, DSG_SWIPE_ITEM, DSG_SKELETON_GROUP, DSG_SPOTLIGHT, DSG_VEIL,
     DSG_REASONING, DSG_KANBAN, DSG_KANBAN_COLUMN, DSG_KANBAN_CARD, DSG_CAROUSEL, DSG_CAROUSEL_SLIDE, DSG_CARD_STACK,
+    DSG_INSPECTOR, DSG_INSPECTOR_GROUP, DSG_NODE_EDITOR, DSG_NODE_CARD, DSG_BOARD, DSG_BOARD_ITEM,
     DSG_HEADING, DSG_TEXT, DSG_LINK, DSG_KBD, DSG_ICON, DSG_BUTTON, DSG_ICON_BUTTON,
     DSG_CHECKBOX, DSG_SWITCH, DSG_SLIDER, DSG_INPUT, DSG_TEXTAREA,
     DSG_SELECT, DSG_SEGMENTED, DSG_TABS, DSG_RADIO_GROUP,
@@ -55,9 +56,18 @@ typedef enum dsg_kind {
     DSG_VOICE_ORB, DSG_VOICE_WAVE, DSG_VOICE_NOTE, DSG_VOICE_SESSION,
     DSG_WEEK_CALENDAR, DSG_MONTH_CALENDAR, DSG_GANTT,
     DSG_WAVEFORM, DSG_NOW_PLAYING, DSG_IMAGE_COMPARE, DSG_IMAGE_VIEWER, DSG_CROPPER,
+    DSG_PROP_FLOAT, DSG_PROP_INT, DSG_PROP_TEXT, DSG_PROP_BOOL, DSG_PROP_ENUM, DSG_PROP_COLOR, DSG_PROP_VEC,
+    DSG_LOG_VIEW, DSG_TERMINAL, DSG_HEX_VIEW, DSG_FLAME_GRAPH, DSG_CURVE_EDITOR, DSG_GRADIENT_EDITOR,
+    DSG_TIMELINE_EDITOR, DSG_KV_EDITOR, DSG_FILE_BROWSER, DSG_FILE_PICKER,
+    DSG_PROBLEMS, DSG_PIPELINE, DSG_QUERY_BUILDER, DSG_SCHEDULE_PICKER, DSG_KEYMAP, DSG_COMMIT_GRAPH,
+    DSG_GRAPH_VIEW, DSG_WATERFALL, DSG_TRACE_VIEW, DSG_REGEX_TESTER, DSG_TEST_EXPLORER, DSG_STACK_TRACE,
+    DSG_REQUEST_BAR, DSG_RESPONSE_STATUS, DSG_UPTIME, DSG_TIME_HISTOGRAM, DSG_COVERAGE, DSG_BLAME,
+    DSG_FEATURE_FLAGS, DSG_API_EXPLORER,
+    DSG_FORMAT_BAR, DSG_RESULT_CARD, DSG_SELECTION_BAR, DSG_LIVE_CURSORS, DSG_PRESENCE_PILL,
+    DSG_SELECTION_RING, DSG_CANVAS_CONTROLS,
     DSG_KIND_COUNT
 } dsg_kind;
-#define dsg_is_container(k) ((k) <= DSG_CARD_STACK)
+#define dsg_is_container(k) ((k) <= DSG_BOARD_ITEM)
 
 /* The names media/components.js uses for the same kinds. */
 static const char *const dsg_kind_names[DSG_KIND_COUNT] = {
@@ -66,6 +76,7 @@ static const char *const dsg_kind_names[DSG_KIND_COUNT] = {
     "title_bar", "menu_bar", "menu_bar_menu", "toolbar", "toolbar_group", "status_bar", "dock", "dockspace", "dock_panel",
     "user_menu", "swipe_item", "skeleton_group", "spotlight", "veil",
     "reasoning", "kanban", "kanban_column", "kanban_card", "carousel", "carousel_slide", "card_stack",
+    "inspector", "inspector_group", "node_editor", "node_card", "board", "board_item",
     "heading", "text", "link", "kbd", "icon", "button", "icon_button",
     "checkbox", "switch", "slider", "input", "textarea",
     "select", "segmented", "tabs", "radio_group",
@@ -101,6 +112,15 @@ static const char *const dsg_kind_names[DSG_KIND_COUNT] = {
     "voice_orb", "voice_wave", "voice_note", "voice_session",
     "week_calendar", "month_calendar", "gantt",
     "waveform", "now_playing", "image_compare", "image_viewer", "cropper",
+    "prop_float", "prop_int", "prop_text", "prop_bool", "prop_enum", "prop_color", "prop_vec",
+    "log_view", "terminal", "hex_view", "flame_graph", "curve_editor", "gradient_editor",
+    "timeline_editor", "kv_editor", "file_browser", "file_picker",
+    "problems", "pipeline", "query_builder", "schedule_picker", "keymap", "commit_graph",
+    "graph_view", "waterfall", "trace_view", "regex_tester", "test_explorer", "stack_trace",
+    "request_bar", "response_status", "uptime", "time_histogram", "coverage", "blame",
+    "feature_flags", "api_explorer",
+    "format_bar", "result_card", "selection_bar", "live_cursors", "presence_pill",
+    "selection_ring", "canvas_controls",
 };
 
 typedef struct dsg_prop { char *key, *value; } dsg_prop;
@@ -164,6 +184,59 @@ typedef struct dsg_p5_data {
     int count;
 } dsg_p5_data;
 
+typedef struct dsg_node_pin { int id; const char *label; int type; } dsg_node_pin;
+typedef struct dsg_node_link_rec { int id, from, to; } dsg_node_link_rec;
+typedef struct dsg_board_link_rec {
+    int id, from, to;
+    const char *label;
+    cui_board_path path;
+    cui_board_dash dash;
+    cui_board_cap end_cap;
+    cui_tone tone;
+} dsg_board_link_rec;
+
+typedef struct dsg_p6_data {
+    char *text_a, *text_b, *text_c;
+    float *floats[16];
+    int count_a, count_b, count_c;
+    union {
+        float vec[4];
+        struct { cui_log_line lines[64]; char text[4096]; cui_log_buffer buf; } log;
+        struct { char text[4096]; cui_terminal_line lines[64]; cui_terminal_buffer buf; } term;
+        struct { uint8_t bytes[512]; cui_hex_range ranges[16]; cui_hex_selection sel; } hex;
+        struct { cui_flame_span spans[64]; cui_flame_view view; int selected; } flame;
+        struct { cui_curve_key keys[16]; } curve;
+        struct { cui_gradient_stop stops[16]; } grad;
+        struct { cui_timeline_track tracks[16]; cui_timeline_clip clips[16]; float time; } timeline;
+        struct { cui_kv_pair pairs[32]; } kv;
+        struct { cui_diagnostic diags[64]; } problems;
+        struct { const char *stages[32]; cui_pipeline_job jobs[32]; } pipeline;
+        struct { cui_query_field fields[16]; const char *choices[16][16]; cui_query_node nodes[32]; } query;
+        struct { const char *cats[32]; cui_keymap_binding bindings[64]; } keymap;
+        struct { cui_commit commits[64]; } commits;
+        struct { cui_graph_node nodes[32]; cui_graph_edge edges[64]; } graph;
+        struct { cui_net_request reqs[32]; } waterfall;
+        struct { cui_trace_track tracks[16]; cui_trace_span spans[64]; cui_trace_marker markers[16]; cui_trace_view view; int selected; } trace;
+        struct { char pattern[256]; char text[1024]; } regex;
+        struct { cui_test_item items[64]; } tests;
+        struct { cui_stack_frame frames[32]; } stack;
+        struct { cui_uptime_service svcs[16]; } uptime;
+        struct { cui_histogram_series series[8]; double start, end; int buckets; } thist;
+        struct { cui_coverage_file files[32]; } cov;
+        struct { cui_blame_commit commits[32]; const char *lines[64]; int line_commit[64]; } blame;
+        struct { const char *envs[8]; cui_feature_flag flags[16]; } fflags;
+        struct { cui_api_endpoint eps[32]; } api;
+        struct { cui_node_view view; dsg_node_link_rec links[32]; } node_ed;
+        struct { float x, y; dsg_node_pin inputs[16], outputs[16]; } node_card;
+        struct { cui_node_view view; dsg_board_link_rec links[32]; } board;
+        struct { cui_rect rect; } board_item;
+        struct { cui_text_format fmt; } fmt_bar;
+        struct { cui_selection_action acts[8]; } sel_bar;
+        struct { cui_live_user users[16]; } live;
+        struct { cui_node_view view; } canvas;
+    } u;
+} dsg_p6_data;
+
 typedef struct dsg_node {
     dsg_kind kind;
     int parent, first, last, next;
@@ -213,6 +286,7 @@ typedef struct dsg_node {
     dsg_chart_data *chart;                /* heap-allocated data for Charts group */
     dsg_more_data *more;                  /* heap-allocated data for Package 4+ components */
     dsg_p5_data *p5;                      /* heap-allocated data for Package 5 components */
+    dsg_p6_data *p6;                      /* heap-allocated data for Package 6 components */
     float spark[DSG_MAX_ITEMS];           /* a metric's sparkline */
     int spark_count;
     bool flags[DSG_MAX_ITEMS];            /* the items that are on: a toggle group's, a multi-select's */
@@ -270,6 +344,13 @@ static void dsg_free_p5(dsg_p5_data *p) {
     free(p);
 }
 
+static void dsg_free_p6(dsg_p6_data *p) {
+    if (!p) return;
+    free(p->text_a); free(p->text_b); free(p->text_c);
+    for (int k = 0; k < 16; k++) free(p->floats[k]);
+    free(p);
+}
+
 static void dsg_free_node(dsg_node *n) {
     for (int k = 0; k < n->prop_count; k++) { free(n->props[k].key); free(n->props[k].value); }
     free(n->items_text);
@@ -285,6 +366,7 @@ static void dsg_free_node(dsg_node *n) {
     dsg_free_chart(n->chart);
     dsg_free_more(n->more);
     dsg_free_p5(n->p5);
+    dsg_free_p6(n->p6);
     memset(n, 0, sizeof *n);
 }
 
@@ -549,7 +631,7 @@ static int dsg_otp_length(const dsg_node *n) {
 
 /* The kinds whose state is text, which a password strength meter can rate. */
 static bool dsg_holds_text(dsg_kind k) {
-    return k == DSG_INPUT || k == DSG_TEXTAREA || k == DSG_SEARCH || k == DSG_TAG_INPUT || k == DSG_OTP || k == DSG_INLINE_EDIT || k == DSG_FILTER_BAR || k == DSG_CHAT_COMPOSER;
+    return k == DSG_INPUT || k == DSG_TEXTAREA || k == DSG_SEARCH || k == DSG_TAG_INPUT || k == DSG_OTP || k == DSG_INLINE_EDIT || k == DSG_FILTER_BAR || k == DSG_CHAT_COMPOSER || k == DSG_PROP_TEXT || k == DSG_FILE_BROWSER || k == DSG_SCHEDULE_PICKER;
 }
 
 /* "0, 2": the items that are on; a part that is not a number below the item count is
@@ -1559,6 +1641,957 @@ static void dsg_parse_gantt_tasks(dsg_node *n) {
     }
 }
 
+static dsg_p6_data *dsg_alloc_p6(dsg_node *n) {
+    if (!n->p6) n->p6 = calloc(1, sizeof *n->p6);
+    return n->p6;
+}
+
+static bool dsg_eqi(const char *a, const char *b) {
+    if (!a || !b) return false;
+    while (*a && *b) {
+        char ca = *a >= 'A' && *a <= 'Z' ? (char)(*a + 32) : *a;
+        char cb = *b >= 'A' && *b <= 'Z' ? (char)(*b + 32) : *b;
+        if (ca != cb) return false;
+        a++; b++;
+    }
+    return *a == 0 && *b == 0;
+}
+
+static int dsg_split_bars(char *line, char **out, int max) {
+    for (int k = 0; k < max; k++) out[k] = "";
+    int count = 0;
+    for (int k = 0; k < max && line; k++) {
+        char *bar = k < max - 1 ? strchr(line, '|') : NULL;
+        if (bar) *bar = 0;
+        out[k] = dsg_trim(line);
+        count = k + 1;
+        line = bar ? bar + 1 : NULL;
+    }
+    return count;
+}
+
+static cui_job_status dsg_job_status_by_name(const char *s) {
+    if (dsg_eqi(s, "running")) return CUI_JOB_RUNNING;
+    if (dsg_eqi(s, "passed")) return CUI_JOB_PASSED;
+    if (dsg_eqi(s, "failed")) return CUI_JOB_FAILED;
+    if (dsg_eqi(s, "skipped")) return CUI_JOB_SKIPPED;
+    if (dsg_eqi(s, "canceled")) return CUI_JOB_CANCELED;
+    return CUI_JOB_PENDING;
+}
+
+static cui_key dsg_key_by_name(const char *s) {
+    if (!s || !*s) return CUI_KEY_NONE;
+    if (s[1] == 0) {
+        char c = s[0];
+        if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+        if (c >= 'A' && c <= 'Z') return (cui_key)(CUI_KEY_A + (c - 'A'));
+        if (c >= '0' && c <= '9') return (cui_key)(CUI_KEY_0 + (c - '0'));
+        if (c == '-') return CUI_KEY_MINUS;
+        if (c == '=') return CUI_KEY_EQUAL;
+        if (c == ',') return CUI_KEY_COMMA;
+        if (c == '.') return CUI_KEY_PERIOD;
+        if (c == '/') return CUI_KEY_SLASH;
+    }
+    if ((s[0] == 'F' || s[0] == 'f') && s[1] >= '1' && s[1] <= '9') {
+        int n = (int)strtol(s + 1, NULL, 10);
+        if (n >= 1 && n <= 12) return (cui_key)(CUI_KEY_F1 + (n - 1));
+    }
+    if (dsg_eqi(s, "tab")) return CUI_KEY_TAB;
+    if (dsg_eqi(s, "enter")) return CUI_KEY_ENTER;
+    if (dsg_eqi(s, "esc") || dsg_eqi(s, "escape")) return CUI_KEY_ESCAPE;
+    if (dsg_eqi(s, "backspace")) return CUI_KEY_BACKSPACE;
+    if (dsg_eqi(s, "del") || dsg_eqi(s, "delete")) return CUI_KEY_DELETE;
+    if (dsg_eqi(s, "space")) return CUI_KEY_SPACE;
+    if (dsg_eqi(s, "left")) return CUI_KEY_LEFT;
+    if (dsg_eqi(s, "right")) return CUI_KEY_RIGHT;
+    if (dsg_eqi(s, "up")) return CUI_KEY_UP;
+    if (dsg_eqi(s, "down")) return CUI_KEY_DOWN;
+    if (dsg_eqi(s, "home")) return CUI_KEY_HOME;
+    if (dsg_eqi(s, "end")) return CUI_KEY_END;
+    if (dsg_eqi(s, "page_up")) return CUI_KEY_PAGE_UP;
+    if (dsg_eqi(s, "page_down")) return CUI_KEY_PAGE_DOWN;
+    if (dsg_eqi(s, "minus")) return CUI_KEY_MINUS;
+    if (dsg_eqi(s, "equal")) return CUI_KEY_EQUAL;
+    if (dsg_eqi(s, "comma")) return CUI_KEY_COMMA;
+    if (dsg_eqi(s, "period")) return CUI_KEY_PERIOD;
+    if (dsg_eqi(s, "slash")) return CUI_KEY_SLASH;
+    return CUI_KEY_NONE;
+}
+
+static int dsg_mods_by_name(const char *s) {
+    int m = 0;
+    if (!s) return 0;
+    char buf[128];
+    snprintf(buf, sizeof buf, "%s", s);
+    char *p = buf;
+    while (*p) {
+        while (*p == '+' || *p == ' ' || *p == '\t' || *p == ',') p++;
+        if (!*p) break;
+        char *start = p;
+        while (*p && *p != '+' && *p != ' ' && *p != '\t' && *p != ',') p++;
+        char saved = *p;
+        *p = 0;
+        if (dsg_eqi(start, "shift")) m |= CUI_MOD_SHIFT;
+        else if (dsg_eqi(start, "ctrl") || dsg_eqi(start, "control")) m |= CUI_MOD_CTRL;
+        else if (dsg_eqi(start, "alt") || dsg_eqi(start, "opt")) m |= CUI_MOD_ALT;
+        else if (dsg_eqi(start, "super") || dsg_eqi(start, "cmd") || dsg_eqi(start, "meta")) m |= CUI_MOD_SUPER;
+        if (saved) p++;
+    }
+    return m;
+}
+
+static int dsg_split_nonempty(char **store, const char *text, const char **out, int max) {
+    free(*store);
+    *store = strdup(text ? text : "");
+    int count = 0;
+    for (char *s = *store; *s && count < max;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) out[count++] = line;
+        if (!nl) break;
+        s = nl + 1;
+    }
+    return count;
+}
+
+static void dsg_commit_p6(dsg_node *n) {
+    switch (n->kind) {
+    case DSG_PROP_VEC: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        dsg_parse_floats_str(dsg_str(n, "value"), p->u.vec, 4);
+        break;
+    }
+    case DSG_LOG_VIEW: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        cui_log_init(&p->u.log.buf, p->u.log.lines, 64, p->u.log.text, sizeof p->u.log.text);
+        p->text_a = strdup(dsg_str(n, "lines"));
+        int idx = 0;
+        for (char *s = p->text_a; *s && idx < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *bar = strchr(line, '|');
+                cui_log_level lvl = CUI_LOG_INFO;
+                const char *msg = line;
+                if (bar) {
+                    *bar = 0;
+                    char *lt = dsg_trim(line);
+                    if (dsg_eqi(lt, "trace")) lvl = CUI_LOG_TRACE;
+                    else if (dsg_eqi(lt, "debug")) lvl = CUI_LOG_DEBUG;
+                    else if (dsg_eqi(lt, "warn")) lvl = CUI_LOG_WARN;
+                    else if (dsg_eqi(lt, "error")) lvl = CUI_LOG_ERROR;
+                    msg = dsg_trim(bar + 1);
+                }
+                cui_log_append_text(&p->u.log.buf, lvl, (double)idx * 1.25, msg, -1);
+                idx++;
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_TERMINAL: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        cui_terminal_init(&p->u.term.buf, p->u.term.text, sizeof p->u.term.text, p->u.term.lines, 64);
+        const char *out = dsg_opt(n, "output");
+        if (out) cui_terminal_write(&p->u.term.buf, out, -1);
+        break;
+    }
+    case DSG_HEX_VIEW: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        const char *s = dsg_str(n, "bytes");
+        while (*s && p->count_a < 512) {
+            while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == ',') s++;
+            if (!*s) break;
+            char *end = NULL;
+            unsigned long v = strtoul(s, &end, 16);
+            if (end == s) break;
+            if (v <= 255) p->u.hex.bytes[p->count_a++] = (uint8_t)v;
+            s = end;
+        }
+        p->text_a = strdup(dsg_str(n, "ranges"));
+        for (char *r = p->text_a; *r && p->count_b < 16;) {
+            char *nl = strchr(r, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(r);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                long off = strtol(part[0], NULL, 10), len = strtol(part[1], NULL, 10);
+                cui_tone tn = *part[2] ? dsg_tone_by_name(part[2]) : CUI_TONE_INFO;
+                p->u.hex.ranges[p->count_b++] = (cui_hex_range){
+                    .offset = off > 0 ? (size_t)off : 0, .length = len > 0 ? (size_t)len : 0,
+                    .tone = tn, .label = *part[3] ? part[3] : NULL
+                };
+            }
+            if (!nl) break;
+            r = nl + 1;
+        }
+        break;
+    }
+    case DSG_FLAME_GRAPH: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->u.flame.selected = -1;
+        p->text_a = strdup(dsg_str(n, "spans"));
+        for (char *s = p->text_a; *s && p->count_a < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                int dp = (int)strtol(part[3], NULL, 10);
+                p->u.flame.spans[p->count_a++] = (cui_flame_span){
+                    .name = part[0], .start = strtod(part[1], NULL), .end = strtod(part[2], NULL), .depth = dp > 0 ? dp : 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        if (p->count_a > 1) cui_flame_sort(p->u.flame.spans, p->count_a);
+        break;
+    }
+    case DSG_CURVE_EDITOR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "keys"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                uint8_t mode = CUI_CURVE_SMOOTH;
+                if (dsg_eqi(part[2], "free")) mode = CUI_CURVE_FREE;
+                else if (dsg_eqi(part[2], "linear")) mode = CUI_CURVE_LINEAR;
+                else if (dsg_eqi(part[2], "step")) mode = CUI_CURVE_STEP;
+                p->u.curve.keys[p->count_a++] = (cui_curve_key){ .x = strtof(part[0], NULL), .y = strtof(part[1], NULL), .mode = mode };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_GRADIENT_EDITOR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "stops"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[2];
+                dsg_split_bars(line, part, 2);
+                float pos = strtof(part[0], NULL);
+                if (pos < 0) pos = 0;
+                if (pos > 1) pos = 1;
+                cui_color c = dsg_parse_hex(part[1]);
+                if (!c.a) c = (cui_color){ 59, 130, 246, 255 };
+                p->u.grad.stops[p->count_a++] = (cui_gradient_stop){ .pos = pos, .color = c };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_TIMELINE_EDITOR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->u.timeline.time = dsg_num(n, "value", 0);
+        p->text_a = strdup(dsg_str(n, "tracks"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[5];
+                dsg_split_bars(line, part, 5);
+                int k = p->count_a++;
+                float cs = strtof(part[2], NULL), ce = strtof(part[3], NULL);
+                bool has_clip = *part[2] && *part[3] && ce > cs;
+                if (has_clip) {
+                    p->u.timeline.clips[k] = (cui_timeline_clip){ .start = cs, .end = ce, .name = *part[4] ? part[4] : part[0] };
+                }
+                p->u.timeline.tracks[k] = (cui_timeline_track){
+                    .name = part[0], .icon = *part[1] ? dsg_find_icon(part[1]) : NULL,
+                    .clips = has_clip ? &p->u.timeline.clips[k] : NULL, .clip_count = has_clip ? 1 : 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_KV_EDITOR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "pairs"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                cui_kv_pair *kv = &p->u.kv.pairs[p->count_a++];
+                snprintf(kv->key, sizeof kv->key, "%s", part[0]);
+                snprintf(kv->value, sizeof kv->value, "%s", part[1]);
+                kv->enabled = !(*part[2] && (dsg_eqi(part[2], "false") || strcmp(part[2], "0") == 0));
+                kv->secret = dsg_eqi(part[3], "true") || strcmp(part[3], "1") == 0;
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_PROBLEMS: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "diagnostics"));
+        for (char *s = p->text_a; *s && p->count_a < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[7];
+                dsg_split_bars(line, part, 7);
+                cui_severity sev = CUI_SEVERITY_ERROR;
+                if (dsg_eqi(part[0], "warning")) sev = CUI_SEVERITY_WARNING;
+                else if (dsg_eqi(part[0], "info")) sev = CUI_SEVERITY_INFO;
+                else if (dsg_eqi(part[0], "hint")) sev = CUI_SEVERITY_HINT;
+                p->u.problems.diags[p->count_a++] = (cui_diagnostic){
+                    .severity = sev, .message = part[1],
+                    .file = *part[2] ? part[2] : NULL,
+                    .line = (int)strtol(part[3], NULL, 10), .column = (int)strtol(part[4], NULL, 10),
+                    .source = *part[5] ? part[5] : NULL, .code = *part[6] ? part[6] : NULL
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_PIPELINE: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->count_a = dsg_split_nonempty(&p->text_a, dsg_str(n, "stages"), p->u.pipeline.stages, 32);
+        p->text_b = strdup(dsg_str(n, "jobs"));
+        for (char *s = p->text_b; *s && p->count_b < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[5];
+                dsg_split_bars(line, part, 5);
+                int stg = (int)strtol(part[1], NULL, 10);
+                if (stg < 0) stg = 0;
+                if (p->count_a > 0 && stg >= p->count_a) stg = p->count_a - 1;
+                p->u.pipeline.jobs[p->count_b++] = (cui_pipeline_job){
+                    .name = part[0], .stage = stg, .status = dsg_job_status_by_name(part[2]),
+                    .duration = *part[3] ? strtof(part[3], NULL) : -1.0f,
+                    .allow_failure = dsg_eqi(part[4], "true") || strcmp(part[4], "1") == 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_QUERY_BUILDER: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "fields"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                int k = p->count_a++;
+                cui_query_type tp = CUI_QUERY_TEXT;
+                if (dsg_eqi(part[1], "number")) tp = CUI_QUERY_NUMBER;
+                else if (dsg_eqi(part[1], "choice")) tp = CUI_QUERY_CHOICE;
+                else if (dsg_eqi(part[1], "bool")) tp = CUI_QUERY_BOOL;
+                int cc = 0;
+                for (char *c = part[2]; *c && cc < 16;) {
+                    char *cm = strchr(c, ',');
+                    if (cm) *cm = 0;
+                    char *ct = dsg_trim(c);
+                    if (*ct) p->u.query.choices[k][cc++] = ct;
+                    if (!cm) break;
+                    c = cm + 1;
+                }
+                p->u.query.fields[k] = (cui_query_field){
+                    .name = part[0], .type = tp, .choices = cc ? p->u.query.choices[k] : NULL, .choice_count = cc
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        p->u.query.nodes[0] = (cui_query_node){ .depth = 0, .group = true, .any = dsg_flag(n, "any") };
+        p->count_b = 1;
+        p->text_b = strdup(dsg_str(n, "rules"));
+        for (char *s = p->text_b; *s && p->count_b < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                int fi = (int)strtol(part[0], NULL, 10), op = (int)strtol(part[1], NULL, 10);
+                if (fi < 0) fi = 0;
+                if (p->count_a > 0 && fi >= p->count_a) fi = p->count_a - 1;
+                if (op < 0) op = 0;
+                cui_query_node *qn = &p->u.query.nodes[p->count_b++];
+                qn->depth = 1; qn->group = false; qn->field = fi; qn->op = op;
+                snprintf(qn->value, sizeof qn->value, "%s", part[2]);
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_KEYMAP: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->count_a = dsg_split_nonempty(&p->text_a, dsg_str(n, "categories"), p->u.keymap.cats, 32);
+        p->text_b = strdup(dsg_str(n, "bindings"));
+        for (char *s = p->text_b; *s && p->count_b < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                int cat = (int)strtol(part[3], NULL, 10);
+                p->u.keymap.bindings[p->count_b++] = (cui_keymap_binding){
+                    .combo = { dsg_mods_by_name(part[0]), dsg_key_by_name(part[1]) },
+                    .action = part[2], .category = cat > 0 ? cat : 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_COMMIT_GRAPH: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "commits"));
+        for (char *s = p->text_a; *s && p->count_a < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[7];
+                dsg_split_bars(line, part, 7);
+                int p0 = *part[5] ? (int)strtol(part[5], NULL, 10) : -1;
+                int p1 = *part[6] ? (int)strtol(part[6], NULL, 10) : -1;
+                p->u.commits.commits[p->count_a++] = (cui_commit){
+                    .hash = part[0], .message = part[1], .author = part[2], .date = part[3],
+                    .refs = *part[4] ? part[4] : NULL, .parent = { p0, p1 }
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_GRAPH_VIEW: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "nodes"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                p->u.graph.nodes[p->count_a++] = (cui_graph_node){
+                    .label = part[0], .detail = *part[1] ? part[1] : NULL, .tone = dsg_tone_by_name(part[2])
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        p->text_b = strdup(dsg_str(n, "edges"));
+        for (char *s = p->text_b; *s && p->count_b < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[2];
+                dsg_split_bars(line, part, 2);
+                int from = (int)strtol(part[0], NULL, 10), to = (int)strtol(part[1], NULL, 10);
+                if (from >= 0 && from < p->count_a && to >= 0 && to < p->count_a)
+                    p->u.graph.edges[p->count_b++] = (cui_graph_edge){ .from = from, .to = to };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_WATERFALL: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "requests"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[7];
+                dsg_split_bars(line, part, 7);
+                cui_net_request *r = &p->u.waterfall.reqs[p->count_a++];
+                r->name = part[0];
+                r->method = *part[1] ? part[1] : "GET";
+                r->status = (int)strtol(part[2], NULL, 10);
+                r->type = *part[3] ? part[3] : "fetch";
+                r->size = strtod(part[4], NULL);
+                r->start = strtod(part[5], NULL);
+                dsg_parse_floats_str(part[6], r->timing, 6);
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_TRACE_VIEW: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->u.trace.selected = -1;
+        const char *tnames[16];
+        p->count_a = dsg_split_nonempty(&p->text_a, dsg_str(n, "tracks"), tnames, 16);
+        for (int k = 0; k < p->count_a; k++) p->u.trace.tracks[k] = (cui_trace_track){ .name = tnames[k] };
+        p->text_b = strdup(dsg_str(n, "spans"));
+        for (char *s = p->text_b; *s && p->count_b < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[5];
+                dsg_split_bars(line, part, 5);
+                int tr = (int)strtol(part[3], NULL, 10), dp = (int)strtol(part[4], NULL, 10);
+                if (tr < 0) tr = 0;
+                if (p->count_a > 0 && tr >= p->count_a) tr = p->count_a - 1;
+                p->u.trace.spans[p->count_b++] = (cui_trace_span){
+                    .name = part[0], .start = strtod(part[1], NULL), .end = strtod(part[2], NULL),
+                    .track = tr, .depth = dp > 0 ? dp : 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        if (p->count_b > 1) cui_trace_sort(p->u.trace.spans, p->count_b);
+        p->text_c = strdup(dsg_str(n, "markers"));
+        for (char *s = p->text_c; *s && p->count_c < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                cui_tone tn = *part[2] ? dsg_tone_by_name(part[2]) : CUI_TONE_INFO;
+                p->u.trace.markers[p->count_c++] = (cui_trace_marker){ .name = part[0], .time = strtod(part[1], NULL), .tone = tn };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_REGEX_TESTER: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        snprintf(p->u.regex.pattern, sizeof p->u.regex.pattern, "%s", dsg_str(n, "pattern"));
+        snprintf(p->u.regex.text, sizeof p->u.regex.text, "%s", dsg_str(n, "text"));
+        break;
+    }
+    case DSG_TEST_EXPLORER: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "items"));
+        for (char *s = p->text_a; *s && p->count_a < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[5];
+                dsg_split_bars(line, part, 5);
+                int dp = (int)strtol(part[1], NULL, 10);
+                p->u.tests.items[p->count_a++] = (cui_test_item){
+                    .name = part[0], .depth = dp > 0 ? dp : 0, .status = dsg_job_status_by_name(part[2]),
+                    .duration = *part[3] ? strtof(part[3], NULL) : -1.0f,
+                    .message = *part[4] ? part[4] : NULL
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_STACK_TRACE: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "frames"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[5];
+                dsg_split_bars(line, part, 5);
+                p->u.stack.frames[p->count_a++] = (cui_stack_frame){
+                    .function = part[0], .file = part[1],
+                    .line = (int)strtol(part[2], NULL, 10), .column = (int)strtol(part[3], NULL, 10),
+                    .external = dsg_eqi(part[4], "true") || strcmp(part[4], "1") == 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_UPTIME: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "services"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[2];
+                dsg_split_bars(line, part, 2);
+                float *vals = calloc(90, sizeof(float));
+                int cnt = dsg_parse_floats_str(part[1], vals, 90);
+                if (cnt > 0) {
+                    int k = p->count_a++;
+                    p->floats[k] = vals;
+                    p->u.uptime.svcs[k] = (cui_uptime_service){ .name = part[0], .days = vals, .day_count = cnt };
+                } else free(vals);
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_TIME_HISTOGRAM: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "series"));
+        int max_b = 0;
+        for (char *s = p->text_a; *s && p->count_a < 8;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                float *vals = calloc(64, sizeof(float));
+                int cnt = dsg_parse_floats_str(part[2], vals, 64);
+                if (cnt > 0) {
+                    int k = p->count_a++;
+                    p->floats[k] = vals;
+                    if (cnt > max_b) max_b = cnt;
+                    cui_tone tn = *part[1] ? dsg_tone_by_name(part[1]) : CUI_TONE_INFO;
+                    p->u.thist.series[k] = (cui_histogram_series){ .name = part[0], .counts = vals, .tone = tn };
+                } else free(vals);
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        p->u.thist.buckets = max_b;
+        break;
+    }
+    case DSG_COVERAGE: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "files"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[7];
+                dsg_split_bars(line, part, 7);
+                p->u.cov.files[p->count_a++] = (cui_coverage_file){
+                    .path = part[0],
+                    .lines = (int)strtol(part[1], NULL, 10), .lines_hit = (int)strtol(part[2], NULL, 10),
+                    .branches = (int)strtol(part[3], NULL, 10), .branches_hit = (int)strtol(part[4], NULL, 10),
+                    .functions = (int)strtol(part[5], NULL, 10), .functions_hit = (int)strtol(part[6], NULL, 10)
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_BLAME: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "commits"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                p->u.blame.commits[p->count_a++] = (cui_blame_commit){
+                    .hash = part[0], .author = part[1], .summary = part[2], .time = strtoll(part[3], NULL, 10)
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        p->text_b = strdup(dsg_str(n, "lines"));
+        for (char *s = p->text_b; *s && p->count_b < 64;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *check = s;
+            while (*check == ' ' || *check == '\t' || *check == '\r') check++;
+            if (*check) {
+                char *bar = strchr(s, '|');
+                int ci = 0;
+                const char *code = s;
+                if (bar) {
+                    *bar = 0;
+                    ci = (int)strtol(dsg_trim(s), NULL, 10);
+                    if (ci < 0) ci = 0;
+                    if (p->count_a > 0 && ci >= p->count_a) ci = p->count_a - 1;
+                    code = bar + 1;
+                    if (*code == ' ') code++;
+                }
+                p->u.blame.line_commit[p->count_b] = ci;
+                p->u.blame.lines[p->count_b++] = code;
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_FEATURE_FLAGS: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->count_a = dsg_split_nonempty(&p->text_a, dsg_str(n, "envs"), p->u.fflags.envs, 8);
+        p->text_b = strdup(dsg_str(n, "flags"));
+        for (char *s = p->text_b; *s && p->count_b < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                cui_feature_flag *fl = &p->u.fflags.flags[p->count_b++];
+                fl->key = part[0];
+                fl->description = part[1];
+                int k = 0;
+                for (char *c = part[2]; *c && k < 8;) {
+                    char *cm = strchr(c, ',');
+                    if (cm) *cm = 0;
+                    char *t = dsg_trim(c);
+                    fl->on[k++] = strcmp(t, "1") == 0 || dsg_eqi(t, "true");
+                    if (!cm) break;
+                    c = cm + 1;
+                }
+                k = 0;
+                for (char *c = part[3]; *c && k < 8;) {
+                    char *cm = strchr(c, ',');
+                    if (cm) *cm = 0;
+                    int r = (int)strtol(dsg_trim(c), NULL, 10);
+                    fl->rollout[k++] = r < 0 ? 0 : r > 100 ? 100 : r;
+                    if (!cm) break;
+                    c = cm + 1;
+                }
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_API_EXPLORER: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "endpoints"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[5];
+                dsg_split_bars(line, part, 5);
+                p->u.api.eps[p->count_a++] = (cui_api_endpoint){
+                    .method = *part[0] ? part[0] : "GET", .path = part[1], .summary = part[2],
+                    .tag = *part[3] ? part[3] : NULL,
+                    .deprecated = dsg_eqi(part[4], "true") || strcmp(part[4], "1") == 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_NODE_EDITOR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "links"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                p->u.node_ed.links[p->count_a++] = (dsg_node_link_rec){
+                    (int)strtol(part[0], NULL, 10), (int)strtol(part[1], NULL, 10), (int)strtol(part[2], NULL, 10)
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_NODE_CARD: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->u.node_card.x = dsg_num(n, "x", 30);
+        p->u.node_card.y = dsg_num(n, "y", 30);
+        p->text_a = strdup(dsg_str(n, "inputs"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                int tp = (int)strtol(part[2], NULL, 10);
+                p->u.node_card.inputs[p->count_a++] = (dsg_node_pin){ (int)strtol(part[0], NULL, 10), part[1], tp > 0 ? tp : 0 };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        p->text_b = strdup(dsg_str(n, "outputs"));
+        for (char *s = p->text_b; *s && p->count_b < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                int tp = (int)strtol(part[2], NULL, 10);
+                p->u.node_card.outputs[p->count_b++] = (dsg_node_pin){ (int)strtol(part[0], NULL, 10), part[1], tp > 0 ? tp : 0 };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_BOARD: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "links"));
+        for (char *s = p->text_a; *s && p->count_a < 32;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[8];
+                dsg_split_bars(line, part, 8);
+                cui_board_path bp = CUI_BOARD_CURVE;
+                if (dsg_eqi(part[4], "straight")) bp = CUI_BOARD_STRAIGHT;
+                else if (dsg_eqi(part[4], "elbow")) bp = CUI_BOARD_ELBOW;
+                cui_board_dash bd = CUI_BOARD_SOLID;
+                if (dsg_eqi(part[5], "dashed")) bd = CUI_BOARD_DASHED;
+                else if (dsg_eqi(part[5], "dotted")) bd = CUI_BOARD_DOTTED;
+                cui_board_cap bc = CUI_BOARD_CAP_NONE;
+                if (dsg_eqi(part[6], "arrow")) bc = CUI_BOARD_CAP_ARROW;
+                else if (dsg_eqi(part[6], "dot")) bc = CUI_BOARD_CAP_DOT;
+                p->u.board.links[p->count_a++] = (dsg_board_link_rec){
+                    .id = (int)strtol(part[0], NULL, 10), .from = (int)strtol(part[1], NULL, 10), .to = (int)strtol(part[2], NULL, 10),
+                    .label = *part[3] ? part[3] : NULL, .path = bp, .dash = bd, .end_cap = bc, .tone = dsg_tone_by_name(part[7])
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_BOARD_ITEM: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->u.board_item.rect = (cui_rect){ dsg_num(n, "x", 40), dsg_num(n, "y", 40), dsg_num(n, "w", 180), dsg_num(n, "h", 0) };
+        break;
+    }
+    case DSG_FORMAT_BAR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        cui_format_align al = CUI_FORMAT_ALIGN_LEFT;
+        const char *as = dsg_str(n, "align");
+        if (strcmp(as, "center") == 0) al = CUI_FORMAT_ALIGN_CENTER;
+        else if (strcmp(as, "right") == 0) al = CUI_FORMAT_ALIGN_RIGHT;
+        else if (strcmp(as, "justify") == 0) al = CUI_FORMAT_ALIGN_JUSTIFY;
+        cui_format_list li = CUI_FORMAT_LIST_NONE;
+        const char *ls = dsg_str(n, "list");
+        if (strcmp(ls, "bullets") == 0) li = CUI_FORMAT_LIST_BULLETS;
+        else if (strcmp(ls, "numbers") == 0) li = CUI_FORMAT_LIST_NUMBERS;
+        else if (strcmp(ls, "checks") == 0) li = CUI_FORMAT_LIST_CHECKS;
+        p->u.fmt_bar.fmt = (cui_text_format){
+            .color = dsg_tone_by_name(dsg_str(n, "color")),
+            .bold = dsg_flag(n, "bold"), .underline = dsg_flag(n, "underline"), .link = dsg_flag(n, "link"),
+            .style = (int)dsg_num(n, "style", 0), .size = dsg_num(n, "size", 16),
+            .align = al, .list = li
+        };
+        break;
+    }
+    case DSG_SELECTION_BAR: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "actions"));
+        for (char *s = p->text_a; *s && p->count_a < 8;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[3];
+                dsg_split_bars(line, part, 3);
+                p->u.sel_bar.acts[p->count_a++] = (cui_selection_action){
+                    .icon = *part[0] ? dsg_find_icon(part[0]) : NULL, .label = part[1], .tone = dsg_tone_by_name(part[2])
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_LIVE_CURSORS: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "users"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[6];
+                dsg_split_bars(line, part, 6);
+                p->u.live.users[p->count_a++] = (cui_live_user){
+                    .name = part[0], .tone = dsg_tone_by_name(part[1]),
+                    .x = strtof(part[2], NULL), .y = strtof(part[3], NULL),
+                    .says = *part[4] ? part[4] : NULL,
+                    .away = dsg_eqi(part[5], "true") || strcmp(part[5], "1") == 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_PRESENCE_PILL: {
+        dsg_p6_data *p = dsg_alloc_p6(n);
+        p->text_a = strdup(dsg_str(n, "users"));
+        for (char *s = p->text_a; *s && p->count_a < 16;) {
+            char *nl = strchr(s, '\n');
+            if (nl) *nl = 0;
+            char *line = dsg_trim(s);
+            if (*line) {
+                char *part[4];
+                dsg_split_bars(line, part, 4);
+                p->u.live.users[p->count_a++] = (cui_live_user){
+                    .name = part[0], .tone = dsg_tone_by_name(part[1]),
+                    .speaking = dsg_eqi(part[2], "true") || strcmp(part[2], "1") == 0,
+                    .away = dsg_eqi(part[3], "true") || strcmp(part[3], "1") == 0
+                };
+            }
+            if (!nl) break;
+            s = nl + 1;
+        }
+        break;
+    }
+    case DSG_CANVAS_CONTROLS:
+        dsg_alloc_p6(n);
+        break;
+    default: break;
+    }
+}
+
 /* Sets the live values from the document, after it was sent in. */
 DSG_EXPORT(dsg_commit) void dsg_commit(void) {
     for (int i = 0; i < dsg_node_count; i++) {
@@ -1710,6 +2743,12 @@ DSG_EXPORT(dsg_commit) void dsg_commit(void) {
         memset(&n->combo, 0, sizeof n->combo);
         n->seed = dsg_parse_seed(v);
         n->locked = dsg_flag(n, "locked");
+        if (n->kind == DSG_REQUEST_BAR) {
+            snprintf(n->text, sizeof n->text, "%s", dsg_str(n, "url"));
+            static const char *const http_m[] = { "get", "post", "put", "patch", "delete", "head", "options" };
+            n->index = dsg_enum(n, "method", http_m, 7);
+        }
+        dsg_commit_p6(n);
     }
 }
 
@@ -1737,6 +2776,7 @@ static const char *const dsg_text_align_names[] = { "start", "center", "right", 
 static const char *const dsg_task_status_names[] = { "pending", "running", "done", "failed", "skipped" };
 static const char *const dsg_voice_state_names[] = { "idle", "listening", "thinking", "speaking", "muted" };
 static const char *const dsg_voice_owner_names[] = { "you", "reply" };
+static const char *const dsg_timeline_ruler_names[] = { "frames", "seconds", "timecode" };
 #define DSG_ENUM(n, key, names) dsg_enum((n), (key), (names), (int)(sizeof(names) / sizeof(names[0])))
 
 /* A theme color by its name in media/components.js; zero (the component's default) for none. */
@@ -2154,6 +3194,112 @@ static void dsg_build_container(cui_ctx *ui, dsg_node *n) {
             cui_card_stack_item_end(ui);
         }
         if (cui_card_stack_end(ui) != 0) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_INSPECTOR) {
+        cui_inspector_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.label_width = dsg_num(n, "label_width", 0);
+        if (cui_inspector_begin_ex(ui, dsg_id(n), &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_inspector_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_INSPECTOR_GROUP) {
+        bool was = n->on;
+        if (cui_inspector_group(ui, dsg_str(n, "title"), &n->on)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+        }
+        if (n->on != was) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_NODE_EDITOR) {
+        dsg_p6_data *p = n->p6;
+        if (!p) return;
+        cui_node_editor_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.min_zoom = dsg_num(n, "min_zoom", 0);
+        o.max_zoom = dsg_num(n, "max_zoom", 0);
+        o.no_grid = dsg_flag(n, "no_grid");
+        o.minimap = dsg_flag(n, "minimap");
+        if (cui_node_editor_begin_ex(ui, dsg_id(n), &p->u.node_ed.view, &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            for (int k = 0; k < p->count_a; k++) {
+                dsg_node_link_rec *l = &p->u.node_ed.links[k];
+                cui_node_link(ui, l->id, l->from, l->to);
+            }
+            cui_node_editor_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_NODE_CARD) {
+        dsg_p6_data *p = n->p6;
+        if (!p) return;
+        cui_node_opts o = { 0 };
+        o.width = dsg_num(n, "width", 0);
+        o.icon = dsg_icon_glyph(n, "icon");
+        cui_node_begin_ex(ui, (int)dsg_num(n, "node_id", 1), &p->u.node_card.x, &p->u.node_card.y, dsg_str(n, "title"), &o);
+        for (int k = 0; k < p->count_a; k++) {
+            cui_pin_opts po = { .type = p->u.node_card.inputs[k].type };
+            cui_node_input_ex(ui, p->u.node_card.inputs[k].id, p->u.node_card.inputs[k].label, &po);
+        }
+        if (n->first >= 0) {
+            cui_node_content_begin(ui);
+            dsg_build_children(ui, n);
+            cui_node_content_end(ui);
+        }
+        for (int k = 0; k < p->count_b; k++) {
+            cui_pin_opts po = { .type = p->u.node_card.outputs[k].type };
+            cui_node_output_ex(ui, p->u.node_card.outputs[k].id, p->u.node_card.outputs[k].label, &po);
+        }
+        cui_node_end(ui);
+        return;
+    }
+    if (n->kind == DSG_BOARD) {
+        dsg_p6_data *p = n->p6;
+        if (!p) return;
+        cui_board_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.snap = dsg_num(n, "snap", 0);
+        o.no_grid = dsg_flag(n, "no_grid");
+        o.minimap = dsg_flag(n, "minimap");
+        o.drag_selects = dsg_flag(n, "drag_selects");
+        o.read_only = dsg_flag(n, "read_only");
+        o.no_connect = dsg_flag(n, "no_connect");
+        if (cui_board_begin_ex(ui, dsg_id(n), &p->u.board.view, &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            for (int k = 0; k < p->count_a; k++) {
+                dsg_board_link_rec *l = &p->u.board.links[k];
+                cui_board_link_opts lo = { 0 };
+                lo.path = l->path; lo.dash = l->dash; lo.end_cap = l->end_cap;
+                lo.label = l->label; lo.tone = l->tone;
+                cui_board_link_ex(ui, l->id, l->from, l->to, &lo);
+            }
+            cui_board_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_BOARD_ITEM) {
+        dsg_p6_data *p = n->p6;
+        if (!p) return;
+        cui_board_item_opts o = { 0 };
+        o.tone = (cui_tone)DSG_ENUM(n, "tone", dsg_tone_names);
+        o.pad = dsg_num(n, "pad", 0);
+        o.radius = dsg_num(n, "radius", 0);
+        o.fixed_size = dsg_flag(n, "fixed_size");
+        o.locked = dsg_flag(n, "locked");
+        if (cui_board_item_begin_ex(ui, (int)dsg_num(n, "item_id", 1), &p->u.board_item.rect, &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_board_item_end(ui);
+        }
         return;
     }
     if (n->kind == DSG_DIALOG_FOOTER) {
@@ -3677,6 +4823,435 @@ static void dsg_build_control(cui_ctx *ui, int i) {
         o.aspect = dsg_num(n, "aspect", 0);
         o.round = dsg_flag(n, "round");
         if (cui_cropper_ex(ui, dsg_id(n), 0, (int)dsg_num(n, "image_w", 640), (int)dsg_num(n, "image_h", 400), &p->crop, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_FLOAT: {
+        cui_prop_opts o = { 0 };
+        o.min = dsg_num(n, "min", 0); o.max = dsg_num(n, "max", 0); o.step = dsg_num(n, "step", 0);
+        o.format = dsg_opt(n, "format"); o.suffix = dsg_opt(n, "suffix"); o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_float_ex(ui, dsg_str(n, "label"), &n->value, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_INT: {
+        cui_prop_opts o = { 0 };
+        o.min = dsg_num(n, "min", 0); o.max = dsg_num(n, "max", 0); o.step = dsg_num(n, "step", 0);
+        o.suffix = dsg_opt(n, "suffix"); o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_int_ex(ui, dsg_str(n, "label"), &n->index, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_TEXT: {
+        cui_prop_opts o = { 0 };
+        o.placeholder = dsg_opt(n, "placeholder"); o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_text_ex(ui, dsg_str(n, "label"), n->text, sizeof n->text, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_BOOL: {
+        cui_prop_opts o = { 0 };
+        o.checkbox = dsg_flag(n, "checkbox"); o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_bool_ex(ui, dsg_str(n, "label"), &n->on, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_ENUM: {
+        cui_prop_opts o = { 0 };
+        o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_enum_ex(ui, dsg_str(n, "label"), n->item_count ? n->items : NULL, n->item_count, &n->index, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_COLOR: {
+        cui_prop_opts o = { 0 };
+        o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_color_ex(ui, dsg_str(n, "label"), &n->color, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROP_VEC: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        int cnt = (int)dsg_num(n, "components", 3);
+        if (cnt < 2) cnt = 2;
+        if (cnt > 4) cnt = 4;
+        cui_prop_opts o = { 0 };
+        o.min = dsg_num(n, "min", 0); o.max = dsg_num(n, "max", 0); o.step = dsg_num(n, "step", 0);
+        o.suffix = dsg_opt(n, "suffix"); o.tooltip = dsg_opt(n, "tooltip"); o.disabled = dsg_flag(n, "disabled");
+        if (cui_prop_vec_ex(ui, dsg_str(n, "label"), p->u.vec, cnt, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_LOG_VIEW: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_log_view_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.timestamps = dsg_flag(n, "timestamps");
+        o.no_toolbar = dsg_flag(n, "no_toolbar");
+        o.size = dsg_num(n, "size", 0);
+        cui_log_view_ex(ui, dsg_id(n), &p->u.log.buf, &o);
+        break;
+    }
+    case DSG_TERMINAL: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_terminal_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.size = dsg_num(n, "size", 0);
+        o.prompt = dsg_opt(n, "prompt");
+        o.no_input = dsg_flag(n, "no_input");
+        if (cui_terminal_ex(ui, dsg_id(n), &p->u.term.buf, &o).command) dsg_event(i);
+        break;
+    }
+    case DSG_HEX_VIEW: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_hex_view_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        const char *bs = dsg_opt(n, "base");
+        if (bs) o.base = strtoull(bs, NULL, 0);
+        o.bytes_per_row = (int)dsg_num(n, "bytes_per_row", 0);
+        if (p->count_b) { o.ranges = p->u.hex.ranges; o.range_count = p->count_b; }
+        o.no_ascii = dsg_flag(n, "no_ascii");
+        o.no_header = dsg_flag(n, "no_header");
+        o.size = dsg_num(n, "size", 0);
+        if (cui_hex_view_ex(ui, dsg_id(n), p->u.hex.bytes, (size_t)p->count_a, &p->u.hex.sel, &o).selection_changed) dsg_event(i);
+        break;
+    }
+    case DSG_FLAME_GRAPH: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_flame_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.row_height = dsg_num(n, "row_height", 0);
+        if (cui_flame_graph_ex(ui, dsg_id(n), p->u.flame.spans, p->count_a, &p->u.flame.view, &p->u.flame.selected, &o).selection_changed) dsg_event(i);
+        break;
+    }
+    case DSG_CURVE_EDITOR: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_curve_opts o = { 0 };
+        o.x_min = dsg_num(n, "x_min", 0); o.x_max = dsg_num(n, "x_max", 0);
+        o.y_min = dsg_num(n, "y_min", 0); o.y_max = dsg_num(n, "y_max", 0);
+        o.width = dsg_size(n, "width"); o.height = dsg_num(n, "height", 0);
+        o.x_label = dsg_opt(n, "x_label"); o.y_label = dsg_opt(n, "y_label");
+        o.snap = dsg_flag(n, "snap");
+        o.show_playhead = dsg_flag(n, "show_playhead");
+        o.playhead = dsg_num(n, "playhead", 0);
+        if (cui_curve_editor_ex(ui, dsg_id(n), p->u.curve.keys, &p->count_a, 16, &o).changed) dsg_event(i);
+        break;
+    }
+    case DSG_GRADIENT_EDITOR: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_gradient_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cui_gradient_editor_ex(ui, dsg_id(n), p->u.grad.stops, &p->count_a, 16, &o).changed) dsg_event(i);
+        break;
+    }
+    case DSG_TIMELINE_EDITOR: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_timeline_editor_opts o = { 0 };
+        o.start = dsg_num(n, "start", 0); o.end = dsg_num(n, "end", 0);
+        o.fps = dsg_num(n, "fps", 0);
+        o.ruler = DSG_ENUM(n, "ruler", dsg_timeline_ruler_names);
+        o.width = dsg_size(n, "width"); o.height = dsg_num(n, "height", 0);
+        o.toggles = dsg_flag(n, "toggles");
+        if (cui_timeline_editor_ex(ui, dsg_id(n), p->u.timeline.tracks, p->count_a, &p->u.timeline.time, &o).changed) dsg_event(i);
+        break;
+    }
+    case DSG_KV_EDITOR: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_kv_editor_opts o = { 0 };
+        o.key_placeholder = dsg_opt(n, "key_placeholder");
+        o.value_placeholder = dsg_opt(n, "value_placeholder");
+        o.no_toggles = dsg_flag(n, "no_toggles");
+        o.no_secrets = dsg_flag(n, "no_secrets");
+        o.read_only = dsg_flag(n, "read_only");
+        o.width = dsg_size(n, "width");
+        if (cui_kv_editor_ex(ui, dsg_id(n), p->u.kv.pairs, &p->count_a, 32, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_FILE_BROWSER: {
+        cui_file_browser_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.filter = dsg_opt(n, "filter");
+        o.folders_only = dsg_flag(n, "folders_only");
+        o.hidden = dsg_flag(n, "hidden");
+        o.no_places = dsg_flag(n, "no_places");
+        if (cui_file_browser_ex(ui, dsg_id(n), n->text, sizeof n->text, &o).picked) dsg_event(i);
+        break;
+    }
+    case DSG_FILE_PICKER: {
+        cui_file_picker_opts o = { 0 };
+        o.title = dsg_opt(n, "title");
+        o.save = dsg_flag(n, "save");
+        o.folders = dsg_flag(n, "folders");
+        o.start = dsg_opt(n, "start");
+        o.name = dsg_opt(n, "name");
+        o.filter = dsg_opt(n, "filter");
+        o.filter_label = dsg_opt(n, "filter_label");
+        if (cui_file_picker_ex(ui, dsg_id(n), &n->on, n->text, sizeof n->text, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_PROBLEMS: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_problems_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.no_toolbar = dsg_flag(n, "no_toolbar");
+        if (cui_problems_ex(ui, dsg_id(n), p->count_a ? p->u.problems.diags : NULL, p->count_a, &o).activated >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_PIPELINE: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_pipeline_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        if (cui_pipeline_ex(ui, dsg_id(n), p->u.pipeline.stages, p->count_a, p->count_b ? p->u.pipeline.jobs : NULL, p->count_b, &o).clicked >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_QUERY_BUILDER: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_query_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.max_depth = (int)dsg_num(n, "max_depth", 0);
+        o.read_only = dsg_flag(n, "read_only");
+        if (cui_query_builder_ex(ui, dsg_id(n), p->u.query.fields, p->count_a, p->u.query.nodes, &p->count_b, 32, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_SCHEDULE_PICKER: {
+        cui_schedule_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        const char *ns = dsg_opt(n, "now");
+        if (ns) o.now = strtoll(ns, NULL, 10);
+        o.utc = dsg_flag(n, "utc");
+        o.next_count = (int)dsg_num(n, "next_count", 0);
+        if (cui_schedule_picker_ex(ui, dsg_id(n), n->text, sizeof n->text, &o).changed) dsg_event(i);
+        break;
+    }
+    case DSG_KEYMAP: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_keymap_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        if (p->count_a) { o.categories = p->u.keymap.cats; o.category_count = p->count_a; }
+        o.no_function_row = dsg_flag(n, "no_function_row");
+        if (cui_keymap_ex(ui, dsg_id(n), p->count_b ? p->u.keymap.bindings : NULL, p->count_b, &o).clicked != CUI_KEY_NONE) dsg_event(i);
+        break;
+    }
+    case DSG_COMMIT_GRAPH: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_commit_graph_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cui_commit_graph_ex(ui, dsg_id(n), p->count_a ? p->u.commits.commits : NULL, p->count_a, &o).clicked >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_GRAPH_VIEW: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_graph_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.top_down = dsg_flag(n, "top_down");
+        if (cui_graph_view_ex(ui, dsg_id(n), p->u.graph.nodes, p->count_a, p->count_b ? p->u.graph.edges : NULL, p->count_b, &o).clicked >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_WATERFALL: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_waterfall_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.dom_loaded = dsg_num(n, "dom_loaded", 0);
+        o.loaded = dsg_num(n, "loaded", 0);
+        if (cui_waterfall_ex(ui, dsg_id(n), p->count_a ? p->u.waterfall.reqs : NULL, p->count_a, &o).clicked >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_TRACE_VIEW: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a || !p->count_b) break;
+        cui_trace_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.row_height = dsg_num(n, "row_height", 0);
+        if (p->count_c) { o.markers = p->u.trace.markers; o.marker_count = p->count_c; }
+        if (cui_trace_view_ex(ui, dsg_id(n), p->u.trace.tracks, p->count_a, p->u.trace.spans, p->count_b, &p->u.trace.view, &p->u.trace.selected, &o).selection_changed) dsg_event(i);
+        break;
+    }
+    case DSG_REGEX_TESTER: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_regex_tester_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        cui_regex_tester_ex(ui, dsg_id(n), p->u.regex.pattern, sizeof p->u.regex.pattern, p->u.regex.text, sizeof p->u.regex.text, &o);
+        break;
+    }
+    case DSG_TEST_EXPLORER: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_test_explorer_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cui_test_explorer_ex(ui, dsg_id(n), p->count_a ? p->u.tests.items : NULL, p->count_a, &o).activated >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_STACK_TRACE: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_stack_trace_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.title = dsg_opt(n, "title");
+        o.message = dsg_opt(n, "message");
+        o.lang = dsg_opt(n, "lang");
+        if (cui_stack_trace_ex(ui, dsg_id(n), p->count_a ? p->u.stack.frames : NULL, p->count_a, &o).clicked >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_REQUEST_BAR: {
+        cui_request_bar_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.loading = dsg_flag(n, "loading");
+        o.placeholder = dsg_opt(n, "placeholder");
+        if (cui_request_bar_ex(ui, dsg_id(n), &n->index, n->text, sizeof n->text, &o).send) dsg_event(i);
+        break;
+    }
+    case DSG_RESPONSE_STATUS: {
+        const char *sec = dsg_get(n, "seconds"), *byt = dsg_get(n, "bytes");
+        cui_response_status(ui, (int)dsg_num(n, "status", 200), sec && *sec ? strtod(sec, NULL) : 0, byt && *byt ? strtod(byt, NULL) : 0);
+        break;
+    }
+    case DSG_UPTIME: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_uptime_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.last_day = dsg_parse_date(dsg_get(n, "last_day"));
+        cui_uptime_ex(ui, dsg_id(n), p->u.uptime.svcs, p->count_a, &o);
+        break;
+    }
+    case DSG_TIME_HISTOGRAM: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a || !p->u.thist.buckets) break;
+        cui_time_histogram_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.utc = dsg_flag(n, "utc");
+        const char *ss = dsg_get(n, "start"), *bs = dsg_get(n, "bucket_seconds");
+        double st = ss && *ss ? strtod(ss, NULL) : 1795860000.0;
+        double bk = bs && *bs ? strtod(bs, NULL) : 300.0;
+        if (cui_time_histogram_ex(ui, dsg_id(n), st, bk, p->u.thist.buckets, p->u.thist.series, p->count_a, &p->u.thist.start, &p->u.thist.end, &o).selection_changed) dsg_event(i);
+        break;
+    }
+    case DSG_COVERAGE: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_coverage_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.low = dsg_num(n, "low", 0);
+        o.high = dsg_num(n, "high", 0);
+        if (cui_coverage_ex(ui, dsg_id(n), p->count_a ? p->u.cov.files : NULL, p->count_a, &o).activated >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_BLAME: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a || !p->count_b) break;
+        cui_blame_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.lang = dsg_opt(n, "lang");
+        const char *ns = dsg_opt(n, "now");
+        if (ns) o.now = strtoll(ns, NULL, 10);
+        o.first_line = (int)dsg_num(n, "first_line", 0);
+        if (cui_blame_ex(ui, dsg_id(n), p->u.blame.lines, p->u.blame.line_commit, p->count_b, p->u.blame.commits, p->count_a, &o).clicked >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_FEATURE_FLAGS: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a || !p->count_b) break;
+        cui_feature_flags_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cui_feature_flags_ex(ui, dsg_id(n), p->u.fflags.flags, p->count_b, p->u.fflags.envs, p->count_a, &o).flag >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_API_EXPLORER: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_api_explorer_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cui_api_explorer_ex(ui, dsg_id(n), p->count_a ? p->u.api.eps : NULL, p->count_a, &o).try_it >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_FORMAT_BAR: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_format_bar_opts o = { 0 };
+        o.no_delete = dsg_flag(n, "no_delete");
+        o.no_more = dsg_flag(n, "no_more");
+        if (cui_format_bar_ex(ui, dsg_id(n), &p->u.fmt_bar.fmt, &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_RESULT_CARD: {
+        cui_result_card_opts o = { 0 };
+        o.caption = dsg_opt(n, "caption");
+        o.badge = dsg_opt(n, "badge");
+        o.badge_tone = (cui_tone)DSG_ENUM(n, "badge_tone", dsg_tone_names);
+        o.aspect = dsg_num(n, "aspect", 0);
+        o.width = dsg_size(n, "width");
+        if (cui_result_card_ex(ui, dsg_id(n), 0, dsg_str(n, "title"), &o)) dsg_clicked(i);
+        break;
+    }
+    case DSG_SELECTION_BAR: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_selection_bar_opts o = { 0 };
+        o.count_format = dsg_opt(n, "count_format");
+        o.no_escape = dsg_flag(n, "no_escape");
+        if (cui_selection_bar_ex(ui, dsg_id(n), (int)dsg_num(n, "count", 0), p->count_a ? p->u.sel_bar.acts : NULL, p->count_a, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_LIVE_CURSORS: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_live_cursors_opts o = { 0 };
+        o.no_glide = dsg_flag(n, "no_glide");
+        cui_live_cursors_ex(ui, dsg_id(n), p->u.live.users, p->count_a, &o);
+        break;
+    }
+    case DSG_PRESENCE_PILL: {
+        dsg_p6_data *p = n->p6;
+        if (!p || !p->count_a) break;
+        cui_presence_pill_opts o = { 0 };
+        o.size = dsg_num(n, "size", 0);
+        o.max_visible = (int)dsg_num(n, "max_visible", 0);
+        cui_presence_pill_ex(ui, dsg_id(n), p->u.live.users, p->count_a, &o);
+        break;
+    }
+    case DSG_SELECTION_RING: {
+        cui_selection_ring_opts o = { 0 };
+        o.name = dsg_opt(n, "name");
+        o.radius = dsg_num(n, "radius", 0);
+        cui_color col = dsg_color(n, "color");
+        if (!col.a) col = CUI_COLOR_ACCENT;
+        cui_selection_ring_ex(ui, col, &o);
+        break;
+    }
+    case DSG_CANVAS_CONTROLS: {
+        dsg_p6_data *p = n->p6;
+        if (!p) break;
+        cui_canvas_controls_opts o = { 0 };
+        o.no_fit = dsg_flag(n, "no_fit");
+        o.start_side = dsg_flag(n, "start_side");
+        if (cui_canvas_controls_ex(ui, dsg_id(n), &p->u.canvas.view, &o) != 0) dsg_event(i);
         break;
     }
     case DSG_COLOR_PICKER: if (cui_color_picker(ui, dsg_id(n), &n->color)) dsg_event(i); break;

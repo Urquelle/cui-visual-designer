@@ -1,0 +1,775 @@
+{
+  "cui_designer": 1,
+  "name": "devtools",
+  "preview": {
+    "width": 1240,
+    "height": 980,
+    "theme": "dark",
+    "accent": "violet"
+  },
+  "root": {
+    "id": "n1",
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "pad": 16,
+      "gap": 14
+    },
+    "children": [
+      {
+        "id": "n2",
+        "type": "row",
+        "props": {
+          "gap": 12,
+          "align": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n3",
+            "type": "heading",
+            "props": {
+              "text": "Dev Tools, Tool Panels & Canvas",
+              "level": 2
+            }
+          },
+          {
+            "id": "n4",
+            "type": "spacer",
+            "props": {}
+          },
+          {
+            "id": "n5",
+            "type": "presence_pill",
+            "props": {
+              "users": "Ada | accent | true | false\nGrace | success | false | false\nAlan | info | false | true",
+              "size": 26,
+              "max_visible": 4,
+              "bind": "active_devs"
+            }
+          },
+          {
+            "id": "n6",
+            "type": "response_status",
+            "props": {
+              "status": 200,
+              "seconds": 0.142,
+              "bytes": 4280
+            }
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "type": "row",
+        "props": {
+          "gap": 12,
+          "align": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n8",
+            "type": "request_bar",
+            "props": {
+              "method": "get",
+              "url": "https://api.example.com/v1/components",
+              "width": "fill",
+              "bind": "api_req"
+            }
+          },
+          {
+            "id": "n9",
+            "type": "format_bar",
+            "props": {
+              "style": 0,
+              "size": 24,
+              "bold": true,
+              "bind": "text_fmt"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n10",
+        "type": "grid",
+        "props": {
+          "columns": 2,
+          "gap": 14,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n11",
+            "type": "card",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n12",
+                "type": "heading",
+                "props": {
+                  "text": "Inspector & Editors",
+                  "level": 3
+                }
+              },
+              {
+                "id": "n13",
+                "type": "inspector",
+                "props": {
+                  "width": "fill",
+                  "bind": "scene_inspector"
+                },
+                "children": [
+                  {
+                    "id": "n14",
+                    "type": "inspector_group",
+                    "props": {
+                      "title": "Transform",
+                      "value": true,
+                      "bind": "grp_transform"
+                    },
+                    "children": [
+                      {
+                        "id": "n15",
+                        "type": "prop_text",
+                        "props": {
+                          "label": "Name",
+                          "value": "HeroMesh",
+                          "bind": "obj_name"
+                        }
+                      },
+                      {
+                        "id": "n16",
+                        "type": "prop_vec",
+                        "props": {
+                          "label": "Position",
+                          "components": 3,
+                          "value": "0, 1.5, -3",
+                          "bind": "obj_pos"
+                        }
+                      },
+                      {
+                        "id": "n17",
+                        "type": "prop_float",
+                        "props": {
+                          "label": "Scale",
+                          "value": 1.25,
+                          "min": 0.01,
+                          "max": 100,
+                          "step": 0.01,
+                          "bind": "obj_scale"
+                        }
+                      },
+                      {
+                        "id": "n18",
+                        "type": "prop_int",
+                        "props": {
+                          "label": "Samples",
+                          "value": 16,
+                          "min": 1,
+                          "max": 128,
+                          "bind": "obj_samples"
+                        }
+                      },
+                      {
+                        "id": "n19",
+                        "type": "prop_bool",
+                        "props": {
+                          "label": "Visible",
+                          "value": true,
+                          "bind": "obj_visible"
+                        }
+                      },
+                      {
+                        "id": "n20",
+                        "type": "prop_enum",
+                        "props": {
+                          "label": "Blend",
+                          "items": "Normal\nMultiply\nScreen\nOverlay",
+                          "value": 0,
+                          "bind": "obj_blend"
+                        }
+                      },
+                      {
+                        "id": "n21",
+                        "type": "prop_color",
+                        "props": {
+                          "label": "Tint",
+                          "value": "#6366f1",
+                          "bind": "obj_tint"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n22",
+                "type": "curve_editor",
+                "props": {
+                  "keys": "0 | 0 | smooth\n0.35 | 0.8 | smooth\n1 | 1 | smooth",
+                  "width": "fill",
+                  "height": 150,
+                  "show_playhead": true,
+                  "playhead": 0.5,
+                  "bind": "ease_curve"
+                }
+              },
+              {
+                "id": "n23",
+                "type": "gradient_editor",
+                "props": {
+                  "stops": "0 | #3b82f6\n0.5 | #8b5cf6\n1 | #ec4899",
+                  "width": "fill",
+                  "height": 28,
+                  "bind": "grad_ramp"
+                }
+              },
+              {
+                "id": "n24",
+                "type": "kv_editor",
+                "props": {
+                  "pairs": "Accept | application/json | true | false\nAuthorization | Bearer sk-demo | true | true",
+                  "width": "fill",
+                  "bind": "http_headers"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n25",
+            "type": "card",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n26",
+                "type": "heading",
+                "props": {
+                  "text": "Console, Terminal, Hex & Files",
+                  "level": 3
+                }
+              },
+              {
+                "id": "n27",
+                "type": "log_view",
+                "props": {
+                  "lines": "info | Build started for wasm32\ndebug | Loaded 271 components\nwarn | Large bundle: 1.3 MB\nerror | Connection timed out after 5s",
+                  "width": "fill",
+                  "height": 160,
+                  "timestamps": true,
+                  "bind": "build_log"
+                }
+              },
+              {
+                "id": "n28",
+                "type": "terminal",
+                "props": {
+                  "output": "$ npm test\nok   codegen.test.js\nok   fidelity.mjs (0 differing bytes)",
+                  "width": "fill",
+                  "height": 140,
+                  "prompt": "$ ",
+                  "bind": "repl_term"
+                }
+              },
+              {
+                "id": "n29",
+                "type": "hex_view",
+                "props": {
+                  "bytes": "89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52 00 00 01 E0 00 00 01 68 08 06 00 00 00 4A 71 2C",
+                  "ranges": "0 | 8 | info | PNG signature\n8 | 16 | violet | IHDR chunk",
+                  "base": "0x8000",
+                  "width": "fill",
+                  "height": 130,
+                  "bind": "png_hex"
+                }
+              },
+              {
+                "id": "n30",
+                "type": "file_browser",
+                "props": {
+                  "value": "/workspace",
+                  "width": "fill",
+                  "height": "150",
+                  "no_places": true,
+                  "bind": "files_view"
+                }
+              },
+              {
+                "id": "n31",
+                "type": "file_picker",
+                "props": {
+                  "value": false,
+                  "title": "Open layout",
+                  "filter": "*.cui.json",
+                  "filter_label": "CUI Layouts",
+                  "bind": "open_dialog"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n32",
+        "type": "card",
+        "props": {
+          "gap": 12,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n33",
+            "type": "heading",
+            "props": {
+              "text": "Canvas: Node Editor, Board & Overlays",
+              "level": 3
+            }
+          },
+          {
+            "id": "n34",
+            "type": "grid",
+            "props": {
+              "columns": 2,
+              "gap": 14,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n35",
+                "type": "column",
+                "props": {
+                  "gap": 8,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "id": "n36",
+                    "type": "node_editor",
+                    "props": {
+                      "width": "fill",
+                      "height": "220",
+                      "minimap": true,
+                      "links": "1 | 20 | 30",
+                      "bind": "shader_graph"
+                    },
+                    "children": [
+                      {
+                        "id": "n37",
+                        "type": "node_card",
+                        "props": {
+                          "node_id": 1,
+                          "title": "Texture",
+                          "x": 24,
+                          "y": 30,
+                          "width": 160,
+                          "outputs": "20 | RGBA | 1",
+                          "bind": "nd_tex"
+                        },
+                        "children": [
+                          {
+                            "id": "n38",
+                            "type": "text",
+                            "props": {
+                              "text": "albedo.png"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n39",
+                        "type": "node_card",
+                        "props": {
+                          "node_id": 2,
+                          "title": "Output",
+                          "x": 250,
+                          "y": 40,
+                          "width": 160,
+                          "inputs": "30 | Color | 1",
+                          "bind": "nd_out"
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n40",
+                    "type": "live_cursors",
+                    "props": {
+                      "users": "Ada | accent | 120 | 70 | Wiring | false\nGrace | success | 260 | 110 | | false",
+                      "no_glide": true,
+                      "bind": "graph_cursors"
+                    }
+                  },
+                  {
+                    "id": "n41",
+                    "type": "canvas_controls",
+                    "props": {
+                      "bind": "graph_zoom"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n42",
+                "type": "column",
+                "props": {
+                  "gap": 8,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "id": "n43",
+                    "type": "board",
+                    "props": {
+                      "width": "fill",
+                      "height": "220",
+                      "minimap": true,
+                      "links": "1 | 10 | 20 | feeds | curve | solid | arrow | accent",
+                      "bind": "arch_board"
+                    },
+                    "children": [
+                      {
+                        "id": "n44",
+                        "type": "board_item",
+                        "props": {
+                          "item_id": 10,
+                          "x": 30,
+                          "y": 40,
+                          "w": 150,
+                          "h": 0,
+                          "tone": "info",
+                          "bind": "bi_src"
+                        },
+                        "children": [
+                          {
+                            "id": "n45",
+                            "type": "text",
+                            "props": {
+                              "text": "JSON Layout"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n46",
+                        "type": "board_item",
+                        "props": {
+                          "item_id": 20,
+                          "x": 240,
+                          "y": 60,
+                          "w": 150,
+                          "h": 0,
+                          "tone": "success",
+                          "bind": "bi_dst"
+                        },
+                        "children": [
+                          {
+                            "id": "n47",
+                            "type": "text",
+                            "props": {
+                              "text": "C99 Codegen"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n48",
+                    "type": "selection_ring",
+                    "props": {
+                      "color": "accent",
+                      "name": "Ada"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n49",
+            "type": "row",
+            "props": {
+              "gap": 14,
+              "align": "start",
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n50",
+                "type": "result_card",
+                "props": {
+                  "title": "Render v4",
+                  "caption": "1920x1080 PNG export",
+                  "badge": "Done in 1.8 s",
+                  "badge_tone": "success",
+                  "width": "240",
+                  "aspect": 0.75,
+                  "bind": "export_card"
+                }
+              },
+              {
+                "id": "n51",
+                "type": "selection_bar",
+                "props": {
+                  "count": 3,
+                  "actions": "move | Move | neutral\ncopy | Duplicate | neutral\ntrash_2 | Delete | danger",
+                  "bind": "bulk_bar"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n52",
+        "type": "card",
+        "props": {
+          "gap": 12,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n53",
+            "type": "heading",
+            "props": {
+              "text": "Profilers, Timelines & Diagnostics",
+              "level": 3
+            }
+          },
+          {
+            "id": "n54",
+            "type": "flame_graph",
+            "props": {
+              "spans": "frame | 0 | 0.016 | 0\nlayout | 0.001 | 0.006 | 1\nmeasure_text | 0.002 | 0.005 | 2\nrender | 0.007 | 0.015 | 1\nraster | 0.008 | 0.014 | 2",
+              "width": "fill",
+              "height": 130,
+              "bind": "cpu_flame"
+            }
+          },
+          {
+            "id": "n55",
+            "type": "timeline_editor",
+            "props": {
+              "tracks": "Camera | video | 0.5 | 4.5 | Intro pan\nAudio | music | 1.0 | 8.0 | Synth bed\nOverlay | layers | 3.0 | 7.0 | Lower third",
+              "value": 2.5,
+              "start": 0,
+              "end": 10,
+              "fps": 30,
+              "ruler": "seconds",
+              "width": "fill",
+              "height": 140,
+              "toggles": true,
+              "bind": "seq_timeline"
+            }
+          },
+          {
+            "id": "n56",
+            "type": "trace_view",
+            "props": {
+              "tracks": "Main Thread\nWorker 1",
+              "spans": "handle_frame | 0 | 0.014 | 0 | 0\nbuild_ui | 0.001 | 0.008 | 0 | 1\ncompile_c | 0.003 | 0.012 | 1 | 0",
+              "markers": "VSync | 0.016 | info",
+              "width": "fill",
+              "height": 140,
+              "bind": "perf_trace"
+            }
+          },
+          {
+            "id": "n57",
+            "type": "waterfall",
+            "props": {
+              "requests": "/index.html | GET | 200 | document | 4200 | 0 | 0.01,0.02,0.03,0.04,0.08,0.02\n/designer.wasm | GET | 200 | wasm | 1228800 | 0.12 | 0.01,0,0,0,0.05,0.18\n/api/schema | POST | 200 | fetch | 1840 | 0.28 | 0.01,0,0,0,0.09,0.02",
+              "width": "fill",
+              "height": 150,
+              "dom_loaded": 0.25,
+              "loaded": 0.42,
+              "bind": "net_waterfall"
+            }
+          },
+          {
+            "id": "n58",
+            "type": "problems",
+            "props": {
+              "diagnostics": "error | Undeclared identifier foo | src/app.c | 42 | 12 | clang | -Wundeclared\nwarning | Unused variable tmp | src/app.c | 18 | 5 | clang | -Wunused-variable\ninfo | Consider const qualifier | include/api.h | 9 | 1 | tidy | readability",
+              "width": "fill",
+              "height": 150,
+              "bind": "diag_panel"
+            }
+          },
+          {
+            "id": "n59",
+            "type": "pipeline",
+            "props": {
+              "stages": "Build\nTest\nRelease",
+              "jobs": "wasm32 | 0 | passed | 14.2 | false\ncodegen | 1 | passed | 3.1 | false\nfidelity | 1 | running | 8.4 | false\npublish | 2 | pending | -1 | false",
+              "width": "fill",
+              "bind": "ci_pipe"
+            }
+          },
+          {
+            "id": "n60",
+            "type": "query_builder",
+            "props": {
+              "fields": "status | choice | open,closed,draft\npriority | number\nauthor | text\nverified | bool",
+              "rules": "0 | 0 | open\n1 | 3 | 2",
+              "width": "fill",
+              "bind": "issue_query"
+            }
+          },
+          {
+            "id": "n61",
+            "type": "schedule_picker",
+            "props": {
+              "value": "30 9 * * 1-5",
+              "now": 1795867200,
+              "utc": true,
+              "next_count": 3,
+              "width": "fill",
+              "bind": "cron_job"
+            }
+          },
+          {
+            "id": "n62",
+            "type": "keymap",
+            "props": {
+              "categories": "Edit\nNavigate\nRun",
+              "bindings": "ctrl | S | Save | 0\nctrl | Z | Undo | 0\nctrl | P | Quick Open | 1\nctrl+shift | B | Build | 2",
+              "width": "fill",
+              "no_function_row": true,
+              "bind": "shortcuts"
+            }
+          },
+          {
+            "id": "n63",
+            "type": "commit_graph",
+            "props": {
+              "commits": "a1b2c3d | Release 1.0.0 | Ada | 2h ago | main, tag: v1.0 | 1 | 2\nf4e5d6c | Merge dev tools | Grace | 5h ago | | 3 | -1\n9a8b7c6 | Add palette filter | Alan | 1d ago | feat/ux | 3 | -1\n1234567 | Initial commit | Ada | 3d ago | | -1 | -1",
+              "width": "fill",
+              "height": 150,
+              "bind": "git_log"
+            }
+          },
+          {
+            "id": "n64",
+            "type": "graph_view",
+            "props": {
+              "nodes": "cui_core | library | info\ndesigner.wasm | wasm32 | accent\nextension.js | host | success\nvsix | package | violet",
+              "edges": "0 | 1\n1 | 2\n2 | 3",
+              "width": "fill",
+              "height": 160,
+              "bind": "dep_graph"
+            }
+          },
+          {
+            "id": "n65",
+            "type": "regex_tester",
+            "props": {
+              "pattern": "(?<kind>cui_[a-z_]+)\\(",
+              "text": "cui_button(ui, \"OK\");\ncui_flame_graph(ui, \"f\", spans, n, &v, &sel);",
+              "width": "fill",
+              "height": 80,
+              "bind": "re_test"
+            }
+          },
+          {
+            "id": "n66",
+            "type": "test_explorer",
+            "props": {
+              "items": "codegen | 0 | passed | 0.8 |\n  emits valid C99 | 1 | passed | 0.4 |\n  handles icons | 1 | passed | 0.4 |\nfidelity | 0 | failed | 2.1 |\n  zero pixel diff | 1 | passed | 1.2 |\n  edge wrap check | 1 | failed | 0.9 | expected 0 diff",
+              "width": "fill",
+              "height": 160,
+              "bind": "test_tree"
+            }
+          },
+          {
+            "id": "n67",
+            "type": "stack_trace",
+            "props": {
+              "title": "AssertionError",
+              "message": "Expected pixel diff to equal 0",
+              "lang": "c",
+              "frames": "dsg_build_control | native/designer.c | 2410 | 5 | false\ndsg_build | native/designer.c | 3120 | 9 | false\ninst_frame | web/host/host.c | 88 | 3 | true",
+              "width": "fill",
+              "bind": "crash_trace"
+            }
+          },
+          {
+            "id": "n68",
+            "type": "uptime",
+            "props": {
+              "services": "API Gateway | 1, 1, 1, 0.995, 1, 1, 1, 1, 0.98, 1, 1, 1\nBuild CDN | 1, 1, 1, 1, 1, 0.92, 1, 1, 1, 1, 1, 1",
+              "last_day": "2026-11-29",
+              "width": "fill",
+              "bind": "svc_uptime"
+            }
+          },
+          {
+            "id": "n69",
+            "type": "time_histogram",
+            "props": {
+              "start": 1795860000,
+              "bucket_seconds": 300,
+              "series": "Info | info | 12, 18, 22, 15, 29, 24, 19, 21\nWarn | warning | 2, 3, 5, 1, 4, 2, 3, 2\nError | danger | 0, 1, 0, 0, 2, 1, 0, 0",
+              "width": "fill",
+              "height": 120,
+              "utc": true,
+              "bind": "log_hist"
+            }
+          },
+          {
+            "id": "n70",
+            "type": "coverage",
+            "props": {
+              "files": "src/core/layout.c | 420 | 390 | 120 | 102 | 34 | 32\nsrc/core/render.c | 310 | 240 | 80 | 55 | 22 | 19\nsrc/widgets/dev.c | 580 | 530 | 140 | 118 | 40 | 38",
+              "width": "fill",
+              "height": 150,
+              "bind": "cov_report"
+            }
+          },
+          {
+            "id": "n71",
+            "type": "blame",
+            "props": {
+              "commits": "a1b2c3d | Ada | Add designer entry | 1795860000\nf4e5d6c | Grace | Optimize pass | 1795500000",
+              "lines": "0 | int main(void) {\n0 |     cui_ctx *ui = cui_create();\n1 |     return cui_run(ui);\n0 | }",
+              "lang": "c",
+              "now": 1795867200,
+              "width": "fill",
+              "height": 120,
+              "bind": "git_blame"
+            }
+          },
+          {
+            "id": "n72",
+            "type": "feature_flags",
+            "props": {
+              "envs": "Dev\nStaging\nProd",
+              "flags": "palette_search | Instant palette filter | 1,1,1 | 100,100,100\nnew_canvas | Infinite whiteboard | 1,1,0 | 100,50,0",
+              "width": "fill",
+              "height": 130,
+              "bind": "flags_panel"
+            }
+          },
+          {
+            "id": "n73",
+            "type": "api_explorer",
+            "props": {
+              "endpoints": "GET | /v1/designs | List saved layouts | Designs | false\nPOST | /v1/designs | Create a new layout | Designs | false\nDELETE | /v1/designs/{id} | Remove legacy design | Designs | true",
+              "width": "fill",
+              "height": 160,
+              "bind": "openapi_view"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
