@@ -15,13 +15,26 @@ enum { DSG_MAX_NODES = 1024, DSG_MAX_PROPS = 32, DSG_MAX_ITEMS = 32, DSG_MAX_EVE
 typedef enum dsg_kind {
     /* containers first: dsg_is_container relies on it */
     DSG_COLUMN, DSG_ROW, DSG_GRID, DSG_CARD, DSG_SCROLL, DSG_ACCORDION, DSG_SPLIT, DSG_DIALOG, DSG_SHEET, DSG_BUTTON_GROUP, DSG_EXPANDABLE_CARD, DSG_DIALOG_FOOTER,
+    DSG_POPOVER, DSG_HOVER_CARD, DSG_MENU, DSG_CONTEXT_MENU, DSG_TREE, DSG_REORDER_LIST,
+    DSG_TITLE_BAR, DSG_MENU_BAR, DSG_MENU_BAR_MENU, DSG_TOOLBAR, DSG_TOOLBAR_GROUP, DSG_STATUS_BAR, DSG_DOCK, DSG_DOCKSPACE, DSG_DOCK_PANEL,
+    DSG_USER_MENU, DSG_SWIPE_ITEM, DSG_SKELETON_GROUP, DSG_SPOTLIGHT, DSG_VEIL,
+    DSG_REASONING, DSG_KANBAN, DSG_KANBAN_COLUMN, DSG_KANBAN_CARD, DSG_CAROUSEL, DSG_CAROUSEL_SLIDE, DSG_CARD_STACK,
     DSG_HEADING, DSG_TEXT, DSG_LINK, DSG_KBD, DSG_ICON, DSG_BUTTON, DSG_ICON_BUTTON,
     DSG_CHECKBOX, DSG_SWITCH, DSG_SLIDER, DSG_INPUT, DSG_TEXTAREA,
     DSG_SELECT, DSG_SEGMENTED, DSG_TABS, DSG_RADIO_GROUP,
-    DSG_SEARCH, DSG_NUMBER, DSG_CHIP, DSG_RATING, DSG_RANGE_SLIDER, DSG_DATE_PICKER,
-    DSG_NAV_SECTION, DSG_NAV_ITEM, DSG_BREADCRUMB, DSG_PAGINATION, DSG_STEPPER,
+    DSG_SEARCH, DSG_NUMBER, DSG_CHIP, DSG_RATING, DSG_RANGE_SLIDER, DSG_DATE_PICKER, DSG_CALENDAR,
+    DSG_NAV_SECTION, DSG_NAV_ITEM, DSG_BREADCRUMB, DSG_PAGINATION, DSG_STEPPER, DSG_PATH_BAR, DSG_TAB_BAR,
+    DSG_TOOLBAR_BUTTON, DSG_TOOLBAR_PRIMARY, DSG_TOOLBAR_RADIO, DSG_TOOLBAR_CYCLE, DSG_TOOLBAR_SEPARATOR, DSG_TOOLBAR_SPACER,
+    DSG_DOC_TABS, DSG_STATUS_BAR_TEXT, DSG_STATUS_BAR_ITEM, DSG_STATUS_BAR_PROGRESS, DSG_STATUS_BAR_SPACER,
+    DSG_DOCK_ITEM, DSG_DOCK_SEPARATOR, DSG_FILTER_BAR, DSG_TREE_TABLE,
+    DSG_LINE_CHART, DSG_BAR_CHART, DSG_DONUT_CHART, DSG_SPARKLINE,
+    DSG_HEATMAP, DSG_CALENDAR_HEATMAP, DSG_TREEMAP, DSG_RADAR_CHART,
+    DSG_FUNNEL, DSG_SPLIT_BAR, DSG_WAFFLE, DSG_SANKEY,
+    DSG_BAR_LIST, DSG_ACTIVITY_RINGS, DSG_SCATTER_CHART, DSG_CANDLESTICK,
+    DSG_DOT_CHART, DSG_EVENT_TRACK,
     DSG_PROGRESS, DSG_BADGE, DSG_ALERT, DSG_SPINNER, DSG_SKELETON, DSG_EMPTY_STATE,
-    DSG_AVATAR, DSG_LIST_ITEM, DSG_METER, DSG_SEPARATOR, DSG_SPACER, DSG_TABLE, DSG_DATA_GRID,
+    DSG_AVATAR, DSG_AVATAR_GROUP, DSG_IMAGE, DSG_GAUGE, DSG_PATTERN_METER, DSG_LIST_ITEM, DSG_METER, DSG_SEPARATOR, DSG_SPACER, DSG_TABLE, DSG_DATA_GRID,
+    DSG_CONFIRM_POPOVER, DSG_MENU_ITEM, DSG_MENU_LABEL, DSG_MENU_SEPARATOR, DSG_COMMAND_PALETTE, DSG_TOAST, DSG_TOOLTIP,
     DSG_COLOR_PICKER, DSG_TAG_INPUT, DSG_OTP, DSG_RADIO_CARDS, DSG_COPY_BUTTON, DSG_HOLD_BUTTON,
     DSG_PASSWORD_STRENGTH, DSG_PROGRESS_RING, DSG_METRIC, DSG_TIMELINE_ITEM,
     /* from "More components" */
@@ -31,20 +44,44 @@ typedef enum dsg_kind {
     DSG_KNOB, DSG_FADER, DSG_RULER_SLIDER, DSG_RATIO_SLIDER, DSG_STEP_SLIDER, DSG_GRADIENT_SLIDER, DSG_ASPECT_PICKER, DSG_SEED_FIELD,
     DSG_BANNER, DSG_COUNTDOWN, DSG_STATUS_SPINNER, DSG_LOADER, DSG_STATUS_TAG,
     DSG_COUNTER, DSG_RADIAL_GAUGE, DSG_READOUT,
+    DSG_THEME_SWITCHER, DSG_THEME_TOGGLE, DSG_REACTIONS, DSG_SPEED_DIAL, DSG_CONTROL_TILE,
+    DSG_RANGE_CALENDAR, DSG_TIME_DIAL, DSG_HISTOGRAM_SLIDER, DSG_LEVEL_METER, DSG_EMOJI_PICKER,
+    DSG_DROPZONE, DSG_AVATAR_UPLOAD, DSG_SIGNATURE_PAD, DSG_CHECKLIST, DSG_PALETTE_STRIP, DSG_OPTION_ACTION,
+    DSG_CODE_BLOCK, DSG_JSON_VIEW, DSG_MARKDOWN, DSG_CODE_EDITOR, DSG_DIFF_VIEW,
+    DSG_PRESENCE, DSG_TICKER, DSG_DOT_DISPLAY, DSG_NUMBER_ROLL, DSG_TYPEWRITER, DSG_TEXT_REVEAL, DSG_WORD_ROTATE,
+    DSG_CHAT_DIVIDER, DSG_CHAT_MESSAGE, DSG_TYPING_INDICATOR, DSG_COMMENT,
+    DSG_TOOL_CALL, DSG_AGENT_PLAN, DSG_AGENT_STATUS, DSG_CITATION, DSG_SOURCE_LIST,
+    DSG_CONTEXT_METER, DSG_RESPONSE_ACTIONS, DSG_PROMPT_SUGGESTIONS, DSG_MODEL_PICKER, DSG_CHAT_COMPOSER,
+    DSG_VOICE_ORB, DSG_VOICE_WAVE, DSG_VOICE_NOTE, DSG_VOICE_SESSION,
+    DSG_WEEK_CALENDAR, DSG_MONTH_CALENDAR, DSG_GANTT,
+    DSG_WAVEFORM, DSG_NOW_PLAYING, DSG_IMAGE_COMPARE, DSG_IMAGE_VIEWER, DSG_CROPPER,
     DSG_KIND_COUNT
 } dsg_kind;
-#define dsg_is_container(k) ((k) <= DSG_DIALOG_FOOTER)
+#define dsg_is_container(k) ((k) <= DSG_CARD_STACK)
 
 /* The names media/components.js uses for the same kinds. */
 static const char *const dsg_kind_names[DSG_KIND_COUNT] = {
     "column", "row", "grid", "card", "scroll", "accordion", "split", "dialog", "sheet", "button_group", "expandable_card", "dialog_footer",
+    "popover", "hover_card", "menu", "context_menu", "tree", "reorder_list",
+    "title_bar", "menu_bar", "menu_bar_menu", "toolbar", "toolbar_group", "status_bar", "dock", "dockspace", "dock_panel",
+    "user_menu", "swipe_item", "skeleton_group", "spotlight", "veil",
+    "reasoning", "kanban", "kanban_column", "kanban_card", "carousel", "carousel_slide", "card_stack",
     "heading", "text", "link", "kbd", "icon", "button", "icon_button",
     "checkbox", "switch", "slider", "input", "textarea",
     "select", "segmented", "tabs", "radio_group",
-    "search", "number", "chip", "rating", "range_slider", "date_picker",
-    "nav_section", "nav_item", "breadcrumb", "pagination", "stepper",
+    "search", "number", "chip", "rating", "range_slider", "date_picker", "calendar",
+    "nav_section", "nav_item", "breadcrumb", "pagination", "stepper", "path_bar", "tab_bar",
+    "toolbar_button", "toolbar_primary", "toolbar_radio", "toolbar_cycle", "toolbar_separator", "toolbar_spacer",
+    "doc_tabs", "status_bar_text", "status_bar_item", "status_bar_progress", "status_bar_spacer",
+    "dock_item", "dock_separator", "filter_bar", "tree_table",
+    "line_chart", "bar_chart", "donut_chart", "sparkline",
+    "heatmap", "calendar_heatmap", "treemap", "radar_chart",
+    "funnel", "split_bar", "waffle", "sankey",
+    "bar_list", "activity_rings", "scatter_chart", "candlestick",
+    "dot_chart", "event_track",
     "progress", "badge", "alert", "spinner", "skeleton", "empty_state",
-    "avatar", "list_item", "meter", "separator", "spacer", "table", "data_grid",
+    "avatar", "avatar_group", "image", "gauge", "pattern_meter", "list_item", "meter", "separator", "spacer", "table", "data_grid",
+    "confirm_popover", "menu_item", "menu_label", "menu_separator", "command_palette", "toast", "tooltip",
     "color_picker", "tag_input", "otp", "radio_cards", "copy_button", "hold_button",
     "password_strength", "progress_ring", "metric", "timeline_item",
     "expandable_text", "shimmer_text", "gradient_text",
@@ -53,9 +90,79 @@ static const char *const dsg_kind_names[DSG_KIND_COUNT] = {
     "knob", "fader", "ruler_slider", "ratio_slider", "step_slider", "gradient_slider", "aspect_picker", "seed_field",
     "banner", "countdown", "status_spinner", "loader", "status_tag",
     "counter", "radial_gauge", "readout",
+    "theme_switcher", "theme_toggle", "reactions", "speed_dial", "control_tile",
+    "range_calendar", "time_dial", "histogram_slider", "level_meter", "emoji_picker",
+    "dropzone", "avatar_upload", "signature_pad", "checklist", "palette_strip", "option_action",
+    "code_block", "json_view", "markdown", "code_editor", "diff_view",
+    "presence", "ticker", "dot_display", "number_roll", "typewriter", "text_reveal", "word_rotate",
+    "chat_divider", "chat_message", "typing_indicator", "comment",
+    "tool_call", "agent_plan", "agent_status", "citation", "source_list",
+    "context_meter", "response_actions", "prompt_suggestions", "model_picker", "chat_composer",
+    "voice_orb", "voice_wave", "voice_note", "voice_session",
+    "week_calendar", "month_calendar", "gantt",
+    "waveform", "now_playing", "image_compare", "image_viewer", "cropper",
 };
 
 typedef struct dsg_prop { char *key, *value; } dsg_prop;
+
+typedef struct dsg_chart_data {
+    char *text_a, *text_b, *text_c;
+    float *floats;
+    int float_count;
+    int rows, cols;
+    double doubles[32];
+    int double_count;
+    const char *labels_a[64];
+    int label_a_count;
+    const char *labels_b[64];
+    int label_b_count;
+    cui_viz_item viz[32];
+    int viz_count;
+    cui_series series[8];
+    cui_dot_series dot_series[8];
+    cui_scatter_series scatter_series[8];
+    float *series_vals[8];
+    cui_vec2 *scatter_pts[8];
+    float *scatter_sizes[8];
+    int series_count, dot_count;
+    cui_sankey_link links[64];
+    int link_count;
+    cui_candle candles[64];
+    int candle_count;
+    bool has_candle_labels;
+} dsg_chart_data;
+
+typedef struct dsg_more_data {
+    char *text_a, *text_b;
+    char *code_buf;
+    cui_reaction reactions[16];
+    cui_speed_action speed_actions[16];
+    cui_swipe_action swipe_left[8], swipe_right[8];
+    cui_check_step check_steps[16];
+    cui_presence_user presence_users[32];
+    cui_ticker_item ticker_items[32];
+    cui_color palette_colors[16];
+    bool palette_locked[16];
+    uint32_t palette_seed;
+    int count_a, count_b;
+} dsg_more_data;
+
+typedef struct dsg_p5_data {
+    char *text_a;
+    cui_plan_step plan_steps[16];
+    cui_source sources[16];
+    cui_prompt_suggestion prompts[16];
+    cui_model models[16];
+    cui_cal_event week_events[32];
+    cui_month_event month_events[32];
+    cui_gantt_task gantt_tasks[32];
+    cui_voice_note voice_note;
+    cui_now_playing now_playing;
+    cui_image_view image_view;
+    cui_rect crop;
+    cui_date date_b;
+    int count;
+} dsg_p5_data;
 
 typedef struct dsg_node {
     dsg_kind kind;
@@ -83,6 +190,29 @@ typedef struct dsg_node {
     char *choices_text;                   /* radio cards' "choices", split in place */
     cui_choice choices[DSG_MAX_ITEMS];
     int choice_count;
+    char *commands_text;                  /* command palette's "commands", split in place */
+    cui_command commands[DSG_MAX_ITEMS];
+    int command_count;
+    char *parts_text;                     /* pattern meter's "parts", split in place */
+    cui_meter_part meter_parts[DSG_MAX_ITEMS];
+    int meter_part_count;
+    int order[DSG_MAX_ITEMS];             /* reorder list's display order */
+    int order_count;
+    int icon_count;                       /* toolbar radio's icon count */
+    char *tabs_text;                      /* doc_tabs / tab_bar items, split in place */
+    cui_doc_tab doc_tabs[DSG_MAX_ITEMS];
+    cui_tab_bar_item tab_bar_items[DSG_MAX_ITEMS];
+    int tab_count;
+    char *filters_text;                   /* filter bar's "filters", split in place */
+    cui_filter_field filter_fields[DSG_MAX_COLUMNS];
+    const char *filter_opts[DSG_MAX_COLUMNS][DSG_MAX_ITEMS];
+    int filter_count;
+    uint32_t filter_masks[DSG_MAX_COLUMNS];
+    cui_tree_node tree_nodes[64];
+    int tree_node_count;
+    dsg_chart_data *chart;                /* heap-allocated data for Charts group */
+    dsg_more_data *more;                  /* heap-allocated data for Package 4+ components */
+    dsg_p5_data *p5;                      /* heap-allocated data for Package 5 components */
     float spark[DSG_MAX_ITEMS];           /* a metric's sparkline */
     int spark_count;
     bool flags[DSG_MAX_ITEMS];            /* the items that are on: a toggle group's, a multi-select's */
@@ -116,6 +246,30 @@ enum { DSG_ICON_COUNT = (int)(sizeof dsg_icons / sizeof dsg_icons[0]) };
 
 /* ---------------------------------------------------------------- the document */
 
+static void dsg_free_chart(dsg_chart_data *c) {
+    if (!c) return;
+    free(c->text_a); free(c->text_b); free(c->text_c);
+    free(c->floats);
+    for (int k = 0; k < 8; k++) {
+        free(c->series_vals[k]);
+        free(c->scatter_pts[k]);
+        free(c->scatter_sizes[k]);
+    }
+    free(c);
+}
+
+static void dsg_free_more(dsg_more_data *m) {
+    if (!m) return;
+    free(m->text_a); free(m->text_b); free(m->code_buf);
+    free(m);
+}
+
+static void dsg_free_p5(dsg_p5_data *p) {
+    if (!p) return;
+    free(p->text_a);
+    free(p);
+}
+
 static void dsg_free_node(dsg_node *n) {
     for (int k = 0; k < n->prop_count; k++) { free(n->props[k].key); free(n->props[k].value); }
     free(n->items_text);
@@ -123,7 +277,14 @@ static void dsg_free_node(dsg_node *n) {
     free(n->rows_text);
     free(n->cells);
     free(n->choices_text);
+    free(n->commands_text);
+    free(n->parts_text);
+    free(n->tabs_text);
+    free(n->filters_text);
     free(n->labels_text);
+    dsg_free_chart(n->chart);
+    dsg_free_more(n->more);
+    dsg_free_p5(n->p5);
     memset(n, 0, sizeof *n);
 }
 
@@ -388,7 +549,7 @@ static int dsg_otp_length(const dsg_node *n) {
 
 /* The kinds whose state is text, which a password strength meter can rate. */
 static bool dsg_holds_text(dsg_kind k) {
-    return k == DSG_INPUT || k == DSG_TEXTAREA || k == DSG_SEARCH || k == DSG_TAG_INPUT || k == DSG_OTP || k == DSG_INLINE_EDIT;
+    return k == DSG_INPUT || k == DSG_TEXTAREA || k == DSG_SEARCH || k == DSG_TAG_INPUT || k == DSG_OTP || k == DSG_INLINE_EDIT || k == DSG_FILTER_BAR || k == DSG_CHAT_COMPOSER;
 }
 
 /* "0, 2": the items that are on; a part that is not a number below the item count is
@@ -464,18 +625,1061 @@ static uint32_t dsg_parse_seed(const char *v) {
 
 static const char *const dsg_work_names[] = { "idle", "busy", "success", "error" };
 
+static const char *const dsg_color_names[] = { "", "background", "surface", "surface_muted", "foreground", "secondary", "muted", "border",
+                                               "accent", "accent_subtle", "success", "warning", "danger", "info" };
+static cui_color dsg_color_by_name(const char *v) {
+    static const cui_color colors[] = { { 0, 0, 0, 0 }, CUI_COLOR_BACKGROUND, CUI_COLOR_SURFACE, CUI_COLOR_SURFACE_MUTED, CUI_COLOR_FOREGROUND,
+                                        CUI_COLOR_TEXT_SECONDARY, CUI_COLOR_TEXT_MUTED, CUI_COLOR_BORDER, CUI_COLOR_ACCENT, CUI_COLOR_ACCENT_SUBTLE,
+                                        CUI_COLOR_SUCCESS, CUI_COLOR_WARNING, CUI_COLOR_DANGER, CUI_COLOR_INFO };
+    if (v) for (int k = 0; k < (int)(sizeof dsg_color_names / sizeof dsg_color_names[0]); k++)
+        if (strcmp(dsg_color_names[k], v) == 0) return colors[k];
+    return colors[0];
+}
+
+/* Command palette's "commands": "title | icon | group | shortcut" per line, as in media/codegen.js parseCommands. */
+static void dsg_parse_commands(dsg_node *n) {
+    free(n->commands_text);
+    n->commands_text = strdup(dsg_str(n, "commands"));
+    n->command_count = 0;
+    for (char *s = n->commands_text; *s && n->command_count < DSG_MAX_ITEMS;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[4] = { "", "", "", "" };
+            for (int k = 0; k < 4 && line; k++) {
+                char *bar = k < 3 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            cui_command *c = &n->commands[n->command_count++];
+            memset(c, 0, sizeof *c);
+            c->title = part[0];
+            c->icon = *part[1] ? dsg_find_icon(part[1]) : NULL;
+            c->group = *part[2] ? part[2] : NULL;
+            c->shortcut = *part[3] ? part[3] : NULL;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+/* Pattern meter's "parts": "name | value | color | density" per line, as in media/codegen.js parseMeterParts. */
+static void dsg_parse_meter_parts(dsg_node *n) {
+    free(n->parts_text);
+    n->parts_text = strdup(dsg_str(n, "parts"));
+    n->meter_part_count = 0;
+    for (char *s = n->parts_text; *s && n->meter_part_count < DSG_MAX_ITEMS;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[4] = { "", "", "", "" };
+            for (int k = 0; k < 4 && line; k++) {
+                char *bar = k < 3 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            cui_meter_part *pt = &n->meter_parts[n->meter_part_count++];
+            memset(pt, 0, sizeof *pt);
+            pt->name = part[0];
+            pt->value = *part[1] ? strtof(part[1], NULL) : 0;
+            pt->color = dsg_color_by_name(part[2]);
+            pt->density = *part[3] ? strtof(part[3], NULL) : 0;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+/* Toolbar radio's "icons": non-empty icon names, one per line. */
+static void dsg_parse_radio_icons(dsg_node *n) {
+    memset(n->icons, 0, sizeof n->icons);
+    n->icon_count = 0;
+    for (const char *v = dsg_str(n, "icons"); *v && n->icon_count < DSG_MAX_ITEMS;) {
+        const char *nl = strchr(v, '\n');
+        size_t len = nl ? (size_t)(nl - v) : strlen(v);
+        char name[64];
+        if (len < sizeof name) {
+            memcpy(name, v, len);
+            name[len] = 0;
+            char *t = dsg_trim(name);
+            if (*t) {
+                const char *g = dsg_find_icon(t);
+                n->icons[n->icon_count++] = g ? g : "";
+            }
+        }
+        if (!nl) break;
+        v = nl + 1;
+    }
+}
+
+/* Document tabs: "title | icon | tooltip | dirty" per line, as in media/codegen.js parseDocTabs. */
+static void dsg_parse_doc_tabs(dsg_node *n) {
+    free(n->tabs_text);
+    n->tabs_text = strdup(dsg_str(n, "tabs"));
+    n->tab_count = 0;
+    for (char *s = n->tabs_text; *s && n->tab_count < DSG_MAX_ITEMS;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[4] = { "", "", "", "" };
+            for (int k = 0; k < 4 && line; k++) {
+                char *bar = k < 3 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            cui_doc_tab *t = &n->doc_tabs[n->tab_count++];
+            memset(t, 0, sizeof *t);
+            t->title = part[0];
+            t->icon = *part[1] ? dsg_find_icon(part[1]) : NULL;
+            t->tooltip = *part[2] ? part[2] : NULL;
+            t->dirty = strcmp(part[3], "true") == 0 || strcmp(part[3], "1") == 0 || strcmp(part[3], "dirty") == 0;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+/* Tab bar items: "label | icon | badge" per line, as in media/codegen.js parseTabBar. */
+static void dsg_parse_tab_bar(dsg_node *n) {
+    free(n->tabs_text);
+    n->tabs_text = strdup(dsg_str(n, "tabs"));
+    n->tab_count = 0;
+    for (char *s = n->tabs_text; *s && n->tab_count < DSG_MAX_ITEMS;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            cui_tab_bar_item *t = &n->tab_bar_items[n->tab_count++];
+            memset(t, 0, sizeof *t);
+            t->label = part[0];
+            t->icon = *part[1] ? dsg_find_icon(part[1]) : NULL;
+            int b = *part[2] ? (int)strtol(part[2], NULL, 10) : 0;
+            t->badge = b > 0 ? b : 0;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+/* Filter bar fields: "name | icon | opt1, opt2, ..." per line, as in media/codegen.js parseFilters. */
+static void dsg_parse_filters(dsg_node *n) {
+    free(n->filters_text);
+    n->filters_text = strdup(dsg_str(n, "filters"));
+    n->filter_count = 0;
+    memset(n->filter_masks, 0, sizeof n->filter_masks);
+    for (char *s = n->filters_text; *s && n->filter_count < DSG_MAX_COLUMNS;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            int idx = n->filter_count++;
+            cui_filter_field *f = &n->filter_fields[idx];
+            memset(f, 0, sizeof *f);
+            f->name = part[0];
+            f->icon = *part[1] ? dsg_find_icon(part[1]) : NULL;
+            int oc = 0;
+            for (char *o = part[2]; *o && oc < DSG_MAX_ITEMS;) {
+                char *comma = strchr(o, ',');
+                if (comma) *comma = 0;
+                char *ot = dsg_trim(o);
+                if (*ot) n->filter_opts[idx][oc++] = ot;
+                if (!comma) break;
+                o = comma + 1;
+            }
+            f->options = oc ? n->filter_opts[idx] : NULL;
+            f->option_count = oc;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+/* Tree table: columns as data_grid, rows indented by 2 spaces per level, as in media/codegen.js parseTreeRows. */
+static void dsg_parse_tree_table(dsg_node *n) {
+    free(n->columns_text); free(n->rows_text); free(n->cells);
+    n->columns_text = strdup(dsg_str(n, "columns"));
+    n->rows_text = strdup(dsg_str(n, "rows"));
+    n->cells = NULL;
+    n->column_count = n->row_count = n->tree_node_count = 0;
+    for (char *s = n->columns_text; *s && n->column_count < DSG_MAX_COLUMNS;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            dsg_parse_column(line, &n->table_columns[n->column_count], &n->grid_columns[n->column_count]);
+            n->column_count++;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+    if (!n->column_count) return;
+    int cap = 64;
+    n->cells = calloc((size_t)(cap * n->column_count), sizeof n->cells[0]);
+    int last_at_depth[16], last_child[64];
+    for (int d = 0; d < 16; d++) last_at_depth[d] = -1;
+    for (int k = 0; k < 64; k++) last_child[k] = -1;
+    for (char *s = n->rows_text; *s && n->tree_node_count < 64;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        int spaces = 0;
+        for (char *p = s; *p == ' ' || *p == '\t'; p++) spaces += (*p == '\t' ? 2 : 1);
+        char *line = dsg_trim(s);
+        if (*line) {
+            int depth = spaces / 2;
+            if (depth > 15) depth = 15;
+            int idx = n->tree_node_count++;
+            int parent = -1;
+            for (int d = depth - 1; d >= 0; d--) {
+                if (last_at_depth[d] >= 0) { parent = last_at_depth[d]; break; }
+            }
+            n->tree_nodes[idx] = (cui_tree_node){ parent, -1, -1, 0 };
+            if (parent >= 0) {
+                if (n->tree_nodes[parent].first_child < 0) n->tree_nodes[parent].first_child = idx;
+                else n->tree_nodes[last_child[parent]].next_sibling = idx;
+                last_child[parent] = idx;
+                n->tree_nodes[parent].flags |= CUI_TREE_HAS_CHILDREN | CUI_TREE_OPEN;
+            } else if (last_at_depth[0] >= 0) {
+                n->tree_nodes[last_at_depth[0]].next_sibling = idx;
+            }
+            last_at_depth[depth] = idx;
+            for (int d = depth + 1; d < 16; d++) last_at_depth[d] = -1;
+            char *p = line;
+            for (int c = 0; c < n->column_count; c++) {
+                char *bar = p ? strchr(p, '|') : NULL;
+                if (bar) *bar = 0;
+                n->cells[idx * n->column_count + c] = p ? dsg_trim(p) : "";
+                p = bar ? bar + 1 : NULL;
+            }
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+    n->row_count = n->tree_node_count;
+}
+
+/* Chart parsers (matching media/codegen.js) */
+static int dsg_parse_floats_str(const char *v, float *out, int max) {
+    int count = 0;
+    while (v && *v && count < max) {
+        const char *comma = strchr(v, ',');
+        size_t len = comma ? (size_t)(comma - v) : strlen(v);
+        char tok[48];
+        if (len < sizeof tok) {
+            memcpy(tok, v, len);
+            tok[len] = 0;
+            char *t = dsg_trim(tok), *end;
+            bool plain = *t != 0;
+            for (const char *c = t; *c; c++) if (!strchr("0123456789.eE+-", *c)) plain = false;
+            float x = plain ? strtof(t, &end) : 0;
+            if (plain && !*end) out[count++] = x;
+        }
+        if (!comma) break;
+        v = comma + 1;
+    }
+    return count;
+}
+
+static int dsg_parse_csv(char **store, const char *text, const char **out, int max) {
+    free(*store);
+    *store = strdup(text);
+    int count = 0;
+    for (char *s = *store; *s && count < max;) {
+        char *comma = strchr(s, ',');
+        if (comma) *comma = 0;
+        char *t = dsg_trim(s);
+        if (*t) out[count++] = t;
+        if (!comma) break;
+        s = comma + 1;
+    }
+    return count;
+}
+
+static dsg_chart_data *dsg_alloc_chart(dsg_node *n) {
+    dsg_free_chart(n->chart);
+    n->chart = calloc(1, sizeof(dsg_chart_data));
+    return n->chart;
+}
+
+static void dsg_parse_chart_series(dsg_node *n, int pad_to) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->text_a = strdup(dsg_str(n, "series"));
+    if (n->kind == DSG_LINE_CHART || n->kind == DSG_BAR_CHART)
+        cd->label_a_count = dsg_parse_csv(&cd->text_b, dsg_str(n, "labels"), cd->labels_a, 64);
+    else if (n->kind == DSG_RADAR_CHART)
+        cd->label_a_count = dsg_parse_csv(&cd->text_b, dsg_str(n, "axes"), cd->labels_a, 16);
+    int raw_counts[8] = { 0 };
+    float tmp[64];
+    int max_len = 0;
+    for (char *s = cd->text_a; *s && cd->series_count < 8;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            int cnt = dsg_parse_floats_str(part[1], tmp, 64);
+            if (cnt > 0) {
+                int idx = cd->series_count++;
+                raw_counts[idx] = cnt;
+                if (cnt > max_len) max_len = cnt;
+                int alloc_n = pad_to > 0 ? pad_to : cnt;
+                cd->series_vals[idx] = calloc((size_t)(alloc_n > cnt ? alloc_n : cnt), sizeof(float));
+                memcpy(cd->series_vals[idx], tmp, (size_t)cnt * sizeof(float));
+                cd->series[idx].name = part[0];
+                cd->series[idx].values = cd->series_vals[idx];
+                cd->series[idx].count = pad_to > 0 ? pad_to : cnt;
+                cd->series[idx].color = dsg_color_by_name(part[2]);
+                cd->dot_series[idx].name = part[0];
+                cd->dot_series[idx].values = cd->series_vals[idx];
+                cd->dot_series[idx].accent = strcmp(part[2], "accent") == 0 || strcmp(part[2], "true") == 0 || strcmp(part[2], "1") == 0;
+            }
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+    if (n->kind == DSG_DOT_CHART && max_len > 0) {
+        cd->dot_count = max_len;
+        for (int k = 0; k < cd->series_count; k++) {
+            if (raw_counts[k] < max_len) {
+                float *padded = calloc((size_t)max_len, sizeof(float));
+                memcpy(padded, cd->series_vals[k], (size_t)raw_counts[k] * sizeof(float));
+                free(cd->series_vals[k]);
+                cd->series_vals[k] = padded;
+                cd->dot_series[k].values = padded;
+            }
+        }
+    }
+}
+
+static void dsg_parse_viz(dsg_node *n) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->text_a = strdup(dsg_str(n, "items"));
+    float tmp[32];
+    for (char *s = cd->text_a; *s && cd->viz_count < 32;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            int idx = cd->viz_count++;
+            cd->viz[idx].label = part[0];
+            cd->viz[idx].value = *part[1] ? strtof(part[1], NULL) : 0;
+            cd->viz[idx].color = dsg_color_by_name(part[2]);
+            cd->labels_a[idx] = part[0];
+            tmp[idx] = cd->viz[idx].value;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+    if (cd->viz_count > 0) {
+        cd->floats = malloc((size_t)cd->viz_count * sizeof(float));
+        memcpy(cd->floats, tmp, (size_t)cd->viz_count * sizeof(float));
+        cd->float_count = cd->viz_count;
+    }
+}
+
+static void dsg_parse_chart_floats(dsg_node *n, int max) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->floats = calloc((size_t)max, sizeof(float));
+    cd->float_count = dsg_parse_floats_str(dsg_str(n, "values"), cd->floats, max);
+    if (n->kind == DSG_EVENT_TRACK) {
+        int c = cd->float_count > 32 ? 32 : cd->float_count;
+        cd->double_count = c;
+        for (int k = 0; k < c; k++) cd->doubles[k] = (double)cd->floats[k];
+    }
+}
+
+static void dsg_parse_heatmap(dsg_node *n) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->text_a = strdup(dsg_str(n, "values"));
+    cd->label_a_count = dsg_parse_csv(&cd->text_b, dsg_str(n, "row_labels"), cd->labels_a, 16);
+    cd->label_b_count = dsg_parse_csv(&cd->text_c, dsg_str(n, "col_labels"), cd->labels_b, 16);
+    float rows_tmp[16][16];
+    int row_lens[16];
+    int rows = 0, cols = 0;
+    for (char *s = cd->text_a; *s && rows < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        int cnt = dsg_parse_floats_str(s, rows_tmp[rows], 16);
+        if (cnt > 0) {
+            row_lens[rows] = cnt;
+            if (cnt > cols) cols = cnt;
+            rows++;
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+    cd->rows = rows;
+    cd->cols = cols;
+    if (rows > 0 && cols > 0) {
+        cd->floats = calloc((size_t)(rows * cols), sizeof(float));
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < row_lens[r]; c++) cd->floats[r * cols + c] = rows_tmp[r][c];
+        cd->float_count = rows * cols;
+    }
+}
+
+static void dsg_parse_sankey(dsg_node *n) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->label_a_count = dsg_split_lines(&cd->text_a, dsg_str(n, "nodes"), cd->labels_a);
+    cd->text_b = strdup(dsg_str(n, "links"));
+    for (char *s = cd->text_b; *s && cd->link_count < 64;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            int from = (int)strtol(part[0], NULL, 10);
+            int to = (int)strtol(part[1], NULL, 10);
+            float val = strtof(part[2], NULL);
+            if (*part[0] && *part[1] && from >= 0 && from < cd->label_a_count && to >= 0 && to < cd->label_a_count && val > 0) {
+                cd->links[cd->link_count++] = (cui_sankey_link){ from, to, val };
+            }
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_scatter(dsg_node *n) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->text_a = strdup(dsg_str(n, "series"));
+    for (char *s = cd->text_a; *s && cd->series_count < 8;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            cui_vec2 pts[32];
+            float szs[32];
+            int pc = 0;
+            bool has_sz = false;
+            for (char *p = part[1]; *p && pc < 32;) {
+                char *comma = strchr(p, ',');
+                if (comma) *comma = 0;
+                char *tok = dsg_trim(p);
+                char *c1 = strchr(tok, ':');
+                if (c1) {
+                    *c1 = 0;
+                    char *c2 = strchr(c1 + 1, ':');
+                    if (c2) *c2 = 0;
+                    pts[pc] = (cui_vec2){ strtof(dsg_trim(tok), NULL), strtof(dsg_trim(c1 + 1), NULL) };
+                    if (c2 && *dsg_trim(c2 + 1)) { has_sz = true; szs[pc] = strtof(dsg_trim(c2 + 1), NULL); }
+                    else szs[pc] = 0;
+                    pc++;
+                }
+                if (!comma) break;
+                p = comma + 1;
+            }
+            if (pc > 0) {
+                int idx = cd->series_count++;
+                cd->scatter_pts[idx] = malloc((size_t)pc * sizeof(cui_vec2));
+                memcpy(cd->scatter_pts[idx], pts, (size_t)pc * sizeof(cui_vec2));
+                if (has_sz) {
+                    cd->scatter_sizes[idx] = malloc((size_t)pc * sizeof(float));
+                    memcpy(cd->scatter_sizes[idx], szs, (size_t)pc * sizeof(float));
+                }
+                cd->scatter_series[idx] = (cui_scatter_series){
+                    .name = part[0], .points = cd->scatter_pts[idx], .sizes = cd->scatter_sizes[idx],
+                    .count = pc, .color = dsg_color_by_name(part[2])
+                };
+            }
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_candles(dsg_node *n) {
+    dsg_chart_data *cd = dsg_alloc_chart(n);
+    cd->text_a = strdup(dsg_str(n, "candles"));
+    for (char *s = cd->text_a; *s && cd->candle_count < 64;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[6] = { "", "", "", "", "", "" };
+            for (int k = 0; k < 6 && line; k++) {
+                char *bar = k < 5 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            int idx = cd->candle_count++;
+            cd->labels_a[idx] = part[0];
+            if (*part[0]) cd->has_candle_labels = true;
+            cd->candles[idx] = (cui_candle){
+                .open = strtof(part[1], NULL), .high = strtof(part[2], NULL),
+                .low = strtof(part[3], NULL), .close = strtof(part[4], NULL),
+                .volume = strtof(part[5], NULL)
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static cui_tone dsg_tone_by_name(const char *v) {
+    static const char *const names[] = { "neutral", "info", "success", "warning", "danger", "violet", "teal", "rose", "accent" };
+    if (v) for (int k = 0; k < 9; k++) if (strcmp(names[k], v) == 0) return (cui_tone)k;
+    return CUI_TONE_NEUTRAL;
+}
+
+static dsg_more_data *dsg_alloc_more(dsg_node *n) {
+    dsg_free_more(n->more);
+    n->more = calloc(1, sizeof(dsg_more_data));
+    return n->more;
+}
+
+static void dsg_parse_reactions(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->text_a = strdup(dsg_str(n, "items"));
+    for (char *s = m->text_a; *s && m->count_a < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            const char *ic = *part[0] ? dsg_find_icon(part[0]) : NULL;
+            m->reactions[m->count_a++] = (cui_reaction){
+                .icon = ic ? ic : CUI_ICON_HEART,
+                .count = (int)strtol(part[1], NULL, 10),
+                .active = strcmp(part[2], "true") == 0 || strcmp(part[2], "1") == 0
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_speed_actions(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->text_a = strdup(dsg_str(n, "actions"));
+    for (char *s = m->text_a; *s && m->count_a < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *bar = strchr(line, '|');
+            if (bar) *bar = 0;
+            char *lbl = dsg_trim(line);
+            char *ic_name = bar ? dsg_trim(bar + 1) : "";
+            const char *ic = *ic_name ? dsg_find_icon(ic_name) : NULL;
+            m->speed_actions[m->count_a++] = (cui_speed_action){ .icon = ic ? ic : CUI_ICON_PLUS, .label = lbl };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static int dsg_parse_swipe_side(char **store, const char *text, cui_swipe_action *out) {
+    *store = strdup(text);
+    int count = 0;
+    for (char *s = *store; *s && count < 8;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            out[count++] = (cui_swipe_action){
+                .icon = *part[1] ? dsg_find_icon(part[1]) : NULL,
+                .label = part[0],
+                .tone = dsg_tone_by_name(part[2])
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+    return count;
+}
+
+static void dsg_parse_swipe(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->count_a = dsg_parse_swipe_side(&m->text_a, dsg_str(n, "left"), m->swipe_left);
+    m->count_b = dsg_parse_swipe_side(&m->text_b, dsg_str(n, "right"), m->swipe_right);
+}
+
+static void dsg_parse_checklist(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->text_a = strdup(dsg_str(n, "steps"));
+    for (char *s = m->text_a; *s && m->count_a < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[4] = { "", "", "", "" };
+            for (int k = 0; k < 4 && line; k++) {
+                char *bar = k < 3 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            m->check_steps[m->count_a++] = (cui_check_step){
+                .title = part[0],
+                .description = *part[1] ? part[1] : NULL,
+                .action = *part[2] ? part[2] : NULL,
+                .done = strcmp(part[3], "true") == 0 || strcmp(part[3], "1") == 0
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_presence(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->text_a = strdup(dsg_str(n, "users"));
+    for (char *s = m->text_a; *s && m->count_a < 32;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            m->presence_users[m->count_a++] = (cui_presence_user){
+                .name = part[0],
+                .color = dsg_color_by_name(part[1]),
+                .idle = strcmp(part[2], "idle") == 0 || strcmp(part[2], "true") == 0 || strcmp(part[2], "1") == 0
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_ticker(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->text_a = strdup(dsg_str(n, "items"));
+    for (char *s = m->text_a; *s && m->count_a < 32;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            m->ticker_items[m->count_a++] = (cui_ticker_item){
+                .label = part[0],
+                .value = *part[1] ? part[1] : NULL,
+                .delta = *part[2] ? strtof(part[2], NULL) : 0
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_palette(dsg_node *n) {
+    dsg_more_data *m = dsg_alloc_more(n);
+    m->palette_seed = 7u;
+    m->text_a = strdup(dsg_str(n, "colors"));
+    for (char *s = m->text_a; *s && m->count_a < 16;) {
+        char *comma = strchr(s, ',');
+        if (comma) *comma = 0;
+        cui_color col = dsg_parse_hex(dsg_trim(s));
+        if (col.a) m->palette_colors[m->count_a++] = col;
+        if (!comma) break;
+        s = comma + 1;
+    }
+}
+
+static cui_task_status dsg_task_status_by_name(const char *v) {
+    static const char *const names[] = { "pending", "running", "done", "failed", "skipped" };
+    if (v) for (int k = 0; k < 5; k++) if (strcmp(names[k], v) == 0) return (cui_task_status)k;
+    return CUI_TASK_PENDING;
+}
+
+static dsg_p5_data *dsg_alloc_p5(dsg_node *n) {
+    dsg_free_p5(n->p5);
+    n->p5 = calloc(1, sizeof(dsg_p5_data));
+    return n->p5;
+}
+
+static void dsg_parse_plan_steps(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "steps"));
+    for (char *s = p->text_a; *s && p->count < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            p->plan_steps[p->count++] = (cui_plan_step){
+                .title = part[0],
+                .detail = *part[1] ? part[1] : NULL,
+                .status = dsg_task_status_by_name(part[2])
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_sources(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "sources"));
+    for (char *s = p->text_a; *s && p->count < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            p->sources[p->count++] = (cui_source){
+                .title = *part[0] ? part[0] : NULL,
+                .url = part[1],
+                .snippet = *part[2] ? part[2] : NULL
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_prompts(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "items"));
+    for (char *s = p->text_a; *s && p->count < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[3] = { "", "", "" };
+            for (int k = 0; k < 3 && line; k++) {
+                char *bar = k < 2 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            p->prompts[p->count++] = (cui_prompt_suggestion){
+                .icon = *part[2] ? dsg_find_icon(part[2]) : NULL,
+                .title = part[0],
+                .detail = *part[1] ? part[1] : NULL
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_models(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "models"));
+    for (char *s = p->text_a; *s && p->count < 16;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[4] = { "", "", "", "" };
+            for (int k = 0; k < 4 && line; k++) {
+                char *bar = k < 3 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            p->models[p->count++] = (cui_model){
+                .name = part[0],
+                .detail = *part[1] ? part[1] : NULL,
+                .badge = *part[2] ? part[2] : NULL,
+                .icon = *part[3] ? dsg_find_icon(part[3]) : NULL
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_week_events(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "events"));
+    for (char *s = p->text_a; *s && p->count < 32;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[6] = { "", "", "", "", "", "" };
+            for (int k = 0; k < 6 && line; k++) {
+                char *bar = k < 5 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            int day = *part[1] ? (int)strtol(part[1], NULL, 10) : 0;
+            if (day < 0) day = 0;
+            if (day > 6) day = 6;
+            p->week_events[p->count++] = (cui_cal_event){
+                .title = part[0],
+                .detail = *part[5] ? part[5] : NULL,
+                .day = day,
+                .start = *part[2] ? strtof(part[2], NULL) : 9.0f,
+                .end = *part[3] ? strtof(part[3], NULL) : 10.0f,
+                .tone = dsg_tone_by_name(part[4])
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_month_events(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "events"));
+    for (char *s = p->text_a; *s && p->count < 32;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[6] = { "", "", "", "", "", "" };
+            for (int k = 0; k < 6 && line; k++) {
+                char *bar = k < 5 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            cui_date sd = dsg_parse_date(part[1]);
+            if (!sd.year) sd = (cui_date){ 2026, 11, 1 };
+            cui_date ed = dsg_parse_date(part[2]);
+            if (!ed.year) ed = sd;
+            p->month_events[p->count++] = (cui_month_event){
+                .title = part[0],
+                .start = sd,
+                .end = ed,
+                .time = *part[3] ? strtof(part[3], NULL) : 0,
+                .all_day = strcmp(part[4], "true") == 0 || strcmp(part[4], "1") == 0,
+                .tone = dsg_tone_by_name(part[5])
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
+static void dsg_parse_gantt_tasks(dsg_node *n) {
+    dsg_p5_data *p = dsg_alloc_p5(n);
+    p->text_a = strdup(dsg_str(n, "tasks"));
+    for (char *s = p->text_a; *s && p->count < 32;) {
+        char *nl = strchr(s, '\n');
+        if (nl) *nl = 0;
+        char *line = dsg_trim(s);
+        if (*line) {
+            char *part[7] = { "", "", "", "", "", "", "" };
+            for (int k = 0; k < 7 && line; k++) {
+                char *bar = k < 6 ? strchr(line, '|') : NULL;
+                if (bar) *bar = 0;
+                part[k] = dsg_trim(line);
+                line = bar ? bar + 1 : NULL;
+            }
+            p->gantt_tasks[p->count++] = (cui_gantt_task){
+                .name = part[0],
+                .owner = *part[1] ? part[1] : NULL,
+                .start = *part[2] ? (int)strtol(part[2], NULL, 10) : 0,
+                .end = *part[3] ? (int)strtol(part[3], NULL, 10) : 1,
+                .progress = *part[4] ? strtof(part[4], NULL) : 0,
+                .tone = dsg_tone_by_name(part[5]),
+                .depends_on = *part[6] ? (int)strtol(part[6], NULL, 10) : -1
+            };
+        }
+        if (!nl) break;
+        s = nl + 1;
+    }
+}
+
 /* Sets the live values from the document, after it was sent in. */
 DSG_EXPORT(dsg_commit) void dsg_commit(void) {
     for (int i = 0; i < dsg_node_count; i++) {
         dsg_node *n = &dsg_nodes[i];
         n->on = dsg_flag(n, "value");
-        n->value = n->kind == DSG_RANGE_SLIDER ? dsg_num(n, "low", 0) : dsg_num(n, "value", 0);
+        n->value = (n->kind == DSG_RANGE_SLIDER || n->kind == DSG_HISTOGRAM_SLIDER) ? dsg_num(n, "low", 0) : dsg_num(n, "value", 0);
         n->high = dsg_num(n, "high", 0);
-        n->index = (int)dsg_num(n, "value", n->kind == DSG_TABLE || n->kind == DSG_DATA_GRID ? -1 : 0);
+        n->index = n->kind == DSG_TOAST ? 0
+                 : (int)dsg_num(n, "value", n->kind == DSG_TABLE || n->kind == DSG_DATA_GRID || n->kind == DSG_PATH_BAR || n->kind == DSG_TREE_TABLE || n->kind == DSG_TREEMAP || n->kind == DSG_EVENT_TRACK || n->kind == DSG_DIFF_VIEW ? -1 : 0);
         if (n->kind == DSG_TABLE || n->kind == DSG_DATA_GRID) dsg_parse_table(n);
+        if (n->kind == DSG_TREE_TABLE) dsg_parse_tree_table(n);
+        if (n->kind == DSG_LINE_CHART || n->kind == DSG_BAR_CHART || n->kind == DSG_DOT_CHART) dsg_parse_chart_series(n, 0);
+        if (n->kind == DSG_RADAR_CHART) {
+            char *tmp = NULL;
+            const char *axes[16];
+            int na = dsg_parse_csv(&tmp, dsg_str(n, "axes"), axes, 16);
+            free(tmp);
+            dsg_parse_chart_series(n, na);
+        }
+        if (n->kind == DSG_DONUT_CHART || n->kind == DSG_TREEMAP || n->kind == DSG_FUNNEL ||
+            n->kind == DSG_SPLIT_BAR || n->kind == DSG_WAFFLE || n->kind == DSG_BAR_LIST || n->kind == DSG_ACTIVITY_RINGS) dsg_parse_viz(n);
+        if (n->kind == DSG_SPARKLINE) dsg_parse_chart_floats(n, 64);
+        if (n->kind == DSG_CALENDAR_HEATMAP) dsg_parse_chart_floats(n, 366);
+        if (n->kind == DSG_EVENT_TRACK) dsg_parse_chart_floats(n, 32);
+        if (n->kind == DSG_HISTOGRAM_SLIDER) {
+            dsg_chart_data *cd = dsg_alloc_chart(n);
+            cd->floats = calloc(64, sizeof(float));
+            cd->float_count = dsg_parse_floats_str(dsg_str(n, "bins"), cd->floats, 64);
+        }
+        if (n->kind == DSG_LEVEL_METER) {
+            dsg_chart_data *cd = dsg_alloc_chart(n);
+            cd->floats = calloc(8, sizeof(float));
+            cd->float_count = dsg_parse_floats_str(dsg_str(n, "levels"), cd->floats, 8);
+        }
+        if (n->kind == DSG_HEATMAP) dsg_parse_heatmap(n);
+        if (n->kind == DSG_SANKEY) dsg_parse_sankey(n);
+        if (n->kind == DSG_SCATTER_CHART) dsg_parse_scatter(n);
+        if (n->kind == DSG_CANDLESTICK) dsg_parse_candles(n);
+        if (n->kind == DSG_REACTIONS) dsg_parse_reactions(n);
+        if (n->kind == DSG_SPEED_DIAL) dsg_parse_speed_actions(n);
+        if (n->kind == DSG_SWIPE_ITEM) dsg_parse_swipe(n);
+        if (n->kind == DSG_CHECKLIST) dsg_parse_checklist(n);
+        if (n->kind == DSG_PRESENCE) dsg_parse_presence(n);
+        if (n->kind == DSG_TICKER) dsg_parse_ticker(n);
+        if (n->kind == DSG_PALETTE_STRIP) dsg_parse_palette(n);
+        if (n->kind == DSG_CODE_EDITOR) {
+            dsg_more_data *m = dsg_alloc_more(n);
+            m->code_buf = calloc(4096, 1);
+            snprintf(m->code_buf, 4096, "%s", dsg_str(n, "value"));
+        }
+        if (n->kind == DSG_COMMENT) {
+            n->index = (int)dsg_num(n, "likes", 0);
+            n->on = dsg_flag(n, "liked");
+        }
+        if (n->kind == DSG_AGENT_PLAN) dsg_parse_plan_steps(n);
+        if (n->kind == DSG_SOURCE_LIST) dsg_parse_sources(n);
+        if (n->kind == DSG_PROMPT_SUGGESTIONS) dsg_parse_prompts(n);
+        if (n->kind == DSG_MODEL_PICKER) dsg_parse_models(n);
+        if (n->kind == DSG_CONTEXT_METER) {
+            dsg_chart_data *cd = dsg_alloc_chart(n);
+            cd->text_a = strdup(dsg_str(n, "parts"));
+            for (char *s = cd->text_a; *s && cd->viz_count < 32;) {
+                char *nl = strchr(s, '\n');
+                if (nl) *nl = 0;
+                char *line = dsg_trim(s);
+                if (*line) {
+                    char *part[3] = { "", "", "" };
+                    for (int k = 0; k < 3 && line; k++) {
+                        char *bar = k < 2 ? strchr(line, '|') : NULL;
+                        if (bar) *bar = 0;
+                        part[k] = dsg_trim(line);
+                        line = bar ? bar + 1 : NULL;
+                    }
+                    cd->viz[cd->viz_count++] = (cui_viz_item){
+                        .label = part[0],
+                        .value = *part[1] ? strtof(part[1], NULL) : 0,
+                        .color = dsg_color_by_name(part[2])
+                    };
+                }
+                if (!nl) break;
+                s = nl + 1;
+            }
+        }
+        if (n->kind == DSG_VOICE_WAVE || n->kind == DSG_VOICE_NOTE || n->kind == DSG_VOICE_SESSION) {
+            dsg_chart_data *cd = dsg_alloc_chart(n);
+            cd->floats = calloc(128, sizeof(float));
+            cd->float_count = dsg_parse_floats_str(dsg_str(n, "levels"), cd->floats, 128);
+            if (n->kind == DSG_VOICE_NOTE) {
+                dsg_p5_data *p5 = dsg_alloc_p5(n);
+                p5->voice_note = (cui_voice_note){
+                    .levels = cd->floats, .count = cd->float_count,
+                    .position = dsg_num(n, "position", 0), .duration = dsg_num(n, "duration", 15), .speed = 1.0f
+                };
+            }
+        }
+        if (n->kind == DSG_WAVEFORM) {
+            dsg_chart_data *cd = dsg_alloc_chart(n);
+            cd->floats = calloc(128, sizeof(float));
+            cd->float_count = dsg_parse_floats_str(dsg_str(n, "peaks"), cd->floats, 128);
+        }
+        if (n->kind == DSG_WEEK_CALENDAR) dsg_parse_week_events(n);
+        if (n->kind == DSG_MONTH_CALENDAR) dsg_parse_month_events(n);
+        if (n->kind == DSG_GANTT) dsg_parse_gantt_tasks(n);
+        if (n->kind == DSG_NOW_PLAYING) {
+            dsg_p5_data *p5 = dsg_alloc_p5(n);
+            p5->now_playing = (cui_now_playing){
+                .title = dsg_str(n, "title"), .artist = dsg_str(n, "artist"),
+                .art_color = dsg_color_by_name(dsg_get(n, "art_color")),
+                .position = dsg_num(n, "position", 0), .duration = dsg_num(n, "duration", 180),
+                .playing = dsg_flag(n, "playing")
+            };
+        }
+        if (n->kind == DSG_IMAGE_COMPARE) n->value = dsg_num(n, "value", 0.5f);
+        if (n->kind == DSG_IMAGE_VIEWER || n->kind == DSG_CROPPER) dsg_alloc_p5(n);
         const char *v = dsg_get(n, "value");
         n->number = v && *v ? strtod(v, NULL) : 0;
         n->date = dsg_parse_date(v);
+        if (n->kind == DSG_MONTH_CALENDAR) {
+            n->date = dsg_parse_date(dsg_get(n, "month"));
+            if (!n->date.year) n->date = (cui_date){ 2026, 11, 1 };
+        }
         snprintf(n->text, sizeof n->text, "%s", dsg_holds_text(n->kind) && n->kind != DSG_OTP ? dsg_str(n, "value") : "");
         if (n->kind == DSG_OTP) {   /* printable ASCII, at most one character per box: media/codegen.js otpInit */
             int len = dsg_otp_length(n), k = 0;
@@ -484,6 +1688,17 @@ DSG_EXPORT(dsg_commit) void dsg_commit(void) {
         }
         n->color = dsg_parse_hex(v);
         if (n->kind == DSG_RADIO_CARDS) dsg_parse_choices(n);
+        if (n->kind == DSG_COMMAND_PALETTE) dsg_parse_commands(n);
+        if (n->kind == DSG_PATTERN_METER) dsg_parse_meter_parts(n);
+        if (n->kind == DSG_TOOLBAR_RADIO) dsg_parse_radio_icons(n);
+        if (n->kind == DSG_DOC_TABS) dsg_parse_doc_tabs(n);
+        if (n->kind == DSG_TAB_BAR) dsg_parse_tab_bar(n);
+        if (n->kind == DSG_FILTER_BAR) dsg_parse_filters(n);
+        if (n->kind == DSG_REORDER_LIST) {
+            int count = 0;
+            for (int c = n->first; c >= 0 && count < DSG_MAX_ITEMS; c = dsg_nodes[c].next) n->order[count] = count, count++;
+            n->order_count = count;
+        }
         if (n->kind == DSG_METRIC) dsg_parse_spark(n);
         if (n->kind == DSG_TOGGLE_GROUP || n->kind == DSG_MULTI_SELECT) dsg_parse_flags(n);
         if (n->kind == DSG_TOGGLE_GROUP || n->kind == DSG_MULTI_SELECT || n->kind == DSG_SPLIT_BUTTON) dsg_parse_icons(n);
@@ -507,8 +1722,6 @@ static const char *const dsg_control_size_names[] = { "md", "sm", "lg" };
 static const char *const dsg_tone_names[] = { "neutral", "info", "success", "warning", "danger", "violet", "teal", "rose", "accent" };
 static const char *const dsg_tabs_variant_names[] = { "underline", "pill" };
 static const char *const dsg_dir_names[] = { "column", "row" };
-static const char *const dsg_color_names[] = { "", "background", "surface", "surface_muted", "foreground", "secondary", "muted", "border",
-                                               "accent", "accent_subtle", "success", "warning", "danger", "info" };
 static const char *const dsg_spinner_names[] = { "arc", "comet", "dot_matrix", "radar", "ripple", "orbit", "bounce", "pulse" };
 static const cui_spinner_style dsg_spinner_styles[] = { CUI_SPINNER_ARC, CUI_SPINNER_COMET, CUI_SPINNER_DOT_MATRIX, CUI_SPINNER_RADAR,
                                                         CUI_SPINNER_RIPPLE, CUI_SPINNER_ORBIT, CUI_SPINNER_BOUNCE, CUI_SPINNER_PULSE };
@@ -516,27 +1729,37 @@ static const char *const dsg_status_names[] = { "", "online", "busy", "away", "o
 static const char *const dsg_tag_status_names[] = { "pending", "in_progress", "submitted", "in_review", "success", "failed", "expired", "custom" };
 static const char *const dsg_loader_names[] = { "dots", "bars", "pulse", "orbit", "grid" };
 static const char *const dsg_track_names[] = { "hue", "temperature", "opacity" };
+static const char *const dsg_placement_names[] = { "bottom_start", "bottom", "bottom_end", "top_start", "top", "top_end", "right_start", "left_start", "right", "left" };
+static const char *const dsg_toolbar_style_names[] = { "plain", "grouped", "floating" };
+static const char *const dsg_axis_units_names[] = { "number", "hours" };
+static const char *const dsg_diff_mode_names[] = { "split", "inline" };
+static const char *const dsg_text_align_names[] = { "start", "center", "right", "left", "end" };
+static const char *const dsg_task_status_names[] = { "pending", "running", "done", "failed", "skipped" };
+static const char *const dsg_voice_state_names[] = { "idle", "listening", "thinking", "speaking", "muted" };
+static const char *const dsg_voice_owner_names[] = { "you", "reply" };
 #define DSG_ENUM(n, key, names) dsg_enum((n), (key), (names), (int)(sizeof(names) / sizeof(names[0])))
 
 /* A theme color by its name in media/components.js; zero (the component's default) for none. */
-static cui_color dsg_color(const dsg_node *n, const char *key) {
-    static const cui_color colors[] = { { 0, 0, 0, 0 }, CUI_COLOR_BACKGROUND, CUI_COLOR_SURFACE, CUI_COLOR_SURFACE_MUTED, CUI_COLOR_FOREGROUND,
-                                        CUI_COLOR_TEXT_SECONDARY, CUI_COLOR_TEXT_MUTED, CUI_COLOR_BORDER, CUI_COLOR_ACCENT, CUI_COLOR_ACCENT_SUBTLE,
-                                        CUI_COLOR_SUCCESS, CUI_COLOR_WARNING, CUI_COLOR_DANGER, CUI_COLOR_INFO };
-    return colors[DSG_ENUM(n, key, dsg_color_names)];
-}
+static cui_color dsg_color(const dsg_node *n, const char *key) { return dsg_color_by_name(dsg_get(n, key)); }
 
 static void dsg_event(int i) {
     if (dsg_event_count < DSG_MAX_EVENTS) dsg_events[dsg_event_count++] = i;
 }
 
-/* A button's "opens" and "closes": the state field of a dialog or sheet. */
+/* A button's "opens" and "closes": the state field/id of a dialog, sheet, command palette, toast or popover. */
 static void dsg_open_by_field(const dsg_node *n, const char *key, bool open) {
     const char *field = dsg_opt(n, key);
     if (!field) return;
-    for (int k = 0; k < dsg_node_count; k++)
-        if ((dsg_nodes[k].kind == DSG_DIALOG || dsg_nodes[k].kind == DSG_SHEET) && strcmp(dsg_str(&dsg_nodes[k], "bind"), field) == 0)
+    for (int k = 0; k < dsg_node_count; k++) {
+        dsg_kind kind = dsg_nodes[k].kind;
+        if (strcmp(dsg_str(&dsg_nodes[k], "bind"), field) != 0) continue;
+        if (kind == DSG_DIALOG || kind == DSG_SHEET || kind == DSG_COMMAND_PALETTE || kind == DSG_TOAST)
             dsg_nodes[k].on = open;
+        else if ((kind == DSG_POPOVER || kind == DSG_CONFIRM_POPOVER) && dsg_last_ui) {
+            if (open) cui_popover_open(dsg_last_ui, field);
+            else cui_popover_close(dsg_last_ui, field);
+        }
+    }
 }
 static void dsg_clicked(int i) {
     dsg_open_by_field(&dsg_nodes[i], "opens", true);
@@ -616,6 +1839,323 @@ static void dsg_build_modal(cui_ctx *ui, dsg_node *n) {
 
 static void dsg_build_container(cui_ctx *ui, dsg_node *n) {
     if (n->kind == DSG_DIALOG || n->kind == DSG_SHEET) { dsg_build_modal(ui, n); return; }
+    if (n->kind == DSG_POPOVER) {
+        cui_popover_opts o = { 0 };
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        o.width = dsg_num(n, "width", 0);
+        o.pad = dsg_num(n, "pad", 0);
+        o.gap = dsg_num(n, "gap", 0);
+        if (dsg_design_mode && dsg_selection_inside(n)) cui_popover_open(ui, dsg_id(n));
+        n->shown = cui_popover_begin(ui, dsg_id(n), &o);
+        if (n->shown) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_popover_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_HOVER_CARD) {
+        cui_hover_card_opts o = { 0 };
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        o.width = dsg_num(n, "width", 0);
+        o.delay = dsg_num(n, "delay", 0);
+        if (cui_hover_card_begin(ui, dsg_id(n), &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_hover_card_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_MENU) {
+        cui_menu_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.variant = (cui_button_variant)DSG_ENUM(n, "variant", dsg_variant_names);
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        o.width = dsg_num(n, "width", 0);
+        o.icon_only = dsg_flag(n, "icon_only");
+        if (cui_menu_begin(ui, dsg_str(n, "label"), &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_menu_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_CONTEXT_MENU) {
+        if (cui_context_menu_begin(ui, dsg_id(n))) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_context_menu_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_TREE) {
+        cui_tree_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.leaf = dsg_flag(n, "leaf");
+        o.selected = dsg_flag(n, "selected");
+        bool was = n->on;
+        bool open = cui_tree_begin(ui, dsg_str(n, "label"), &n->on, &o);
+        if (cui_tree_clicked(ui)) dsg_event((int)(n - dsg_nodes));
+        if (open) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_tree_end(ui);
+        }
+        if (n->on != was) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_REORDER_LIST) {
+        int kids[DSG_MAX_ITEMS], count = 0;
+        for (int c = n->first; c >= 0 && count < DSG_MAX_ITEMS; c = dsg_nodes[c].next) kids[count++] = c;
+        if (count == 0) { dsg_drop_room(ui, n); return; }
+        if (n->order_count != count) { n->order_count = count; for (int k = 0; k < count; k++) n->order[k] = k; }
+        cui_reorder_begin(ui, dsg_id(n), n->order, count);
+        for (int pos = 0; pos < count; pos++) {
+            int idx = n->order[pos];
+            cui_reorder_item_begin(ui, pos);
+            if (idx >= 0 && idx < count) dsg_build_node(ui, kids[idx]);
+            cui_reorder_item_end(ui);
+        }
+        if (cui_reorder_end(ui)) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_TITLE_BAR) {
+        cui_title_bar_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.title = dsg_opt(n, "title");
+        o.no_border = dsg_flag(n, "no_border");
+        o.no_window_buttons = dsg_flag(n, "no_window_buttons");
+        cui_title_bar_begin(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_title_bar_end(ui);
+        return;
+    }
+    if (n->kind == DSG_MENU_BAR) {
+        cui_menu_bar_opts o = { 0 };
+        o.no_border = dsg_flag(n, "no_border");
+        cui_menu_bar_begin(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_menu_bar_end(ui);
+        return;
+    }
+    if (n->kind == DSG_MENU_BAR_MENU) {
+        cui_menu_bar_menu_opts o = { 0 };
+        o.width = dsg_num(n, "width", 0);
+        o.disabled = dsg_flag(n, "disabled");
+        if (cui_menu_bar_menu_begin(ui, dsg_str(n, "label"), &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_menu_bar_menu_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_TOOLBAR) {
+        cui_toolbar_opts o = { 0 };
+        o.no_border = dsg_flag(n, "no_border");
+        o.style = (cui_toolbar_style)DSG_ENUM(n, "style", dsg_toolbar_style_names);
+        cui_toolbar_begin(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_toolbar_end(ui);
+        return;
+    }
+    if (n->kind == DSG_TOOLBAR_GROUP) {
+        cui_toolbar_group_begin(ui);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_toolbar_group_end(ui);
+        return;
+    }
+    if (n->kind == DSG_STATUS_BAR) {
+        cui_status_bar_opts o = { 0 };
+        o.no_border = dsg_flag(n, "no_border");
+        cui_status_bar_begin(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_status_bar_end(ui);
+        return;
+    }
+    if (n->kind == DSG_DOCK) {
+        cui_dock_opts o = { 0 };
+        o.size = dsg_num(n, "size", 0);
+        o.magnify = dsg_num(n, "magnify", 0);
+        cui_dock_begin(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_dock_end(ui);
+        return;
+    }
+    if (n->kind == DSG_DOCKSPACE) {
+        cui_dockspace_opts o = { 0 };
+        o.layout = dsg_opt(n, "layout");
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.min_panel_width = dsg_num(n, "min_panel_width", 0);
+        o.min_panel_height = dsg_num(n, "min_panel_height", 0);
+        o.shortcuts = dsg_flag(n, "shortcuts");
+        cui_dockspace_begin_ex(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_dockspace_end(ui);
+        return;
+    }
+    if (n->kind == DSG_DOCK_PANEL) {
+        cui_dock_panel_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.dirty = dsg_flag(n, "dirty");
+        bool was = n->on;
+        if (cui_dock_panel_begin_ex(ui, dsg_str(n, "title"), &n->on, &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_dock_panel_end(ui);
+        }
+        if (n->on != was) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_USER_MENU) {
+        cui_user_menu_opts o = { 0 };
+        o.detail = dsg_opt(n, "detail");
+        o.status = dsg_opt(n, "status");
+        o.compact = dsg_flag(n, "compact");
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        o.width = dsg_num(n, "width", 0);
+        if (cui_user_menu_begin(ui, dsg_str(n, "name"), &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_user_menu_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_SWIPE_ITEM) {
+        dsg_more_data *m = n->more;
+        cui_swipe_item_begin(ui, dsg_id(n), m && m->count_a ? m->swipe_left : NULL, m ? m->count_a : 0,
+                             m && m->count_b ? m->swipe_right : NULL, m ? m->count_b : 0);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        if (cui_swipe_item_end(ui) >= 0) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_SKELETON_GROUP) {
+        cui_skeleton_group_opts o = { 0 };
+        o.dither = dsg_flag(n, "dither");
+        o.width = dsg_size(n, "width");
+        o.gap = dsg_num(n, "gap", 0);
+        cui_skeleton_group_begin_ex(ui, &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_skeleton_group_end(ui);
+        return;
+    }
+    if (n->kind == DSG_SPOTLIGHT) {
+        cui_spotlight_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.pad = dsg_num(n, "pad", 0);
+        o.gap = dsg_num(n, "gap", 0);
+        o.color = dsg_color(n, "color");
+        o.beam = dsg_flag(n, "beam");
+        cui_spotlight_begin(ui, dsg_id(n), &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_spotlight_end(ui);
+        return;
+    }
+    if (n->kind == DSG_VEIL) {
+        cui_veil_opts o = { 0 };
+        o.label = dsg_opt(n, "label");
+        o.hint = dsg_opt(n, "hint");
+        o.toggle = dsg_flag(n, "toggle");
+        o.radius = dsg_num(n, "radius", 0);
+        o.color = dsg_color(n, "color");
+        o.width = dsg_size(n, "width");
+        if (cui_veil_begin_ex(ui, dsg_id(n), &n->on, &o)) dsg_event((int)(n - dsg_nodes));
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_veil_end(ui);
+        return;
+    }
+    if (n->kind == DSG_REASONING) {
+        cui_reasoning_opts o = { 0 };
+        o.thinking = dsg_flag(n, "thinking");
+        o.seconds = dsg_num(n, "seconds", 0);
+        o.title = dsg_opt(n, "title");
+        if (cui_reasoning_begin(ui, dsg_id(n), &o)) {
+            dsg_drop_room(ui, n);
+            dsg_build_children(ui, n);
+            cui_reasoning_end(ui);
+        }
+        return;
+    }
+    if (n->kind == DSG_KANBAN) {
+        cui_kanban_begin(ui, dsg_id(n));
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_kanban_move mv;
+        if (cui_kanban_end(ui, &mv)) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
+    if (n->kind == DSG_KANBAN_COLUMN) {
+        int count = 0;
+        for (int c = n->first; c >= 0; c = dsg_nodes[c].next) count++;
+        cui_kanban_column_opts o = { 0 };
+        o.dot = dsg_color(n, "dot");
+        o.limit = (int)dsg_num(n, "limit", 0);
+        o.width = dsg_num(n, "width", 0);
+        cui_kanban_column_begin_ex(ui, dsg_str(n, "title"), count, &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_kanban_column_end(ui);
+        return;
+    }
+    if (n->kind == DSG_KANBAN_CARD) {
+        if (cui_kanban_card_begin(ui, (int)dsg_num(n, "card_id", 1))) dsg_clicked((int)(n - dsg_nodes));
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_kanban_card_end(ui);
+        return;
+    }
+    if (n->kind == DSG_CAROUSEL) {
+        int count = 0;
+        for (int c = n->first; c >= 0; c = dsg_nodes[c].next) count++;
+        cui_carousel_opts o = { 0 };
+        o.height = dsg_num(n, "height", 0);
+        o.auto_advance = dsg_num(n, "auto_advance", 0);
+        o.gap = dsg_num(n, "gap", 0);
+        o.no_arrows = dsg_flag(n, "no_arrows");
+        o.no_dots = dsg_flag(n, "no_dots");
+        o.loop = dsg_flag(n, "loop");
+        cui_carousel_begin(ui, dsg_id(n), count, &n->index, &o);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_carousel_end(ui);
+        return;
+    }
+    if (n->kind == DSG_CAROUSEL_SLIDE) {
+        cui_carousel_slide_begin(ui);
+        dsg_drop_room(ui, n);
+        dsg_build_children(ui, n);
+        cui_carousel_slide_end(ui);
+        return;
+    }
+    if (n->kind == DSG_CARD_STACK) {
+        int count = 0;
+        for (int c = n->first; c >= 0; c = dsg_nodes[c].next) count++;
+        cui_card_stack_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.visible = (int)dsg_num(n, "visible", 0);
+        cui_card_stack_begin(ui, dsg_id(n), count, &o);
+        int k = 0;
+        for (int c = n->first; c >= 0; c = dsg_nodes[c].next, k++) {
+            cui_card_stack_item_begin(ui, k);
+            dsg_build_node(ui, c);
+            cui_card_stack_item_end(ui);
+        }
+        if (cui_card_stack_end(ui) != 0) dsg_event((int)(n - dsg_nodes));
+        return;
+    }
     if (n->kind == DSG_DIALOG_FOOTER) {
         cui_dialog_footer_begin(ui);
         dsg_drop_room(ui, n);
@@ -1255,6 +2795,890 @@ static void dsg_build_control(cui_ctx *ui, int i) {
     }
     case DSG_SEPARATOR: cui_separator(ui); break;
     case DSG_SPACER: cui_spacer(ui); break;
+    case DSG_CALENDAR: if (cui_calendar(ui, dsg_id(n), &n->date)) dsg_event(i); break;
+    case DSG_CONFIRM_POPOVER: {
+        cui_confirm_popover_opts o = { 0 };
+        o.title = dsg_opt(n, "title");
+        o.description = dsg_opt(n, "description");
+        o.confirm_label = dsg_opt(n, "confirm_label");
+        o.cancel_label = dsg_opt(n, "cancel_label");
+        o.danger = dsg_flag(n, "danger");
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        if (cui_confirm_popover_ex(ui, dsg_id(n), &o)) dsg_clicked(i);
+        break;
+    }
+    case DSG_MENU_ITEM: {
+        cui_menu_item_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.shortcut = dsg_opt(n, "shortcut");
+        o.danger = dsg_flag(n, "danger");
+        o.disabled = dsg_flag(n, "disabled");
+        o.checked = dsg_flag(n, "checked");
+        if (cui_menu_item_ex(ui, dsg_str(n, "label"), &o)) dsg_clicked(i);
+        break;
+    }
+    case DSG_MENU_LABEL: cui_menu_label(ui, dsg_str(n, "text")); break;
+    case DSG_MENU_SEPARATOR: cui_menu_separator(ui); break;
+    case DSG_TOOLTIP: cui_tooltip(ui, dsg_str(n, "text")); break;
+    case DSG_COMMAND_PALETTE: {
+        bool forced = true;
+        bool *open = dsg_design_mode && dsg_selection_inside(n) ? &forced : &n->on;
+        n->shown = *open;
+        int r = cui_command_palette(ui, open, n->command_count ? n->commands : NULL, n->command_count);
+        if (r >= 0) { n->index = r; dsg_clicked(i); }
+        break;
+    }
+    case DSG_TOAST: {
+        if (n->on) {
+            cui_toast_opts o = { 0 };
+            o.description = dsg_opt(n, "description");
+            o.tone = (cui_tone)DSG_ENUM(n, "tone", dsg_tone_names);
+            o.duration = dsg_num(n, "duration", 0);
+            o.action = dsg_opt(n, "action");
+            o.show_timer = dsg_flag(n, "show_timer");
+            n->on = false;
+            n->index = cui_toast_ex(ui, dsg_str(n, "title"), &o);
+        }
+        if (n->index && cui_toast_action_clicked(ui, n->index)) dsg_clicked(i);
+        break;
+    }
+    case DSG_GAUGE: cui_gauge(ui, dsg_str(n, "label"), dsg_num(n, "value", 0), dsg_num(n, "size", 0)); break;
+    case DSG_AVATAR_GROUP: cui_avatar_group(ui, n->items, n->item_count, (int)dsg_num(n, "max_visible", 0), dsg_num(n, "size", 0)); break;
+    case DSG_IMAGE: {
+        cui_image_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.radius = dsg_num(n, "radius", 0);
+        o.tint = dsg_color(n, "tint");
+        cui_image_ex(ui, 0, &o);
+        break;
+    }
+    case DSG_PATTERN_METER: {
+        cui_pattern_meter_opts o = { 0 };
+        o.total = dsg_num(n, "total", 0);
+        o.label = dsg_opt(n, "label");
+        o.unit = dsg_opt(n, "unit");
+        o.format = dsg_opt(n, "format");
+        o.free_label = dsg_opt(n, "free_label");
+        o.grayscale = dsg_flag(n, "grayscale");
+        o.no_legend = dsg_flag(n, "no_legend");
+        o.height = dsg_num(n, "height", 0);
+        o.width = dsg_size(n, "width");
+        cui_pattern_meter_ex(ui, dsg_id(n), n->meter_part_count ? n->meter_parts : NULL, n->meter_part_count, &o);
+        break;
+    }
+    case DSG_PATH_BAR: {
+        cui_path_bar_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.placeholder = dsg_opt(n, "placeholder");
+        o.size = (cui_control_size)DSG_ENUM(n, "size", dsg_control_size_names);
+        o.width = dsg_size(n, "width");
+        o.no_edit = dsg_flag(n, "no_edit");
+        cui_path_bar_result r = cui_path_bar_ex(ui, dsg_id(n), n->items, n->item_count, &o);
+        if (r.clicked >= 0) { n->index = r.clicked; dsg_clicked(i); }
+        break;
+    }
+    case DSG_TAB_BAR: {
+        cui_tab_bar_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.labels_on_selected_only = dsg_flag(n, "labels_on_selected_only");
+        if (cui_tab_bar_ex(ui, dsg_id(n), n->tab_count ? n->tab_bar_items : NULL, n->tab_count, &n->index, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_TOOLBAR_BUTTON:
+    case DSG_TOOLBAR_PRIMARY: {
+        cui_tool_opts o = { 0 };
+        o.label = dsg_opt(n, "label");
+        o.tooltip = dsg_opt(n, "tooltip");
+        o.shortcut = dsg_opt(n, "shortcut");
+        o.tone = (cui_tone)DSG_ENUM(n, "tone", dsg_tone_names);
+        o.disabled = dsg_flag(n, "disabled");
+        o.flyout = dsg_flag(n, "flyout");
+        bool hit = n->kind == DSG_TOOLBAR_PRIMARY
+            ? cui_toolbar_primary_ex(ui, dsg_icon_glyph(n, "icon"), &o)
+            : cui_toolbar_button_ex(ui, dsg_icon_glyph(n, "icon"), &o);
+        if (hit) dsg_clicked(i);
+        break;
+    }
+    case DSG_TOOLBAR_RADIO: {
+        if (!n->icon_count) break;
+        cui_toolbar_radio_opts o = { 0 };
+        if (n->item_count >= n->icon_count) o.labels = n->items;
+        if (cui_toolbar_radio_ex(ui, dsg_id(n), n->icons, n->icon_count, &n->index, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_TOOLBAR_CYCLE: {
+        cui_tool_opts o = { 0 };
+        o.tooltip = dsg_opt(n, "tooltip");
+        o.shortcut = dsg_opt(n, "shortcut");
+        o.tone = (cui_tone)DSG_ENUM(n, "tone", dsg_tone_names);
+        o.disabled = dsg_flag(n, "disabled");
+        if (cui_toolbar_cycle_ex(ui, dsg_id(n), n->items, n->item_count, &n->index, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_TOOLBAR_SEPARATOR: cui_toolbar_separator(ui); break;
+    case DSG_TOOLBAR_SPACER: cui_toolbar_spacer(ui); break;
+    case DSG_DOC_TABS: {
+        cui_doc_tabs_opts o = { 0 };
+        o.shortcuts = dsg_flag(n, "shortcuts");
+        o.no_close = dsg_flag(n, "no_close");
+        o.no_reorder = dsg_flag(n, "no_reorder");
+        cui_doc_tabs_result r = cui_doc_tabs_ex(ui, dsg_id(n), n->tab_count ? n->doc_tabs : NULL, n->tab_count, &n->index, &o);
+        if (r.changed) dsg_event(i);
+        break;
+    }
+    case DSG_STATUS_BAR_TEXT: {
+        cui_status_item_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.tone = (cui_tone)DSG_ENUM(n, "tone", dsg_tone_names);
+        o.tooltip = dsg_opt(n, "tooltip");
+        o.disabled = dsg_flag(n, "disabled");
+        cui_status_bar_text_ex(ui, dsg_str(n, "text"), &o);
+        break;
+    }
+    case DSG_STATUS_BAR_ITEM: {
+        cui_status_item_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.tone = (cui_tone)DSG_ENUM(n, "tone", dsg_tone_names);
+        o.tooltip = dsg_opt(n, "tooltip");
+        o.disabled = dsg_flag(n, "disabled");
+        if (cui_status_bar_item_ex(ui, dsg_str(n, "label"), &o)) dsg_clicked(i);
+        break;
+    }
+    case DSG_STATUS_BAR_PROGRESS: {
+        cui_status_progress_opts o = { 0 };
+        o.label = dsg_opt(n, "label");
+        o.indeterminate = dsg_flag(n, "indeterminate");
+        o.width = dsg_num(n, "width", 0);
+        cui_status_bar_progress_ex(ui, dsg_num(n, "value", 0), &o);
+        break;
+    }
+    case DSG_STATUS_BAR_SPACER: cui_status_bar_spacer(ui); break;
+    case DSG_DOCK_ITEM: {
+        cui_dock_item_opts o = { 0 };
+        o.color = dsg_color(n, "color");
+        o.running = dsg_flag(n, "running");
+        o.badge = (int)dsg_num(n, "badge", 0);
+        const char *ic = dsg_icon_glyph(n, "icon");
+        if (cui_dock_item_ex(ui, ic ? ic : CUI_ICON_TERMINAL, dsg_str(n, "label"), &o)) dsg_clicked(i);
+        break;
+    }
+    case DSG_DOCK_SEPARATOR: cui_dock_separator(ui); break;
+    case DSG_FILTER_BAR:
+        if (n->filter_count && cui_filter_bar(ui, dsg_id(n), n->filter_fields, n->filter_count, n->filter_masks, n->text, sizeof n->text)) dsg_event(i);
+        break;
+    case DSG_TREE_TABLE: {
+        if (!n->column_count || !n->tree_node_count) break;
+        cui_tree_table_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.row_height = dsg_num(n, "row_height", 0);
+        o.cursor = &n->index;
+        o.guides = dsg_flag(n, "guides");
+        o.draggable = dsg_flag(n, "draggable");
+        cui_tree_table_begin_ex(ui, dsg_id(n), n->grid_columns, n->column_count, n->tree_nodes, n->tree_node_count, &o);
+        for (int r; (r = cui_tree_table_row(ui)) >= 0;) {
+            const char *ic = (n->tree_nodes[r].flags & CUI_TREE_HAS_CHILDREN) ? CUI_ICON_FOLDER : CUI_ICON_FILE;
+            cui_tree_table_name(ui, n->cells[r * n->column_count], ic);
+            for (int c = 1; c < n->column_count; c++) cui_data_grid_cell_text(ui, n->cells[r * n->column_count + c]);
+        }
+        cui_tree_table_events ev = cui_tree_table_end(ui);
+        if (ev.activated >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_LINE_CHART:
+    case DSG_BAR_CHART: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->series_count) break;
+        cui_chart_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cd->label_a_count) { o.labels = cd->labels_a; o.label_count = cd->label_a_count; }
+        o.area = dsg_flag(n, "area");
+        o.no_grid = dsg_flag(n, "no_grid");
+        o.no_legend = dsg_flag(n, "no_legend");
+        o.stacked = dsg_flag(n, "stacked");
+        o.smooth = dsg_flag(n, "smooth");
+        o.dither = dsg_flag(n, "dither");
+        o.format = dsg_opt(n, "format");
+        o.min = dsg_num(n, "min", 0);
+        o.max = dsg_num(n, "max", 0);
+        if (n->kind == DSG_LINE_CHART) cui_line_chart_ex(ui, dsg_id(n), cd->series, cd->series_count, &o);
+        else cui_bar_chart_ex(ui, dsg_id(n), cd->series, cd->series_count, &o);
+        break;
+    }
+    case DSG_DONUT_CHART: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_chart_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.no_legend = dsg_flag(n, "no_legend");
+        o.format = dsg_opt(n, "format");
+        cui_donut_chart_ex(ui, dsg_id(n), cd->floats, cd->labels_a, cd->viz_count, &o);
+        break;
+    }
+    case DSG_SPARKLINE: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->float_count) break;
+        cui_size w = dsg_size(n, "width");
+        if (w.kind == CUI_SIZE_FIT) w = CUI_PX(120);
+        cui_color col = dsg_color(n, "color");
+        if (!col.a) col = CUI_COLOR_ACCENT;
+        cui_sparkline(ui, cd->floats, cd->float_count, w, dsg_num(n, "height", 28), col);
+        break;
+    }
+    case DSG_HEATMAP: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->rows || !cd->cols) break;
+        cui_heatmap_opts o = { 0 };
+        if (cd->label_a_count >= cd->rows) o.row_labels = cd->labels_a;
+        if (cd->label_b_count >= cd->cols) o.col_labels = cd->labels_b;
+        o.cell = dsg_num(n, "cell", 0);
+        o.min = dsg_num(n, "min", 0);
+        o.max = dsg_num(n, "max", 0);
+        o.color = dsg_color(n, "color");
+        o.format = dsg_opt(n, "format");
+        o.width = dsg_size(n, "width");
+        if (cui_heatmap_ex(ui, dsg_id(n), cd->floats, cd->rows, cd->cols, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_CALENDAR_HEATMAP: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->float_count) break;
+        cui_date start = dsg_parse_date(dsg_get(n, "start"));
+        if (!start.year) start = (cui_date){ 2026, 1, 1 };
+        cui_calendar_heatmap_opts o = { 0 };
+        o.cell = dsg_num(n, "cell", 0);
+        o.color = dsg_color(n, "color");
+        o.format = dsg_opt(n, "format");
+        o.unit = dsg_opt(n, "unit");
+        if (cui_calendar_heatmap_ex(ui, dsg_id(n), start, cd->floats, cd->float_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_TREEMAP: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_treemap_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.format = dsg_opt(n, "format");
+        o.selected = &n->index;
+        if (cui_treemap_ex(ui, dsg_id(n), cd->viz, cd->viz_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_RADAR_CHART: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || cd->label_a_count < 3 || !cd->series_count) break;
+        cui_radar_opts o = { 0 };
+        o.size = dsg_num(n, "size", 0);
+        o.max = dsg_num(n, "max", 0);
+        o.format = dsg_opt(n, "format");
+        o.no_legend = dsg_flag(n, "no_legend");
+        if (cui_radar_chart_ex(ui, dsg_id(n), cd->series, cd->series_count, cd->labels_a, cd->label_a_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_FUNNEL: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_funnel_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.format = dsg_opt(n, "format");
+        o.color = dsg_color(n, "color");
+        if (cui_funnel_ex(ui, dsg_id(n), cd->viz, cd->viz_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_SPLIT_BAR: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_split_bar_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.format = dsg_opt(n, "format");
+        o.no_legend = dsg_flag(n, "no_legend");
+        if (cui_split_bar_ex(ui, dsg_id(n), cd->viz, cd->viz_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_WAFFLE: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_waffle_opts o = { 0 };
+        o.cell = dsg_num(n, "cell", 0);
+        o.columns = (int)dsg_num(n, "columns", 0);
+        o.rows = (int)dsg_num(n, "rows", 0);
+        o.format = dsg_opt(n, "format");
+        if (cui_waffle_ex(ui, dsg_id(n), cd->viz, cd->viz_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_SANKEY: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->label_a_count || !cd->link_count) break;
+        cui_sankey_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.format = dsg_opt(n, "format");
+        o.node_width = dsg_num(n, "node_width", 0);
+        if (cui_sankey_ex(ui, dsg_id(n), cd->labels_a, cd->label_a_count, cd->links, cd->link_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_BAR_LIST: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_bar_list_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.format = dsg_opt(n, "format");
+        o.max_rows = (int)dsg_num(n, "max_rows", 0);
+        o.keep_order = dsg_flag(n, "keep_order");
+        o.color = dsg_color(n, "color");
+        if (cui_bar_list_ex(ui, dsg_id(n), cd->viz, cd->viz_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_ACTIVITY_RINGS: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->viz_count) break;
+        cui_rings_opts o = { 0 };
+        o.size = dsg_num(n, "size", 0);
+        o.thickness = dsg_num(n, "thickness", 0);
+        o.center = dsg_opt(n, "center");
+        o.caption = dsg_opt(n, "caption");
+        o.legend = dsg_flag(n, "legend");
+        if (cui_activity_rings_ex(ui, dsg_id(n), cd->viz, cd->viz_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_SCATTER_CHART: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->series_count) break;
+        cui_scatter_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.x_label = dsg_opt(n, "x_label");
+        o.y_label = dsg_opt(n, "y_label");
+        o.x_format = dsg_opt(n, "x_format");
+        o.y_format = dsg_opt(n, "y_format");
+        o.no_legend = dsg_flag(n, "no_legend");
+        if (cui_scatter_chart_ex(ui, dsg_id(n), cd->scatter_series, cd->series_count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_CANDLESTICK: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->candle_count) break;
+        cui_candlestick_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        if (cd->has_candle_labels) o.labels = cd->labels_a;
+        o.format = dsg_opt(n, "format");
+        o.no_volume = dsg_flag(n, "no_volume");
+        o.ohlc = dsg_flag(n, "ohlc");
+        o.up = dsg_color(n, "up");
+        o.down = dsg_color(n, "down");
+        cui_candlestick_ex(ui, dsg_id(n), cd->candles, cd->candle_count, &o);
+        break;
+    }
+    case DSG_DOT_CHART: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->series_count || !cd->dot_count) break;
+        cui_dot_chart_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.x_min = dsg_num(n, "x_min", 0);
+        o.x_max = dsg_num(n, "x_max", 0);
+        o.x_units = (cui_axis_units)DSG_ENUM(n, "x_units", dsg_axis_units_names);
+        o.x_format = dsg_opt(n, "x_format");
+        o.x_step = dsg_num(n, "x_step", 0);
+        o.min = dsg_num(n, "min", 0);
+        o.max = dsg_num(n, "max", 0);
+        o.format = dsg_opt(n, "format");
+        o.unit = dsg_opt(n, "unit");
+        o.pitch = dsg_num(n, "pitch", 0);
+        o.no_grid = dsg_flag(n, "no_grid");
+        o.no_axis = dsg_flag(n, "no_axis");
+        o.no_readout = dsg_flag(n, "no_readout");
+        if (cui_dot_chart_ex(ui, dsg_id(n), cd->dot_series, cd->series_count, cd->dot_count, &o).clicked) dsg_event(i);
+        break;
+    }
+    case DSG_EVENT_TRACK: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd) break;
+        cui_event_track_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.step = dsg_num(n, "step", 0);
+        o.units = (cui_axis_units)DSG_ENUM(n, "units", dsg_axis_units_names);
+        o.format = dsg_opt(n, "format");
+        o.label_step = dsg_num(n, "label_step", 0);
+        o.selected = &n->index;
+        o.no_add = dsg_flag(n, "no_add");
+        o.no_remove = dsg_flag(n, "no_remove");
+        o.no_axis = dsg_flag(n, "no_axis");
+        if (cui_event_track_ex(ui, dsg_id(n), cd->doubles, &cd->double_count, 32, dsg_num(n, "min", 0), dsg_num(n, "max", 24), &o).changed) dsg_event(i);
+        break;
+    }
+    case DSG_THEME_SWITCHER:
+        if (cui_theme_switcher(ui, &n->index, dsg_flag(n, "with_system"))) dsg_event(i);
+        break;
+    case DSG_THEME_TOGGLE:
+        if (cui_theme_toggle(ui)) dsg_clicked(i);
+        break;
+    case DSG_REACTIONS: {
+        dsg_more_data *m = n->more;
+        if (m && m->count_a && cui_reactions(ui, dsg_id(n), m->reactions, m->count_a) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_SPEED_DIAL: {
+        dsg_more_data *m = n->more;
+        if (!m || !m->count_a) break;
+        cui_speed_dial_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        o.tooltip = dsg_opt(n, "tooltip");
+        if (cui_speed_dial_ex(ui, dsg_id(n), m->speed_actions, m->count_a, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_CONTROL_TILE: {
+        cui_tile_opts o = { 0 };
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.detail = dsg_opt(n, "detail");
+        o.color = dsg_color(n, "color");
+        o.width = dsg_size(n, "width");
+        o.wide = dsg_flag(n, "wide");
+        if (cui_control_tile_ex(ui, dsg_str(n, "label"), &n->on, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_RANGE_CALENDAR:
+        if (cui_range_calendar(ui, dsg_id(n), &n->range, (int)dsg_num(n, "months", 1))) dsg_event(i);
+        break;
+    case DSG_TIME_DIAL:
+        if (cui_time_dial(ui, dsg_id(n), &n->hour, &n->minute, dsg_num(n, "size", 0))) dsg_event(i);
+        break;
+    case DSG_HISTOGRAM_SLIDER: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->float_count) break;
+        cui_histogram_opts o = { 0 };
+        o.height = dsg_num(n, "height", 0);
+        o.format = dsg_opt(n, "format");
+        if (cui_histogram_slider_ex(ui, dsg_str(n, "label"), cd->floats, cd->float_count, &n->value, &n->high, dsg_num(n, "min", 0), dsg_num(n, "max", 100), &o)) dsg_event(i);
+        break;
+    }
+    case DSG_LEVEL_METER: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->float_count) break;
+        cui_level_meter_opts o = { 0 };
+        o.length = dsg_num(n, "length", 0);
+        o.thickness = dsg_num(n, "thickness", 0);
+        o.horizontal = dsg_flag(n, "horizontal");
+        o.scale = dsg_flag(n, "scale");
+        o.segmented = dsg_flag(n, "segmented");
+        cui_level_meter_ex(ui, dsg_id(n), cd->floats, cd->float_count, &o);
+        break;
+    }
+    case DSG_EMOJI_PICKER: {
+        cui_emoji_picker_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.size = dsg_num(n, "size", 0);
+        o.placeholder = dsg_opt(n, "placeholder");
+        o.no_search = dsg_flag(n, "no_search");
+        o.no_preview = dsg_flag(n, "no_preview");
+        o.no_tone = dsg_flag(n, "no_tone");
+        if (cui_emoji_picker_ex(ui, dsg_id(n), &o) != NULL) dsg_event(i);
+        break;
+    }
+    case DSG_DROPZONE: {
+        cui_dropzone_opts o = { 0 };
+        o.title = dsg_opt(n, "title");
+        o.description = dsg_opt(n, "description");
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.accept = dsg_opt(n, "accept");
+        o.height = dsg_num(n, "height", 0);
+        o.width = dsg_size(n, "width");
+        o.compact = dsg_flag(n, "compact");
+        if (cui_dropzone_ex(ui, dsg_id(n), &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_AVATAR_UPLOAD: {
+        cui_texture tex = 0;
+        if (cui_avatar_upload(ui, dsg_id(n), dsg_str(n, "name"), &tex, dsg_num(n, "size", 0)) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_SIGNATURE_PAD: {
+        cui_signature_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.placeholder = dsg_opt(n, "placeholder");
+        o.ink = dsg_color(n, "ink");
+        if (cui_signature_pad_ex(ui, dsg_id(n), &o)) dsg_event(i);
+        break;
+    }
+    case DSG_CHECKLIST: {
+        dsg_more_data *m = n->more;
+        if (!m || !m->count_a) break;
+        cui_checklist_opts o = { 0 };
+        o.title = dsg_opt(n, "title");
+        o.description = dsg_opt(n, "description");
+        if (cui_checklist_ex(ui, dsg_id(n), m->check_steps, m->count_a, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_PALETTE_STRIP: {
+        dsg_more_data *m = n->more;
+        if (!m || !m->count_a) break;
+        cui_palette_strip_opts o = { 0 };
+        o.seed = &m->palette_seed;
+        o.value = dsg_opt(n, "caption");
+        o.no_shuffle = dsg_flag(n, "no_shuffle");
+        o.height = dsg_num(n, "height", 0);
+        o.plain = dsg_flag(n, "plain");
+        if (cui_palette_strip_ex(ui, dsg_str(n, "label"), m->palette_colors, m->palette_locked, m->count_a, &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_OPTION_ACTION: {
+        cui_option_action_opts o = { 0 };
+        o.tooltip = dsg_opt(n, "tooltip");
+        o.value = dsg_opt(n, "caption");
+        o.plain = dsg_flag(n, "plain");
+        const char *ic = dsg_icon_glyph(n, "icon");
+        if (cui_option_action_ex(ui, dsg_str(n, "label"), n->items, n->item_count, &n->index, ic ? ic : CUI_ICON_DOWNLOAD, &o) & CUI_WELL_ACTION) dsg_event(i);
+        break;
+    }
+    case DSG_CODE_BLOCK: {
+        cui_code_opts o = { 0 };
+        o.lang = dsg_opt(n, "lang");
+        o.title = dsg_opt(n, "title");
+        o.line_numbers = dsg_flag(n, "line_numbers");
+        o.highlight_from = (int)dsg_num(n, "highlight_from", 0);
+        o.highlight_to = (int)dsg_num(n, "highlight_to", 0);
+        o.max_height = dsg_num(n, "max_height", 0);
+        o.size = dsg_num(n, "size", 0);
+        o.no_header = dsg_flag(n, "no_header");
+        cui_code_block_ex(ui, dsg_id(n), dsg_str(n, "code"), &o);
+        break;
+    }
+    case DSG_JSON_VIEW: {
+        cui_json_opts o = { 0 };
+        o.expand_depth = (int)dsg_num(n, "expand_depth", 0);
+        o.max_height = dsg_num(n, "max_height", 0);
+        cui_json_view_ex(ui, dsg_id(n), dsg_str(n, "json"), &o);
+        break;
+    }
+    case DSG_MARKDOWN: {
+        cui_markdown_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.fit_content = dsg_flag(n, "fit_content");
+        o.size = dsg_num(n, "size", 0);
+        o.color = dsg_color(n, "color");
+        o.compact = dsg_flag(n, "compact");
+        cui_markdown_ex(ui, dsg_id(n), dsg_str(n, "text"), &o);
+        break;
+    }
+    case DSG_CODE_EDITOR: {
+        dsg_more_data *m = n->more;
+        if (!m || !m->code_buf) break;
+        cui_code_editor_opts o = { 0 };
+        o.lang = dsg_opt(n, "lang");
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.size = dsg_num(n, "size", 0);
+        o.tab_size = (int)dsg_num(n, "tab_size", 0);
+        o.read_only = dsg_flag(n, "read_only");
+        o.no_line_numbers = dsg_flag(n, "no_line_numbers");
+        o.placeholder = dsg_opt(n, "placeholder");
+        if (cui_code_editor_ex(ui, dsg_id(n), m->code_buf, 4096, &o).changed) dsg_event(i);
+        break;
+    }
+    case DSG_DIFF_VIEW: {
+        cui_diff_opts o = { 0 };
+        o.mode = (cui_diff_mode)DSG_ENUM(n, "mode", dsg_diff_mode_names);
+        o.language = dsg_opt(n, "language");
+        o.old_title = dsg_opt(n, "old_title");
+        o.new_title = dsg_opt(n, "new_title");
+        o.current = &n->index;
+        o.no_fold = dsg_flag(n, "no_fold");
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        cui_diff_view_ex(ui, dsg_id(n), dsg_str(n, "old_text"), dsg_str(n, "new_text"), &o);
+        break;
+    }
+    case DSG_PRESENCE: {
+        dsg_more_data *m = n->more;
+        if (m && m->count_a) cui_presence(ui, dsg_id(n), m->presence_users, m->count_a, (int)dsg_num(n, "max_visible", 0), dsg_num(n, "size", 0));
+        break;
+    }
+    case DSG_TICKER: {
+        dsg_more_data *m = n->more;
+        if (!m || !m->count_a) break;
+        cui_ticker_opts o = { 0 };
+        o.speed = dsg_num(n, "speed", 0);
+        o.height = dsg_num(n, "height", 0);
+        cui_ticker_ex(ui, dsg_id(n), m->ticker_items, m->count_a, &o);
+        break;
+    }
+    case DSG_DOT_DISPLAY: {
+        cui_dot_display_opts o = { 0 };
+        o.pitch = dsg_num(n, "pitch", 0);
+        o.color = dsg_color(n, "color");
+        o.accent = dsg_flag(n, "accent");
+        o.no_dim = dsg_flag(n, "no_dim");
+        o.marquee = dsg_flag(n, "marquee");
+        o.align = (cui_text_align)DSG_ENUM(n, "align", dsg_text_align_names);
+        o.width = dsg_size(n, "width");
+        cui_dot_display_ex(ui, dsg_str(n, "text"), &o);
+        break;
+    }
+    case DSG_NUMBER_ROLL:
+    case DSG_TYPEWRITER:
+    case DSG_TEXT_REVEAL:
+    case DSG_WORD_ROTATE: {
+        cui_text_fx_opts o = { 0 };
+        o.size = dsg_num(n, "size", 0);
+        o.color = dsg_color(n, "color");
+        o.speed = dsg_num(n, "speed", 0);
+        o.delay = dsg_num(n, "delay", 0);
+        o.caret = dsg_flag(n, "caret");
+        if (n->kind == DSG_NUMBER_ROLL) cui_number_roll_ex(ui, dsg_id(n), dsg_str(n, "text"), &o);
+        else if (n->kind == DSG_TYPEWRITER) cui_typewriter_ex(ui, dsg_id(n), dsg_str(n, "text"), &o);
+        else if (n->kind == DSG_TEXT_REVEAL) cui_text_reveal_ex(ui, dsg_id(n), dsg_str(n, "text"), &o);
+        else cui_word_rotate_ex(ui, dsg_id(n), n->items, n->item_count, dsg_num(n, "interval", 2), &o);
+        break;
+    }
+    case DSG_CHAT_DIVIDER: cui_chat_divider(ui, dsg_str(n, "label")); break;
+    case DSG_CHAT_MESSAGE: {
+        cui_chat_opts o = { 0 };
+        o.mine = dsg_flag(n, "mine");
+        o.author = dsg_opt(n, "author");
+        o.time = dsg_opt(n, "time");
+        o.status = dsg_opt(n, "status");
+        o.grouped = dsg_flag(n, "grouped");
+        o.last_in_group = dsg_flag(n, "last_in_group");
+        o.markdown = dsg_flag(n, "markdown");
+        cui_chat_message_ex(ui, dsg_str(n, "text"), &o);
+        break;
+    }
+    case DSG_TYPING_INDICATOR: cui_typing_indicator(ui, dsg_str(n, "name")); break;
+    case DSG_COMMENT: {
+        cui_comment_opts o = { 0 };
+        o.time = dsg_opt(n, "time");
+        o.depth = (int)dsg_num(n, "depth", 0);
+        o.likes = &n->index;
+        o.liked = &n->on;
+        o.edited = dsg_flag(n, "edited");
+        o.badge = dsg_opt(n, "badge");
+        if (cui_comment_ex(ui, dsg_id(n), dsg_str(n, "author"), dsg_str(n, "text"), &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_TOOL_CALL: {
+        cui_tool_call_opts o = { 0 };
+        o.status = (cui_task_status)DSG_ENUM(n, "status", dsg_task_status_names);
+        o.icon = dsg_icon_glyph(n, "icon");
+        o.detail = dsg_opt(n, "detail");
+        o.input = dsg_opt(n, "input");
+        o.output = dsg_opt(n, "output");
+        o.seconds = dsg_num(n, "seconds", 0);
+        cui_tool_call_ex(ui, dsg_id(n), dsg_str(n, "name"), &o);
+        break;
+    }
+    case DSG_AGENT_PLAN: {
+        dsg_p5_data *p = n->p5;
+        if (!p || !p->count) break;
+        cui_agent_plan_opts o = { 0 };
+        o.title = dsg_opt(n, "title");
+        if (cui_agent_plan_ex(ui, dsg_id(n), p->plan_steps, p->count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_AGENT_STATUS: {
+        cui_agent_status_opts o = { 0 };
+        o.status = (cui_task_status)DSG_ENUM(n, "status", dsg_task_status_names);
+        o.seconds = dsg_num(n, "seconds", 0);
+        o.icon = dsg_icon_glyph(n, "icon");
+        cui_agent_status_ex(ui, dsg_str(n, "text"), &o);
+        break;
+    }
+    case DSG_CITATION: {
+        cui_source src = { .title = dsg_opt(n, "title"), .url = dsg_str(n, "url"), .snippet = dsg_opt(n, "snippet") };
+        if (cui_citation(ui, (int)dsg_num(n, "number", 1), &src)) dsg_clicked(i);
+        break;
+    }
+    case DSG_SOURCE_LIST: {
+        dsg_p5_data *p = n->p5;
+        if (p && p->count && cui_source_list(ui, dsg_id(n), p->sources, p->count) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_CONTEXT_METER: {
+        dsg_chart_data *cd = n->chart;
+        cui_context_opts o = { 0 };
+        if (cd && cd->viz_count) { o.parts = cd->viz; o.part_count = cd->viz_count; }
+        o.unit = dsg_opt(n, "unit");
+        cui_context_meter_ex(ui, dsg_id(n), dsg_num(n, "used", 0), dsg_num(n, "limit", 128000), &o);
+        break;
+    }
+    case DSG_RESPONSE_ACTIONS: {
+        cui_response_actions_opts o = { 0 };
+        o.copy_text = dsg_opt(n, "copy_text");
+        o.vote = &n->index;
+        o.no_regenerate = dsg_flag(n, "no_regenerate");
+        o.no_share = dsg_flag(n, "no_share");
+        if (cui_response_actions_ex(ui, dsg_id(n), &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_PROMPT_SUGGESTIONS: {
+        dsg_p5_data *p = n->p5;
+        if (!p || !p->count) break;
+        cui_prompt_suggestions_opts o = { 0 };
+        o.columns = (int)dsg_num(n, "columns", 0);
+        if (cui_prompt_suggestions_ex(ui, dsg_id(n), p->prompts, p->count, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_MODEL_PICKER: {
+        dsg_p5_data *p = n->p5;
+        if (!p || !p->count) break;
+        cui_model_picker_opts o = { 0 };
+        o.ghost = dsg_flag(n, "ghost");
+        o.placement = (cui_placement)DSG_ENUM(n, "placement", dsg_placement_names);
+        if (cui_model_picker_ex(ui, dsg_id(n), p->models, p->count, &n->index, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_CHAT_COMPOSER: {
+        cui_composer_opts o = { 0 };
+        o.placeholder = dsg_opt(n, "placeholder");
+        o.busy = dsg_flag(n, "busy");
+        o.max_lines = (int)dsg_num(n, "max_lines", 0);
+        o.width = dsg_size(n, "width");
+        o.mic = dsg_flag(n, "mic");
+        if (cui_chat_composer_ex(ui, dsg_id(n), n->text, sizeof n->text, &o) & CUI_COMPOSER_SEND) dsg_event(i);
+        break;
+    }
+    case DSG_VOICE_ORB: {
+        cui_voice_orb_opts o = { 0 };
+        o.size = dsg_num(n, "size", 0);
+        o.color = dsg_color(n, "color");
+        if (cui_voice_orb_ex(ui, dsg_id(n), (cui_voice_state)DSG_ENUM(n, "state", dsg_voice_state_names), dsg_num(n, "level", 0), &o)) dsg_clicked(i);
+        break;
+    }
+    case DSG_VOICE_WAVE: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->float_count) break;
+        cui_voice_wave_opts o = { 0 };
+        o.clip = dsg_flag(n, "clip");
+        if (dsg_flag(n, "seekable")) o.progress = &n->value;
+        o.owner = (cui_voice_owner)DSG_ENUM(n, "owner", dsg_voice_owner_names);
+        o.color = dsg_color(n, "color");
+        o.pitch = dsg_num(n, "pitch", 0);
+        o.width = dsg_size(n, "width");
+        if (cui_voice_wave_ex(ui, dsg_id(n), cd->floats, cd->float_count, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_VOICE_NOTE: {
+        dsg_p5_data *p = n->p5;
+        if (!p || !p->voice_note.count) break;
+        cui_voice_note_opts o = { 0 };
+        o.mine = dsg_flag(n, "mine");
+        o.width = dsg_size(n, "width");
+        if (cui_voice_note_ex(ui, dsg_id(n), &p->voice_note, &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_VOICE_SESSION: {
+        dsg_chart_data *cd = n->chart;
+        cui_voice_session_opts o = { 0 };
+        o.label = dsg_opt(n, "label");
+        o.transcript = dsg_opt(n, "transcript");
+        o.upcoming = dsg_opt(n, "upcoming");
+        o.speaker = (cui_voice_owner)DSG_ENUM(n, "speaker", dsg_voice_owner_names);
+        o.muted = &n->on;
+        o.no_end = dsg_flag(n, "no_end");
+        o.width = dsg_size(n, "width");
+        if (cui_voice_session_ex(ui, dsg_id(n), (cui_voice_state)DSG_ENUM(n, "state", dsg_voice_state_names),
+            cd && cd->float_count ? cd->floats : NULL, cd ? cd->float_count : 0, &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_WEEK_CALENDAR: {
+        dsg_p5_data *p = n->p5;
+        cui_date sd = dsg_parse_date(dsg_get(n, "start"));
+        if (!sd.year) sd = (cui_date){ 2026, 11, 23 };
+        cui_week_opts o = { 0 };
+        o.start_hour = dsg_num(n, "start_hour", 0);
+        o.end_hour = dsg_num(n, "end_hour", 0);
+        o.hour_height = dsg_num(n, "hour_height", 0);
+        o.height = dsg_size(n, "height");
+        o.read_only = dsg_flag(n, "read_only");
+        if (cui_week_calendar_ex(ui, dsg_id(n), sd, p && p->count ? p->week_events : NULL, p ? p->count : 0, &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_MONTH_CALENDAR: {
+        dsg_p5_data *p = n->p5;
+        if (!p) break;
+        cui_month_opts o = { 0 };
+        o.selected = &p->date_b;
+        o.cell_height = dsg_num(n, "cell_height", 0);
+        o.hour12 = dsg_flag(n, "hour12");
+        o.today = dsg_parse_date(dsg_get(n, "today"));
+        if (cui_month_calendar_ex(ui, dsg_id(n), &n->date, p->count ? p->month_events : NULL, p->count, &o).event >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_GANTT: {
+        dsg_p5_data *p = n->p5;
+        if (!p || !p->count) break;
+        cui_date od = dsg_parse_date(dsg_get(n, "origin"));
+        if (!od.year) od = (cui_date){ 2026, 11, 1 };
+        cui_gantt_opts o = { 0 };
+        o.day_width = dsg_num(n, "day_width", 0);
+        o.row_height = dsg_num(n, "row_height", 0);
+        o.height = dsg_size(n, "height");
+        o.today = (int)dsg_num(n, "today", 0);
+        o.read_only = dsg_flag(n, "read_only");
+        if (cui_gantt_ex(ui, dsg_id(n), p->gantt_tasks, p->count, od, (int)dsg_num(n, "days", 21), &o) >= 0) dsg_event(i);
+        break;
+    }
+    case DSG_WAVEFORM: {
+        dsg_chart_data *cd = n->chart;
+        if (!cd || !cd->float_count) break;
+        cui_waveform_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.bar = dsg_num(n, "bar", 0);
+        o.gap = dsg_num(n, "gap", 0);
+        o.color = dsg_color(n, "color");
+        if (cui_waveform_ex(ui, dsg_id(n), cd->floats, cd->float_count, &n->value, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_NOW_PLAYING: {
+        dsg_p5_data *p = n->p5;
+        if (!p) break;
+        cui_now_playing_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.compact = dsg_flag(n, "compact");
+        if (cui_now_playing_ex(ui, dsg_id(n), &p->now_playing, &o) != 0) dsg_event(i);
+        break;
+    }
+    case DSG_IMAGE_COMPARE: {
+        cui_compare_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_num(n, "height", 0);
+        o.before_label = dsg_opt(n, "before_label");
+        o.after_label = dsg_opt(n, "after_label");
+        if (cui_image_compare_ex(ui, dsg_id(n), 0, 0, &n->value, &o)) dsg_event(i);
+        break;
+    }
+    case DSG_IMAGE_VIEWER: {
+        dsg_p5_data *p = n->p5;
+        if (!p) break;
+        cui_image_viewer_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.max_zoom = dsg_num(n, "max_zoom", 0);
+        o.no_toolbar = dsg_flag(n, "no_toolbar");
+        o.checkerboard = dsg_flag(n, "checkerboard");
+        cui_image_viewer_ex(ui, dsg_id(n), 0, (int)dsg_num(n, "image_w", 640), (int)dsg_num(n, "image_h", 400), &p->image_view, &o);
+        break;
+    }
+    case DSG_CROPPER: {
+        dsg_p5_data *p = n->p5;
+        if (!p) break;
+        cui_cropper_opts o = { 0 };
+        o.width = dsg_size(n, "width");
+        o.height = dsg_size(n, "height");
+        o.aspect = dsg_num(n, "aspect", 0);
+        o.round = dsg_flag(n, "round");
+        if (cui_cropper_ex(ui, dsg_id(n), 0, (int)dsg_num(n, "image_w", 640), (int)dsg_num(n, "image_h", 400), &p->crop, &o)) dsg_event(i);
+        break;
+    }
     case DSG_COLOR_PICKER: if (cui_color_picker(ui, dsg_id(n), &n->color)) dsg_event(i); break;
     case DSG_TAG_INPUT: {
         cui_tag_opts o = { 0 };
@@ -1321,7 +3745,7 @@ static void dsg_build_node(cui_ctx *ui, int i) {
     else dsg_build_control(ui, i);
     n->ui_node = ui->node_count > first ? first : -1;
     /* a dialog's first node is the scrim over the whole window; select its panel instead */
-    if ((n->kind == DSG_DIALOG || n->kind == DSG_SHEET) && n->shown && ui->nodes[first].first >= 0) n->ui_node = ui->nodes[first].first;
+    if ((n->kind == DSG_DIALOG || n->kind == DSG_SHEET || n->kind == DSG_COMMAND_PALETTE) && n->shown && ui->nodes[first].first >= 0) n->ui_node = ui->nodes[first].first;
 }
 
 /* ---------------------------------------------------------------- web_host.h */

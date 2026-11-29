@@ -1,0 +1,488 @@
+{
+  "cui_designer": 1,
+  "name": "showcase",
+  "preview": {
+    "width": 1180,
+    "height": 900,
+    "theme": "dark",
+    "accent": "violet"
+  },
+  "root": {
+    "id": "n1",
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "pad": 16,
+      "gap": 14
+    },
+    "children": [
+      {
+        "id": "n2",
+        "type": "row",
+        "props": {
+          "gap": 10,
+          "align": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n3",
+            "type": "word_rotate",
+            "props": {
+              "items": "Fast\nNative\nPortable",
+              "interval": 2.2,
+              "size": 20,
+              "color": "accent",
+              "bind": "hero_words"
+            }
+          },
+          {
+            "id": "n4",
+            "type": "number_roll",
+            "props": {
+              "text": "$64,210",
+              "size": 20,
+              "bind": "revenue_roll"
+            }
+          },
+          {
+            "id": "n5",
+            "type": "spacer",
+            "props": {}
+          },
+          {
+            "id": "n6",
+            "type": "presence",
+            "props": {
+              "users": "Ada Lovelace | accent\nGrace Hopper | success\nAlan Turing | info | idle",
+              "max_visible": 4,
+              "size": 26,
+              "bind": "online_team"
+            }
+          },
+          {
+            "id": "n7",
+            "type": "theme_switcher",
+            "props": {
+              "value": 1,
+              "with_system": true,
+              "bind": "theme_mode"
+            }
+          },
+          {
+            "id": "n8",
+            "type": "theme_toggle",
+            "props": {
+              "on_click": "on_theme_flip"
+            }
+          },
+          {
+            "id": "n9",
+            "type": "user_menu",
+            "props": {
+              "name": "Ada Lovelace",
+              "detail": "ada@example.com",
+              "status": "online"
+            },
+            "children": [
+              {
+                "id": "n10",
+                "type": "menu_item",
+                "props": {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n11",
+        "type": "ticker",
+        "props": {
+          "items": "CUI | 1.0.0 | 4.2\nWASM | 850 KB | -2.1\nFPS | 60 | 0",
+          "speed": 36,
+          "bind": "status_ticker"
+        }
+      },
+      {
+        "id": "n12",
+        "type": "grid",
+        "props": {
+          "columns": 2,
+          "gap": 14,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n13",
+            "type": "spotlight",
+            "props": {
+              "width": "fill",
+              "pad": 14,
+              "gap": 10,
+              "beam": true,
+              "bind": "hero_spot"
+            },
+            "children": [
+              {
+                "id": "n14",
+                "type": "typewriter",
+                "props": {
+                  "text": "Building native CUI interfaces…",
+                  "caret": true,
+                  "bind": "hero_type"
+                }
+              },
+              {
+                "id": "n15",
+                "type": "text_reveal",
+                "props": {
+                  "text": "Zero dependencies, pure C99.",
+                  "bind": "hero_reveal"
+                }
+              },
+              {
+                "id": "n16",
+                "type": "dot_display",
+                "props": {
+                  "text": "10:42:08",
+                  "pitch": 4,
+                  "accent": true
+                }
+              },
+              {
+                "id": "n17",
+                "type": "reactions",
+                "props": {
+                  "items": "thumbs_up | 12 | true\nheart | 5\nsparkles | 3",
+                  "bind": "post_reactions",
+                  "on_change": "on_react"
+                }
+              },
+              {
+                "id": "n18",
+                "type": "row",
+                "props": {
+                  "gap": 10,
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "n19",
+                    "type": "control_tile",
+                    "props": {
+                      "label": "Wi-Fi",
+                      "value": true,
+                      "icon": "wifi",
+                      "detail": "Studio 5G",
+                      "width": "160",
+                      "bind": "wifi_tile"
+                    }
+                  },
+                  {
+                    "id": "n20",
+                    "type": "speed_dial",
+                    "props": {
+                      "actions": "New note | pencil\nUpload | upload\nShare | share_2",
+                      "icon": "plus",
+                      "tooltip": "Quick actions",
+                      "bind": "fab_dial",
+                      "on_click": "on_dial"
+                    }
+                  },
+                  {
+                    "id": "n21",
+                    "type": "avatar_upload",
+                    "props": {
+                      "name": "Ada Lovelace",
+                      "size": 60,
+                      "bind": "profile_pic"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n22",
+            "type": "column",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n23",
+                "type": "checklist",
+                "props": {
+                  "title": "Get started",
+                  "steps": "Create workspace | Pick a folder | | true\nAdd components | Drag from palette | Browse\nExport C code | Save to generate | Generate",
+                  "bind": "onboarding",
+                  "on_click": "on_step"
+                }
+              },
+              {
+                "id": "n24",
+                "type": "swipe_item",
+                "props": {
+                  "left": "Archive | archive | info",
+                  "right": "Delete | trash_2 | danger",
+                  "bind": "swipe_row",
+                  "on_click": "on_swipe"
+                },
+                "children": [
+                  {
+                    "id": "n25",
+                    "type": "list_item",
+                    "props": {
+                      "title": "Swipeable inbox message",
+                      "subtitle": "Drag left or right",
+                      "icon": "mail"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n26",
+                "type": "skeleton_group",
+                "props": {
+                  "dither": true,
+                  "width": "fill",
+                  "gap": 6
+                },
+                "children": [
+                  {
+                    "id": "n27",
+                    "type": "skeleton",
+                    "props": {
+                      "width": "60%",
+                      "height": 12
+                    }
+                  },
+                  {
+                    "id": "n28",
+                    "type": "skeleton",
+                    "props": {
+                      "width": "fill",
+                      "height": 10
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n29",
+                "type": "veil",
+                "props": {
+                  "label": "API Secret",
+                  "hint": "Click to reveal",
+                  "toggle": true,
+                  "radius": 8,
+                  "width": "fill",
+                  "bind": "secret_veil"
+                },
+                "children": [
+                  {
+                    "id": "n30",
+                    "type": "text",
+                    "props": {
+                      "text": "sk-live-cui-9876543210",
+                      "style": "code"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n31",
+            "type": "column",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n32",
+                "type": "histogram_slider",
+                "props": {
+                  "label": "Price range",
+                  "bins": "2, 5, 11, 18, 24, 21, 15, 9, 6, 3",
+                  "min": 0,
+                  "max": 100,
+                  "low": 20,
+                  "high": 75,
+                  "height": 60,
+                  "bind": "price_hist"
+                }
+              },
+              {
+                "id": "n33",
+                "type": "palette_strip",
+                "props": {
+                  "label": "Brand palette",
+                  "colors": "#3b82f6, #8b5cf6, #10b981, #f59e0b, #ef4444",
+                  "bind": "brand_palette"
+                }
+              },
+              {
+                "id": "n34",
+                "type": "option_action",
+                "props": {
+                  "label": "Export as",
+                  "items": "PNG\nJPG\nWebP",
+                  "value": 0,
+                  "icon": "download",
+                  "tooltip": "Export",
+                  "bind": "export_fmt",
+                  "on_click": "on_export"
+                }
+              },
+              {
+                "id": "n35",
+                "type": "row",
+                "props": {
+                  "gap": 12,
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "n36",
+                    "type": "level_meter",
+                    "props": {
+                      "levels": "0.62, 0.74",
+                      "length": 110,
+                      "scale": true,
+                      "segmented": true,
+                      "bind": "audio_vu"
+                    }
+                  },
+                  {
+                    "id": "n37",
+                    "type": "time_dial",
+                    "props": {
+                      "value": "10:15",
+                      "size": 140,
+                      "bind": "alarm_dial"
+                    }
+                  },
+                  {
+                    "id": "n38",
+                    "type": "range_calendar",
+                    "props": {
+                      "start": "2026-11-05",
+                      "end": "2026-11-18",
+                      "months": 1,
+                      "bind": "sprint_dates"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n39",
+            "type": "column",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n40",
+                "type": "dropzone",
+                "props": {
+                  "title": "Drop assets here",
+                  "description": "PNG, JPG or PDF",
+                  "icon": "upload",
+                  "accept": "png;jpg;pdf",
+                  "width": "fill",
+                  "height": 90,
+                  "bind": "asset_drop",
+                  "on_click": "on_drop"
+                }
+              },
+              {
+                "id": "n41",
+                "type": "signature_pad",
+                "props": {
+                  "width": "fill",
+                  "height": 90,
+                  "placeholder": "Sign here",
+                  "bind": "approval_sig"
+                }
+              },
+              {
+                "id": "n42",
+                "type": "emoji_picker",
+                "props": {
+                  "width": "fill",
+                  "height": 180,
+                  "bind": "emoji_box",
+                  "on_click": "on_emoji"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n43",
+            "type": "code_block",
+            "props": {
+              "code": "int main(void) {\n    return cui_app_run(&desc, frame, &state);\n}",
+              "lang": "c",
+              "title": "main.c",
+              "line_numbers": true,
+              "bind": "sample_code"
+            }
+          },
+          {
+            "id": "n44",
+            "type": "json_view",
+            "props": {
+              "json": "{\n  \"name\": \"cui-visual-designer\",\n  \"version\": \"1.0.0\",\n  \"components\": 188\n}",
+              "expand_depth": 2,
+              "bind": "pkg_json"
+            }
+          },
+          {
+            "id": "n45",
+            "type": "markdown",
+            "props": {
+              "text": "### Release Notes\n- **Native** C99 rendering\n- [x] Full fidelity tests\n- [ ] Ship `1.0.0`",
+              "width": "fill",
+              "bind": "notes_md"
+            }
+          },
+          {
+            "id": "n46",
+            "type": "code_editor",
+            "props": {
+              "value": "void frame(cui_ctx *ui, void *u) {\n    cui_heading(ui, \"Hello\", 2);\n}\n",
+              "lang": "c",
+              "width": "fill",
+              "height": 130,
+              "bind": "live_editor",
+              "on_change": "on_code_edit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n47",
+        "type": "diff_view",
+        "props": {
+          "old_text": "int x = 1;\nint y = 2;\nreturn x + y;\n",
+          "new_text": "int x = 1;\nint y = 3;\nint z = x * y;\nreturn z;\n",
+          "language": "c",
+          "old_title": "before.c",
+          "new_title": "after.c",
+          "width": "fill",
+          "height": 140,
+          "bind": "code_diff"
+        }
+      }
+    ]
+  }
+}

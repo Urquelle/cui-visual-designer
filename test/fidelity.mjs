@@ -10,6 +10,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadModule } from '../media/runtime.js';
 
+// runtime.js falls back to document.createElement('canvas') when drawing emoji outside a browser
+if (typeof globalThis.document === 'undefined') globalThis.document = { createElement: () => ({ getContext: () => null }) };
+
 const require = createRequire(import.meta.url);
 const { generate, resolveNames, walk } = require('../media/codegen.js');
 const { resolveCuiDir } = require('../scripts/cui.js');

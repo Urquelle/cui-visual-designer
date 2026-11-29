@@ -1,0 +1,435 @@
+{
+  "cui_designer": 1,
+  "name": "overlays",
+  "preview": {
+    "width": 960,
+    "height": 700,
+    "theme": "dark",
+    "accent": "blue"
+  },
+  "root": {
+    "id": "n1",
+    "type": "column",
+    "props": {
+      "pad": 20,
+      "gap": 14,
+      "width": "fill",
+      "height": "fill"
+    },
+    "children": [
+      {
+        "id": "n2",
+        "type": "row",
+        "props": {
+          "gap": 8,
+          "align": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n3",
+            "type": "heading",
+            "props": {
+              "text": "Core & Overlays",
+              "level": "2"
+            }
+          },
+          {
+            "id": "n4",
+            "type": "spacer",
+            "props": {}
+          },
+          {
+            "id": "n5",
+            "type": "avatar_group",
+            "props": {
+              "items": "Ada Lovelace\nGrace Hopper\nAlan Turing\nMargaret Hamilton\nEdsger Dijkstra",
+              "max_visible": 3,
+              "size": 30
+            }
+          },
+          {
+            "id": "n6",
+            "type": "button",
+            "props": {
+              "label": "Filter",
+              "variant": "secondary",
+              "icon": "sliders_horizontal",
+              "opens": "filter_popover"
+            }
+          },
+          {
+            "id": "n7",
+            "type": "popover",
+            "props": {
+              "bind": "filter_popover",
+              "placement": "bottom_end",
+              "width": 220,
+              "pad": 12,
+              "gap": 8
+            },
+            "children": [
+              {
+                "id": "n8",
+                "type": "text",
+                "props": {
+                  "text": "Quick filter",
+                  "style": "label"
+                }
+              },
+              {
+                "id": "n9",
+                "type": "button",
+                "props": {
+                  "label": "Done",
+                  "variant": "primary",
+                  "closes": "filter_popover"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n10",
+            "type": "menu",
+            "props": {
+              "label": "Actions",
+              "icon": "ellipsis",
+              "variant": "outline",
+              "placement": "bottom_end"
+            },
+            "children": [
+              {
+                "id": "n11",
+                "type": "menu_label",
+                "props": {
+                  "text": "Project"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "menu_item",
+                "props": {
+                  "label": "Commands…",
+                  "icon": "terminal",
+                  "shortcut": "Ctrl+K",
+                  "opens": "cmd_palette"
+                }
+              },
+              {
+                "id": "n13",
+                "type": "menu_item",
+                "props": {
+                  "label": "Notify",
+                  "icon": "bell",
+                  "opens": "saved_toast"
+                }
+              },
+              {
+                "id": "n14",
+                "type": "menu_separator",
+                "props": {}
+              },
+              {
+                "id": "n15",
+                "type": "menu_item",
+                "props": {
+                  "label": "Archive",
+                  "icon": "trash_2",
+                  "danger": true,
+                  "on_click": "on_archive"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n16",
+            "type": "button",
+            "props": {
+              "label": "Delete",
+              "variant": "danger",
+              "icon": "trash_2",
+              "opens": "confirm_del"
+            }
+          },
+          {
+            "id": "n17",
+            "type": "tooltip",
+            "props": {
+              "text": "Asks for confirmation before deleting"
+            }
+          },
+          {
+            "id": "n18",
+            "type": "confirm_popover",
+            "props": {
+              "bind": "confirm_del",
+              "title": "Delete project?",
+              "description": "This action cannot be undone.",
+              "confirm_label": "Delete",
+              "danger": true,
+              "placement": "bottom_end",
+              "on_click": "on_delete"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n19",
+        "type": "row",
+        "props": {
+          "gap": 16,
+          "width": "fill",
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "n20",
+            "type": "column",
+            "props": {
+              "gap": 12,
+              "width": "260"
+            },
+            "children": [
+              {
+                "id": "n21",
+                "type": "card",
+                "props": {
+                  "gap": 6,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "id": "n22",
+                    "type": "text",
+                    "props": {
+                      "text": "Explorer (right-click)",
+                      "style": "label"
+                    }
+                  },
+                  {
+                    "id": "n23",
+                    "type": "context_menu",
+                    "props": {
+                      "bind": "explorer_ctx"
+                    },
+                    "children": [
+                      {
+                        "id": "n24",
+                        "type": "menu_item",
+                        "props": {
+                          "label": "New file",
+                          "icon": "plus",
+                          "on_click": "on_new_file"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n25",
+                    "type": "tree",
+                    "props": {
+                      "label": "src",
+                      "value": true,
+                      "icon": "folder",
+                      "bind": "src_folder",
+                      "on_click": "on_select_tree"
+                    },
+                    "children": [
+                      {
+                        "id": "n26",
+                        "type": "tree",
+                        "props": {
+                          "label": "main.c",
+                          "leaf": true,
+                          "selected": true,
+                          "icon": "file_text",
+                          "bind": "main_file",
+                          "on_click": "on_select_tree"
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "n27",
+                        "type": "tree",
+                        "props": {
+                          "label": "ui.c",
+                          "leaf": true,
+                          "icon": "code",
+                          "bind": "ui_file"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n28",
+                "type": "calendar",
+                "props": {
+                  "value": "2026-11-26",
+                  "bind": "release_date",
+                  "on_change": "on_date_change"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n29",
+            "type": "column",
+            "props": {
+              "gap": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n30",
+                "type": "row",
+                "props": {
+                  "gap": 16,
+                  "align": "center",
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "id": "n31",
+                    "type": "gauge",
+                    "props": {
+                      "label": "CPU",
+                      "value": 0.68,
+                      "size": 120
+                    }
+                  },
+                  {
+                    "id": "n32",
+                    "type": "image",
+                    "props": {
+                      "width": "140",
+                      "height": "90",
+                      "radius": 8,
+                      "bind": "cover_image"
+                    }
+                  },
+                  {
+                    "id": "n33",
+                    "type": "link",
+                    "props": {
+                      "text": "Ada Lovelace"
+                    }
+                  },
+                  {
+                    "id": "n34",
+                    "type": "hover_card",
+                    "props": {
+                      "bind": "author_card",
+                      "width": 240,
+                      "placement": "bottom"
+                    },
+                    "children": [
+                      {
+                        "id": "n35",
+                        "type": "text",
+                        "props": {
+                          "text": "Lead maintainer",
+                          "style": "label"
+                        }
+                      },
+                      {
+                        "id": "n36",
+                        "type": "text",
+                        "props": {
+                          "text": "Builds CUI components and tools.",
+                          "style": "secondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n37",
+                "type": "pattern_meter",
+                "props": {
+                  "label": "Storage",
+                  "unit": "GB",
+                  "total": 128,
+                  "parts": "Photos | 42 | accent\nVideos | 36 | info\nDocs | 14 | success",
+                  "width": "fill",
+                  "bind": "storage_usage"
+                }
+              },
+              {
+                "id": "n38",
+                "type": "text",
+                "props": {
+                  "text": "Priority order (drag to reorder)",
+                  "style": "label"
+                }
+              },
+              {
+                "id": "n39",
+                "type": "reorder_list",
+                "props": {
+                  "bind": "task_order",
+                  "on_change": "on_reorder"
+                },
+                "children": [
+                  {
+                    "id": "n40",
+                    "type": "list_item",
+                    "props": {
+                      "title": "Build WASM preview",
+                      "subtitle": "High priority",
+                      "icon": "cpu"
+                    }
+                  },
+                  {
+                    "id": "n41",
+                    "type": "list_item",
+                    "props": {
+                      "title": "Run fidelity checks",
+                      "subtitle": "Pixel exact",
+                      "icon": "check"
+                    }
+                  },
+                  {
+                    "id": "n42",
+                    "type": "list_item",
+                    "props": {
+                      "title": "Publish VSIX",
+                      "subtitle": "VS Code Marketplace",
+                      "icon": "rocket"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n43",
+        "type": "command_palette",
+        "props": {
+          "bind": "cmd_palette",
+          "commands": "New file | file | File | Ctrl+N\nOpen settings | settings | Preferences | Ctrl+,\nToggle theme | sun | View | Ctrl+T",
+          "on_click": "on_command"
+        }
+      },
+      {
+        "id": "n44",
+        "type": "toast",
+        "props": {
+          "bind": "saved_toast",
+          "title": "Changes saved",
+          "description": "Your file was written to disk.",
+          "tone": "success",
+          "action": "Undo",
+          "show_timer": true,
+          "value": true,
+          "on_click": "on_undo"
+        }
+      }
+    ]
+  }
+}

@@ -248,10 +248,10 @@ function hit(px, py, containers, skip) {
   visit(root, 0);
   return best || (containers || top ? root : null);
 }
-// The topmost dialog or sheet open in the latest frame, or null.
+// The topmost dialog, sheet, command palette or open popover in the latest frame, or null.
 function openModal() {
   let top = null;
-  order.forEach((n, i) => { if (specOf(n) && specOf(n).modal && x.dsg_shown(i)) top = n; });
+  order.forEach((n, i) => { if (specOf(n) && (specOf(n).modal || (specOf(n).popover && specOf(n).container)) && x.dsg_shown(i)) top = n; });
   return top;
 }
 
@@ -541,8 +541,8 @@ function field(prop, n) {
       input = el('select', { onchange: (e) => set(e.target.value) }, ...prop.options.map(([val]) => el('option', { value: val }, val || 'default')));
       input.value = v ?? prop.options[0][0];
       break;
-    case 'modal': {   // the state field of a dialog or sheet in this design
-      const fields = order.filter((k) => specOf(k) && specOf(k).modal).map((k) => [names.get(k.id), label(k)]);
+    case 'modal': {   // the state field/id of a dialog, sheet, command palette, popover or toast in this design
+      const fields = order.filter((k) => specOf(k) && (specOf(k).modal || specOf(k).popover || specOf(k).trigger)).map((k) => [names.get(k.id), label(k)]);
       if (v && !fields.some(([f]) => f === v)) fields.push([v, `${v} (not in this design)`]);
       input = el('select', { onchange: (e) => set(e.target.value) }, el('option', { value: '' }, 'none'),
                  ...fields.map(([f, t]) => el('option', { value: f }, `${t} (${f})`)));

@@ -1,0 +1,415 @@
+{
+  "cui_designer": 1,
+  "name": "ide",
+  "preview": {
+    "width": 1020,
+    "height": 700,
+    "theme": "dark",
+    "accent": "blue"
+  },
+  "root": {
+    "id": "n1",
+    "type": "column",
+    "props": {
+      "width": "fill",
+      "height": "fill"
+    },
+    "children": [
+      {
+        "id": "n2",
+        "type": "title_bar",
+        "props": {
+          "title": "CUI Studio",
+          "icon": "layers",
+          "bind": "app_title"
+        },
+        "children": [
+          {
+            "id": "n3",
+            "type": "spacer",
+            "props": {}
+          },
+          {
+            "id": "n4",
+            "type": "icon_button",
+            "props": {
+              "icon": "settings",
+              "tooltip": "Settings",
+              "size": "sm"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "type": "menu_bar",
+        "props": {
+          "bind": "main_menu"
+        },
+        "children": [
+          {
+            "id": "n6",
+            "type": "menu_bar_menu",
+            "props": {
+              "label": "File"
+            },
+            "children": [
+              {
+                "id": "n7",
+                "type": "menu_item",
+                "props": {
+                  "label": "Save",
+                  "icon": "save",
+                  "shortcut": "Ctrl+S",
+                  "on_click": "on_save"
+                }
+              },
+              {
+                "id": "n8",
+                "type": "menu_separator",
+                "props": {}
+              },
+              {
+                "id": "n9",
+                "type": "menu_item",
+                "props": {
+                  "label": "Quit",
+                  "shortcut": "Ctrl+Q",
+                  "on_click": "on_quit"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n10",
+            "type": "menu_bar_menu",
+            "props": {
+              "label": "Edit"
+            },
+            "children": [
+              {
+                "id": "n11",
+                "type": "menu_item",
+                "props": {
+                  "label": "Undo",
+                  "icon": "undo_2",
+                  "shortcut": "Ctrl+Z"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n12",
+        "type": "column",
+        "props": {
+          "pad": 12,
+          "gap": 10,
+          "width": "fill",
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "n13",
+            "type": "toolbar",
+            "props": {
+              "style": "grouped",
+              "bind": "edit_toolbar"
+            },
+            "children": [
+              {
+                "id": "n14",
+                "type": "toolbar_group",
+                "props": {},
+                "children": [
+                  {
+                    "id": "n15",
+                    "type": "toolbar_button",
+                    "props": {
+                      "icon": "undo_2",
+                      "tooltip": "Undo",
+                      "shortcut": "Ctrl+Z",
+                      "on_click": "on_undo"
+                    }
+                  },
+                  {
+                    "id": "n16",
+                    "type": "toolbar_button",
+                    "props": {
+                      "icon": "redo_2",
+                      "tooltip": "Redo",
+                      "shortcut": "Ctrl+Y"
+                    }
+                  },
+                  {
+                    "id": "n17",
+                    "type": "toolbar_separator",
+                    "props": {}
+                  },
+                  {
+                    "id": "n18",
+                    "type": "toolbar_button",
+                    "props": {
+                      "icon": "copy",
+                      "label": "Copy",
+                      "tooltip": "Copy selection"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n19",
+                "type": "toolbar_group",
+                "props": {},
+                "children": [
+                  {
+                    "id": "n20",
+                    "type": "toolbar_radio",
+                    "props": {
+                      "icons": "list\ngrid_3x3\nlayout_dashboard",
+                      "items": "List\nGrid\nBoard",
+                      "value": 0,
+                      "bind": "view_mode",
+                      "on_change": "on_view_mode"
+                    }
+                  },
+                  {
+                    "id": "n21",
+                    "type": "toolbar_cycle",
+                    "props": {
+                      "items": "1x\n2x\n4x",
+                      "value": 1,
+                      "tooltip": "Zoom scale",
+                      "bind": "scale_cycle"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n22",
+                "type": "toolbar_spacer",
+                "props": {}
+              },
+              {
+                "id": "n23",
+                "type": "toolbar_primary",
+                "props": {
+                  "icon": "play",
+                  "label": "Build",
+                  "tooltip": "Build project",
+                  "on_click": "on_build"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n24",
+            "type": "path_bar",
+            "props": {
+              "items": "workspace\nsrc\ncui\ndesigner.c",
+              "icon": "folder",
+              "width": "fill",
+              "bind": "current_path",
+              "on_click": "on_path_click"
+            }
+          },
+          {
+            "id": "n25",
+            "type": "doc_tabs",
+            "props": {
+              "tabs": "main.c | file_text | Main source | true\nui.c | code | Generated UI\nREADME.md | bookmark | Docs",
+              "value": 0,
+              "bind": "open_tabs",
+              "on_change": "on_tab_change"
+            }
+          },
+          {
+            "id": "n26",
+            "type": "dockspace",
+            "props": {
+              "layout": "dock1 h0.45([*Files],[*Tools])",
+              "width": "fill",
+              "height": "fill",
+              "bind": "workspace_dock"
+            },
+            "children": [
+              {
+                "id": "n27",
+                "type": "dock_panel",
+                "props": {
+                  "title": "Files",
+                  "value": true,
+                  "icon": "folder",
+                  "bind": "files_panel"
+                },
+                "children": [
+                  {
+                    "id": "n28",
+                    "type": "column",
+                    "props": {
+                      "pad": 8,
+                      "gap": 8,
+                      "width": "fill",
+                      "height": "fill"
+                    },
+                    "children": [
+                      {
+                        "id": "n29",
+                        "type": "filter_bar",
+                        "props": {
+                          "filters": "Status | circle_check | Open, In progress, Done\nPriority | star | High, Medium, Low",
+                          "bind": "file_filters",
+                          "on_change": "on_filter_change"
+                        }
+                      },
+                      {
+                        "id": "n30",
+                        "type": "tree_table",
+                        "props": {
+                          "columns": "Name, 200\nSize, 80, right\nModified, 100",
+                          "rows": "src | 2 files | Today\n  main.c | 4.2 KB | Today\n  ui.c | 12 KB | Yesterday\ndocs | 1 file | Monday\n  README.md | 8.1 KB | Monday",
+                          "width": "fill",
+                          "height": "fill",
+                          "guides": true,
+                          "bind": "project_tree",
+                          "on_click": "on_open_node"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n31",
+                "type": "dock_panel",
+                "props": {
+                  "title": "Tools",
+                  "value": true,
+                  "icon": "terminal",
+                  "dirty": true,
+                  "bind": "tools_panel"
+                },
+                "children": [
+                  {
+                    "id": "n32",
+                    "type": "column",
+                    "props": {
+                      "pad": 12,
+                      "gap": 16,
+                      "width": "fill",
+                      "height": "fill",
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "id": "n33",
+                        "type": "tab_bar",
+                        "props": {
+                          "tabs": "Overview | layout_dashboard\nSearch | search\nInbox | inbox | 3\nProfile | user",
+                          "value": 0,
+                          "bind": "bottom_nav"
+                        }
+                      },
+                      {
+                        "id": "n34",
+                        "type": "dock",
+                        "props": {
+                          "size": 40,
+                          "bind": "app_dock"
+                        },
+                        "children": [
+                          {
+                            "id": "n35",
+                            "type": "dock_item",
+                            "props": {
+                              "icon": "terminal",
+                              "label": "Terminal",
+                              "running": true,
+                              "on_click": "on_dock_click"
+                            }
+                          },
+                          {
+                            "id": "n36",
+                            "type": "dock_item",
+                            "props": {
+                              "icon": "folder",
+                              "label": "Files",
+                              "badge": 4
+                            }
+                          },
+                          {
+                            "id": "n37",
+                            "type": "dock_separator",
+                            "props": {}
+                          },
+                          {
+                            "id": "n38",
+                            "type": "dock_item",
+                            "props": {
+                              "icon": "settings",
+                              "label": "Settings",
+                              "color": "accent"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n39",
+        "type": "status_bar",
+        "props": {
+          "bind": "app_status"
+        },
+        "children": [
+          {
+            "id": "n40",
+            "type": "status_bar_text",
+            "props": {
+              "text": "Ready",
+              "icon": "check",
+              "tone": "success"
+            }
+          },
+          {
+            "id": "n41",
+            "type": "status_bar_progress",
+            "props": {
+              "value": 0.65,
+              "label": "Indexing",
+              "width": 90
+            }
+          },
+          {
+            "id": "n42",
+            "type": "status_bar_spacer",
+            "props": {}
+          },
+          {
+            "id": "n43",
+            "type": "status_bar_item",
+            "props": {
+              "label": "Ln 42, Col 8",
+              "tooltip": "Go to line",
+              "on_click": "on_goto_line"
+            }
+          },
+          {
+            "id": "n44",
+            "type": "status_bar_item",
+            "props": {
+              "label": "UTF-8"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

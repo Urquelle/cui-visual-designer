@@ -1,0 +1,639 @@
+{
+  "cui_designer": 1,
+  "name": "ai_media",
+  "preview": {
+    "width": 1220,
+    "height": 960,
+    "theme": "dark",
+    "accent": "blue"
+  },
+  "root": {
+    "id": "n1",
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "pad": 16,
+      "gap": 14
+    },
+    "children": [
+      {
+        "id": "n2",
+        "type": "row",
+        "props": {
+          "gap": 12,
+          "align": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n3",
+            "type": "heading",
+            "props": {
+              "text": "AI, Planning & Media Studio",
+              "level": 2
+            }
+          },
+          {
+            "id": "n4",
+            "type": "agent_status",
+            "props": {
+              "text": "Running synthesis",
+              "status": "running",
+              "seconds": 12,
+              "icon": "cpu"
+            }
+          },
+          {
+            "id": "n5",
+            "type": "spacer",
+            "props": {}
+          },
+          {
+            "id": "n6",
+            "type": "model_picker",
+            "props": {
+              "models": "Gemini Pro | Deep reasoning | New | sparkles\nGemini Flash | Fast everyday tasks | | zap",
+              "value": 0,
+              "bind": "selected_model"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "type": "grid",
+        "props": {
+          "columns": 2,
+          "gap": 14,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n8",
+            "type": "card",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n9",
+                "type": "heading",
+                "props": {
+                  "text": "Conversation & AI",
+                  "level": 3
+                }
+              },
+              {
+                "id": "n10",
+                "type": "chat_divider",
+                "props": {
+                  "label": "Today"
+                }
+              },
+              {
+                "id": "n11",
+                "type": "chat_message",
+                "props": {
+                  "text": "Summarize the package 5 widget rollout.",
+                  "mine": true,
+                  "author": "You",
+                  "time": "10:11",
+                  "status": "read",
+                  "last_in_group": true
+                }
+              },
+              {
+                "id": "n12",
+                "type": "reasoning",
+                "props": {
+                  "seconds": 4.2,
+                  "thinking": true,
+                  "bind": "model_reasoning"
+                },
+                "children": [
+                  {
+                    "id": "n13",
+                    "type": "text",
+                    "props": {
+                      "text": "Checking all 33 AI, voice, planning and media controls for 1:1 fidelity."
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n14",
+                "type": "tool_call",
+                "props": {
+                  "name": "inspect_headers",
+                  "status": "done",
+                  "icon": "search",
+                  "detail": "cui.h",
+                  "input": "{\"group\":\"ai_media\"}",
+                  "output": "{\"count\":33}",
+                  "seconds": 0.4,
+                  "bind": "tool_inspect"
+                }
+              },
+              {
+                "id": "n15",
+                "type": "chat_message",
+                "props": {
+                  "text": "All 33 components are wired with matching C codegen and live preview.",
+                  "author": "Assistant",
+                  "time": "10:12",
+                  "last_in_group": true
+                }
+              },
+              {
+                "id": "n16",
+                "type": "row",
+                "props": {
+                  "gap": 8,
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "n17",
+                    "type": "citation",
+                    "props": {
+                      "number": 1,
+                      "title": "CUI Docs",
+                      "url": "https://yappologistic.github.io/CUI/",
+                      "snippet": "Immediate-mode C99 UI library."
+                    }
+                  },
+                  {
+                    "id": "n18",
+                    "type": "response_actions",
+                    "props": {
+                      "copy_text": "All 33 components are wired.",
+                      "bind": "reply_actions"
+                    }
+                  },
+                  {
+                    "id": "n19",
+                    "type": "typing_indicator",
+                    "props": {
+                      "name": "Ada"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n20",
+                "type": "source_list",
+                "props": {
+                  "sources": "CUI Reference | https://github.com/yappologistic/CUI | Component API\nDesigner Docs | https://github.com/Urquelle/cui-visual-designer | Visual editor",
+                  "bind": "sources"
+                }
+              },
+              {
+                "id": "n21",
+                "type": "prompt_suggestions",
+                "props": {
+                  "items": "Explain layout | How CUI boxes work | sparkles\nGenerate form | Build a settings screen | code",
+                  "columns": 2,
+                  "bind": "suggestions"
+                }
+              },
+              {
+                "id": "n22",
+                "type": "chat_composer",
+                "props": {
+                  "placeholder": "Ask anything…",
+                  "mic": true,
+                  "width": "fill",
+                  "bind": "prompt_input"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n23",
+            "type": "card",
+            "props": {
+              "gap": 10,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n24",
+                "type": "heading",
+                "props": {
+                  "text": "Agent Plan, Context & Voice",
+                  "level": 3
+                }
+              },
+              {
+                "id": "n25",
+                "type": "agent_plan",
+                "props": {
+                  "title": "Execution plan",
+                  "steps": "Inspect headers | Read cui.h | done\nGenerate code | Update codegen.js | running\nRun fidelity tests | Verify 0 byte diff | pending",
+                  "bind": "plan"
+                }
+              },
+              {
+                "id": "n26",
+                "type": "context_meter",
+                "props": {
+                  "used": 42000,
+                  "limit": 128000,
+                  "parts": "System | 8000 | info\nCode | 24000 | accent\nHistory | 10000 | success",
+                  "unit": "tokens",
+                  "bind": "ctx_meter"
+                }
+              },
+              {
+                "id": "n27",
+                "type": "comment",
+                "props": {
+                  "author": "Ada Lovelace",
+                  "text": "Looks great — clean zero-dependency C99!",
+                  "time": "14m ago",
+                  "likes": 4,
+                  "badge": "Author",
+                  "bind": "review_comment"
+                }
+              },
+              {
+                "id": "n28",
+                "type": "row",
+                "props": {
+                  "gap": 12,
+                  "align": "center",
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "id": "n29",
+                    "type": "voice_orb",
+                    "props": {
+                      "state": "listening",
+                      "level": 0.45,
+                      "size": 68,
+                      "bind": "orb"
+                    }
+                  },
+                  {
+                    "id": "n30",
+                    "type": "voice_note",
+                    "props": {
+                      "levels": "0.2, 0.5, 0.8, 0.6, 0.9, 0.4, 0.7, 0.3, 0.6, 0.2",
+                      "position": 4.5,
+                      "duration": 18,
+                      "width": "260",
+                      "bind": "memo"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n31",
+                "type": "voice_wave",
+                "props": {
+                  "levels": "0.1, 0.3, 0.7, 0.9, 0.5, 0.2, 0.6, 0.8, 0.4, 0.3, 0.7, 0.5",
+                  "clip": true,
+                  "seekable": true,
+                  "value": 0.4,
+                  "width": "fill",
+                  "bind": "voice_clip"
+                }
+              },
+              {
+                "id": "n32",
+                "type": "voice_session",
+                "props": {
+                  "state": "speaking",
+                  "levels": "0.2, 0.4, 0.7, 0.5, 0.8, 0.6, 0.3, 0.5",
+                  "transcript": "Building your CUI interface",
+                  "upcoming": " right now.",
+                  "speaker": "reply",
+                  "width": "fill",
+                  "bind": "live_voice"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n33",
+        "type": "card",
+        "props": {
+          "gap": 12,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n34",
+            "type": "heading",
+            "props": {
+              "text": "Planning: Kanban, Calendars & Gantt",
+              "level": 3
+            }
+          },
+          {
+            "id": "n35",
+            "type": "kanban",
+            "props": {
+              "bind": "sprint_board"
+            },
+            "children": [
+              {
+                "id": "n36",
+                "type": "kanban_column",
+                "props": {
+                  "title": "To do",
+                  "dot": "info",
+                  "limit": 4,
+                  "width": 220
+                },
+                "children": [
+                  {
+                    "id": "n37",
+                    "type": "kanban_card",
+                    "props": {
+                      "card_id": 1
+                    },
+                    "children": [
+                      {
+                        "id": "n38",
+                        "type": "text",
+                        "props": {
+                          "text": "Add Dev-Tools package"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n39",
+                "type": "kanban_column",
+                "props": {
+                  "title": "In progress",
+                  "dot": "accent",
+                  "width": 220
+                },
+                "children": [
+                  {
+                    "id": "n40",
+                    "type": "kanban_card",
+                    "props": {
+                      "card_id": 2
+                    },
+                    "children": [
+                      {
+                        "id": "n41",
+                        "type": "text",
+                        "props": {
+                          "text": "Verify fidelity pixel diff"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n42",
+            "type": "week_calendar",
+            "props": {
+              "start": "2026-11-23",
+              "events": "Standup | 0 | 9.5 | 10 | info | Team sync\nDesign review | 2 | 11 | 12.5 | accent | Room B\nRelease prep | 4 | 14 | 16 | success",
+              "start_hour": 8,
+              "end_hour": 18,
+              "hour_height": 36,
+              "height": "220",
+              "bind": "week_cal"
+            }
+          },
+          {
+            "id": "n43",
+            "type": "month_calendar",
+            "props": {
+              "month": "2026-11-01",
+              "today": "2026-11-26",
+              "events": "Sprint 14 | 2026-11-09 | 2026-11-13 | 0 | true | info\nRelease 1.0 | 2026-11-26 | 2026-11-26 | 14 | false | success",
+              "cell_height": 58,
+              "bind": "month_cal"
+            }
+          },
+          {
+            "id": "n44",
+            "type": "gantt",
+            "props": {
+              "origin": "2026-11-01",
+              "days": 21,
+              "tasks": "Architecture | Ada | 0 | 5 | 1.0 | success | -1\nComponents | Grace | 4 | 13 | 0.7 | accent | 0\nRelease 1.0 | Alan | 13 | 18 | 0.2 | info | 1",
+              "today": 10,
+              "height": "180",
+              "bind": "roadmap"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n45",
+        "type": "card",
+        "props": {
+          "gap": 12,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n46",
+            "type": "heading",
+            "props": {
+              "text": "Media: Carousel, Deck, Audio & Images",
+              "level": 3
+            }
+          },
+          {
+            "id": "n47",
+            "type": "row",
+            "props": {
+              "gap": 14,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n48",
+                "type": "carousel",
+                "props": {
+                  "height": 140,
+                  "loop": true,
+                  "bind": "hero_carousel"
+                },
+                "children": [
+                  {
+                    "id": "n49",
+                    "type": "carousel_slide",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "n50",
+                        "type": "heading",
+                        "props": {
+                          "text": "Slide 1 — Native C99",
+                          "level": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n51",
+                    "type": "carousel_slide",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "n52",
+                        "type": "heading",
+                        "props": {
+                          "text": "Slide 2 — Zero Dependencies",
+                          "level": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "n53",
+                "type": "card_stack",
+                "props": {
+                  "width": "260",
+                  "height": 140,
+                  "visible": 3,
+                  "bind": "deck"
+                },
+                "children": [
+                  {
+                    "id": "n54",
+                    "type": "card",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "id": "n55",
+                        "type": "text",
+                        "props": {
+                          "text": "Card A — Top of stack"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n56",
+                    "type": "card",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "id": "n57",
+                        "type": "text",
+                        "props": {
+                          "text": "Card B — Second card"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n58",
+            "type": "row",
+            "props": {
+              "gap": 14,
+              "align": "center",
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n59",
+                "type": "now_playing",
+                "props": {
+                  "title": "Nocturne in C99",
+                  "artist": "The CUI Ensemble",
+                  "position": 64,
+                  "duration": 215,
+                  "playing": true,
+                  "art_color": "accent",
+                  "width": "320",
+                  "bind": "player"
+                }
+              },
+              {
+                "id": "n60",
+                "type": "waveform",
+                "props": {
+                  "peaks": "0.2, 0.4, 0.7, 0.9, 0.6, 0.8, 0.5, 0.3, 0.7, 0.95, 0.8, 0.4, 0.6, 0.3, 0.5, 0.2",
+                  "value": 0.35,
+                  "width": "fill",
+                  "height": 48,
+                  "color": "accent",
+                  "bind": "audio_wave"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n61",
+            "type": "grid",
+            "props": {
+              "columns": 3,
+              "gap": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n62",
+                "type": "image_compare",
+                "props": {
+                  "value": 0.5,
+                  "width": "fill",
+                  "height": 160,
+                  "before_label": "Before",
+                  "after_label": "After",
+                  "bind": "compare"
+                }
+              },
+              {
+                "id": "n63",
+                "type": "image_viewer",
+                "props": {
+                  "image_w": 640,
+                  "image_h": 400,
+                  "width": "fill",
+                  "height": "160",
+                  "checkerboard": true,
+                  "bind": "viewer"
+                }
+              },
+              {
+                "id": "n64",
+                "type": "cropper",
+                "props": {
+                  "image_w": 640,
+                  "image_h": 400,
+                  "width": "fill",
+                  "height": "160",
+                  "aspect": 1,
+                  "bind": "crop"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

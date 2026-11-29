@@ -1,0 +1,271 @@
+{
+  "cui_designer": 1,
+  "name": "charts",
+  "preview": {
+    "width": 1160,
+    "height": 900,
+    "theme": "dark",
+    "accent": "blue"
+  },
+  "root": {
+    "id": "n1",
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "pad": 16,
+      "gap": 14
+    },
+    "children": [
+      {
+        "id": "n2",
+        "type": "row",
+        "props": {
+          "gap": 12,
+          "align": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n3",
+            "type": "heading",
+            "props": {
+              "text": "Analytics & Instruments",
+              "level": "2"
+            }
+          },
+          {
+            "id": "n4",
+            "type": "spacer",
+            "props": {}
+          },
+          {
+            "id": "n5",
+            "type": "sparkline",
+            "props": {
+              "values": "12, 16, 14, 21, 19, 28, 25, 34",
+              "width": "140",
+              "height": 28,
+              "color": "accent"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "type": "grid",
+        "props": {
+          "columns": 2,
+          "gap": 14,
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "n7",
+            "type": "line_chart",
+            "props": {
+              "series": "Requests | 120, 145, 132, 180, 195, 210 | accent\nErrors | 8, 12, 6, 9, 5, 4 | danger",
+              "labels": "Mon, Tue, Wed, Thu, Fri, Sat",
+              "width": "fill",
+              "height": 180,
+              "area": true,
+              "smooth": true,
+              "bind": "traffic_line"
+            }
+          },
+          {
+            "id": "n8",
+            "type": "bar_chart",
+            "props": {
+              "series": "Desktop | 42, 55, 48, 63 | accent\nMobile | 28, 34, 40, 45 | info",
+              "labels": "Q1, Q2, Q3, Q4",
+              "width": "fill",
+              "height": 180,
+              "stacked": true,
+              "bind": "platform_bars"
+            }
+          },
+          {
+            "id": "n9",
+            "type": "donut_chart",
+            "props": {
+              "items": "Direct | 45\nSearch | 30\nReferral | 15\nSocial | 10",
+              "width": "fill",
+              "height": 180,
+              "bind": "sources_donut"
+            }
+          },
+          {
+            "id": "n10",
+            "type": "radar_chart",
+            "props": {
+              "axes": "Speed, Memory, UX, Docs, Tests",
+              "series": "v1.0 | 92, 85, 90, 88, 95 | accent\nv0.3 | 75, 70, 68, 60, 72 | info",
+              "size": 190,
+              "max": 100,
+              "bind": "score_radar",
+              "on_click": "on_chart_click"
+            }
+          },
+          {
+            "id": "n11",
+            "type": "heatmap",
+            "props": {
+              "values": "2, 5, 9, 4, 1\n6, 8, 3, 7, 5\n1, 4, 6, 9, 8",
+              "row_labels": "Mon, Tue, Wed",
+              "col_labels": "09h, 11h, 13h, 15h, 17h",
+              "width": "fill",
+              "bind": "load_heatmap"
+            }
+          },
+          {
+            "id": "n12",
+            "type": "calendar_heatmap",
+            "props": {
+              "start": "2026-09-01",
+              "values": "0, 2, 4, 1, 5, 3, 0, 1, 6, 4, 2, 0, 3, 5, 7, 2, 1, 4, 6, 3, 0, 2, 5, 8, 4, 3, 1, 0, 4, 6, 5, 2, 3, 7, 4",
+              "unit": "commits",
+              "bind": "activity_cal"
+            }
+          },
+          {
+            "id": "n13",
+            "type": "treemap",
+            "props": {
+              "items": "Media | 420 | accent\nCode | 280 | info\nDocs | 160 | success\nAssets | 120 | warning\nTests | 80",
+              "width": "fill",
+              "height": 180,
+              "format": "%.0f KB",
+              "bind": "bundle_treemap",
+              "on_click": "on_chart_click"
+            }
+          },
+          {
+            "id": "n14",
+            "type": "funnel",
+            "props": {
+              "items": "Visitors | 12000\nSignups | 3400\nActive | 1450\nPaid | 480",
+              "width": "fill",
+              "height": 180,
+              "bind": "conversion_funnel"
+            }
+          },
+          {
+            "id": "n15",
+            "type": "split_bar",
+            "props": {
+              "items": "Passed | 84 | success\nSkipped | 10 | warning\nFailed | 6 | danger",
+              "width": "fill",
+              "height": 18,
+              "bind": "ci_split"
+            }
+          },
+          {
+            "id": "n16",
+            "type": "waffle",
+            "props": {
+              "items": "C99 | 62 | accent\nJS | 28 | info\nCSS | 10 | success",
+              "cell": 12,
+              "columns": 10,
+              "rows": 10,
+              "bind": "lang_waffle"
+            }
+          },
+          {
+            "id": "n17",
+            "type": "sankey",
+            "props": {
+              "nodes": "Organic\nAds\nLanding\nSignup\nBounce",
+              "links": "0 | 2 | 60\n1 | 2 | 40\n2 | 3 | 35\n2 | 4 | 65",
+              "width": "fill",
+              "height": 170,
+              "bind": "flow_sankey"
+            }
+          },
+          {
+            "id": "n18",
+            "type": "bar_list",
+            "props": {
+              "items": "/docs | 4820\n/download | 3190\n/pricing | 1840\n/blog | 960",
+              "width": "fill",
+              "bind": "top_pages"
+            }
+          },
+          {
+            "id": "n19",
+            "type": "activity_rings",
+            "props": {
+              "items": "Move | 0.85 | danger\nExercise | 0.68 | success\nStand | 0.92 | info",
+              "size": 140,
+              "center": "82%",
+              "caption": "daily",
+              "legend": true,
+              "bind": "daily_rings"
+            }
+          },
+          {
+            "id": "n20",
+            "type": "scatter_chart",
+            "props": {
+              "series": "Cluster A | 10:20:4, 15:28:7, 22:35:5, 30:40:9 | accent\nCluster B | 18:12:5, 25:18:6, 35:25:8 | info",
+              "x_label": "Latency (ms)",
+              "y_label": "Throughput",
+              "width": "fill",
+              "height": 180,
+              "bind": "perf_scatter"
+            }
+          },
+          {
+            "id": "n21",
+            "type": "candlestick",
+            "props": {
+              "candles": "Mon | 100 | 108 | 97 | 105 | 1200\nTue | 105 | 112 | 102 | 110 | 1650\nWed | 110 | 114 | 104 | 106 | 1400\nThu | 106 | 118 | 105 | 116 | 2100\nFri | 116 | 121 | 113 | 119 | 1850",
+              "width": "fill",
+              "height": 200,
+              "bind": "price_candles"
+            }
+          },
+          {
+            "id": "n22",
+            "type": "column",
+            "props": {
+              "gap": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "id": "n23",
+                "type": "dot_chart",
+                "props": {
+                  "series": "Baseline | 15, 22, 35, 48, 42, 30, 20, 12\nPeak | 5, 10, 20, 32, 24, 15, 8, 4 | accent",
+                  "x_min": 6,
+                  "x_max": 22,
+                  "x_units": "hours",
+                  "unit": "mg",
+                  "width": "fill",
+                  "height": 150,
+                  "bind": "dose_dots",
+                  "on_click": "on_dot_click"
+                }
+              },
+              {
+                "id": "n24",
+                "type": "event_track",
+                "props": {
+                  "values": "8, 11.5, 14.25, 18",
+                  "min": 6,
+                  "max": 22,
+                  "step": 0.25,
+                  "units": "hours",
+                  "width": "fill",
+                  "bind": "dose_events",
+                  "on_change": "on_events_change"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

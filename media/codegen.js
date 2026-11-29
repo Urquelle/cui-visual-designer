@@ -95,6 +95,250 @@
       return { title, description, icon, badge };
     });
   }
+  // Command palette entries, "title | icon | group | shortcut" per line: native/designer.c dsg_parse_commands
+  function parseCommands(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [title = '', icon = '', group = '', shortcut = ''] = line.split('|').map((t) => t.trim());
+      return { title, icon, group, shortcut };
+    });
+  }
+  // Pattern meter parts, "name | value | color | density" per line: native/designer.c dsg_parse_meter_parts
+  const COLOR_MAP = {
+    background: 'CUI_COLOR_BACKGROUND', surface: 'CUI_COLOR_SURFACE', surface_muted: 'CUI_COLOR_SURFACE_MUTED',
+    foreground: 'CUI_COLOR_FOREGROUND', secondary: 'CUI_COLOR_TEXT_SECONDARY', muted: 'CUI_COLOR_TEXT_MUTED',
+    border: 'CUI_COLOR_BORDER', accent: 'CUI_COLOR_ACCENT', accent_subtle: 'CUI_COLOR_ACCENT_SUBTLE',
+    success: 'CUI_COLOR_SUCCESS', warning: 'CUI_COLOR_WARNING', danger: 'CUI_COLOR_DANGER', info: 'CUI_COLOR_INFO',
+  };
+  function parseMeterParts(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [name = '', val = '', color = '', density = ''] = line.split('|').map((t) => t.trim());
+      const v = Number(val), d = Number(density);
+      return { name, value: Number.isFinite(v) ? v : 0, color: COLOR_MAP[color] || null, density: Number.isFinite(d) ? d : 0 };
+    });
+  }
+  // Document tabs, "title | icon | tooltip | dirty" per line: native/designer.c dsg_parse_doc_tabs
+  function parseDocTabs(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [title = '', icon = '', tooltip = '', dirty = ''] = line.split('|').map((t) => t.trim());
+      return { title, icon, tooltip, dirty: dirty === 'true' || dirty === '1' || dirty === 'dirty' };
+    });
+  }
+  // Tab bar items, "label | icon | badge" per line: native/designer.c dsg_parse_tab_bar
+  function parseTabBar(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [label = '', icon = '', badge = ''] = line.split('|').map((t) => t.trim());
+      const b = Math.trunc(Number(badge));
+      return { label, icon, badge: Number.isFinite(b) && b > 0 ? b : 0 };
+    });
+  }
+  // Filter bar fields, "name | icon | opt1, opt2, ..." per line: native/designer.c dsg_parse_filters
+  function parseFilters(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [name = '', icon = '', optsRaw = ''] = line.split('|').map((t) => t.trim());
+      const options = optsRaw ? optsRaw.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 32) : [];
+      return { name, icon, options };
+    });
+  }
+  // Tree table rows: 2 spaces (or tab) per nesting level, cells separated by "|": native/designer.c dsg_parse_tree_table
+  function parseTreeRows(text, columns) {
+    if (!columns) return { nodes: [], cells: [] };
+    const raw = String(text || '').split('\n').filter((l) => l.trim()).slice(0, 64);
+    const nodes = [], cells = [], lastAtDepth = [], lastChild = [];
+    for (const line of raw) {
+      let spaces = 0;
+      for (let k = 0; k < line.length; k++) {
+        if (line[k] === ' ') spaces++;
+        else if (line[k] === '\t') spaces += 2;
+        else break;
+      }
+      const depth = Math.min(15, Math.floor(spaces / 2));
+      const parts = line.trim().split('|').map((c) => c.trim());
+      const row = Array.from({ length: columns }, (_, c) => parts[c] ?? '');
+      const i = nodes.length;
+      let parent = -1;
+      for (let d = depth - 1; d >= 0; d--) {
+        if (lastAtDepth[d] !== undefined && lastAtDepth[d] >= 0) { parent = lastAtDepth[d]; break; }
+      }
+      nodes.push({ parent, first_child: -1, next_sibling: -1, flags: 0 });
+      lastChild.push(-1);
+      cells.push(row);
+      if (parent >= 0) {
+        if (nodes[parent].first_child < 0) nodes[parent].first_child = i;
+        else nodes[lastChild[parent]].next_sibling = i;
+        lastChild[parent] = i;
+        nodes[parent].flags |= 3; // CUI_TREE_HAS_CHILDREN | CUI_TREE_OPEN
+      } else if (lastAtDepth[0] !== undefined && lastAtDepth[0] >= 0) {
+        nodes[lastAtDepth[0]].next_sibling = i;
+      }
+      lastAtDepth[depth] = i;
+      for (let d = depth + 1; d < lastAtDepth.length; d++) lastAtDepth[d] = -1;
+    }
+    return { nodes, cells };
+  }
+  // Chart parsers (matching native/designer.c)
+  function parseFloats(text, max = 128) {
+    return String(text || '').split(',').map((t) => t.trim())
+      .filter((t) => /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(t)).slice(0, max).map(Number);
+  }
+  function parseCsv(text, max = 32) {
+    return String(text || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, max);
+  }
+  function parseSeries(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((line) => {
+      const [name = '', vals = '', col = ''] = line.split('|').map((t) => t.trim());
+      return { name, values: parseFloats(vals, 64), color: COLOR_MAP[col] || null, accent: col === 'accent' || col === 'true' || col === '1' };
+    }).filter((s) => s.values.length > 0);
+  }
+  function parseVizItems(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [label = '', val = '', col = ''] = line.split('|').map((t) => t.trim());
+      const v = Number(val);
+      return { label, value: Number.isFinite(v) ? v : 0, color: COLOR_MAP[col] || null };
+    });
+  }
+  function parseMatrix(text) {
+    const raw = String(text || '').split('\n').map((l) => parseFloats(l, 16)).filter((r) => r.length > 0).slice(0, 16);
+    const cols = raw.reduce((m, r) => Math.max(m, r.length), 0);
+    const values = [];
+    for (const r of raw) for (let c = 0; c < cols; c++) values.push(r[c] ?? 0);
+    return { rows: raw.length, cols, values };
+  }
+  function parseSankeyLinks(text, nodeCount) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 64).map((line) => {
+      const [a = '', b = '', v = ''] = line.split('|').map((t) => t.trim());
+      const from = Math.trunc(Number(a)), to = Math.trunc(Number(b)), value = Number(v);
+      return { from, to, value };
+    }).filter((l) => Number.isFinite(l.from) && Number.isFinite(l.to) && Number.isFinite(l.value) && l.from >= 0 && l.from < nodeCount && l.to >= 0 && l.to < nodeCount && l.value > 0);
+  }
+  function parseScatterSeries(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((line) => {
+      const [name = '', ptsRaw = '', col = ''] = line.split('|').map((t) => t.trim());
+      const points = [], sizes = [];
+      let hasSizes = false;
+      for (const tok of ptsRaw.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 32)) {
+        const p = tok.split(':').map((t) => Number(t.trim()));
+        if (p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) {
+          points.push([p[0], p[1]]);
+          if (p.length >= 3 && Number.isFinite(p[2])) { hasSizes = true; sizes.push(p[2]); }
+          else sizes.push(0);
+        }
+      }
+      return { name, points, sizes: hasSizes ? sizes : null, color: COLOR_MAP[col] || null };
+    }).filter((s) => s.points.length > 0);
+  }
+  function parseCandles(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 64).map((line) => {
+      const [label = '', o = '', h = '', lo = '', c = '', v = ''] = line.split('|').map((t) => t.trim());
+      const n = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
+      return { label, open: n(o), high: n(h), low: n(lo), close: n(c), volume: n(v) };
+    });
+  }
+  // Package 4 parsers (matching native/designer.c)
+  const TONE_MAP = {
+    neutral: 'CUI_TONE_NEUTRAL', info: 'CUI_TONE_INFO', success: 'CUI_TONE_SUCCESS', warning: 'CUI_TONE_WARNING',
+    danger: 'CUI_TONE_DANGER', violet: 'CUI_TONE_VIOLET', teal: 'CUI_TONE_TEAL', rose: 'CUI_TONE_ROSE', accent: 'CUI_TONE_ACCENT',
+  };
+  function parseReactions(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [icon = '', cnt = '', active = ''] = line.split('|').map((t) => t.trim());
+      const c = Math.trunc(Number(cnt));
+      return { icon: icon || 'heart', count: Number.isFinite(c) ? c : 0, active: active === 'true' || active === '1' };
+    });
+  }
+  function parseSpeedActions(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [label = '', icon = ''] = line.split('|').map((t) => t.trim());
+      return { label, icon: icon || 'plus' };
+    });
+  }
+  function parseSwipeActions(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((line) => {
+      const [label = '', icon = '', tone = ''] = line.split('|').map((t) => t.trim());
+      return { label, icon, tone: TONE_MAP[tone] || null };
+    });
+  }
+  function parseChecklist(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [title = '', description = '', action = '', done = ''] = line.split('|').map((t) => t.trim());
+      return { title, description, action, done: done === 'true' || done === '1' };
+    });
+  }
+  function parsePresence(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [name = '', color = '', idle = ''] = line.split('|').map((t) => t.trim());
+      return { name, color: COLOR_MAP[color] || null, idle: idle === 'idle' || idle === 'true' || idle === '1' };
+    });
+  }
+  function parseTicker(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [label = '', value = '', delta = ''] = line.split('|').map((t) => t.trim());
+      const d = Number(delta);
+      return { label, value, delta: Number.isFinite(d) ? d : 0 };
+    });
+  }
+  function parseHexList(text) {
+    return String(text || '').split(',').map((t) => parseHex(t.trim())).filter(Boolean).slice(0, 16);
+  }
+  // Package 5 parsers (matching native/designer.c)
+  const TASK_STATUS_MAP = {
+    pending: 'CUI_TASK_PENDING', running: 'CUI_TASK_RUNNING', done: 'CUI_TASK_DONE',
+    failed: 'CUI_TASK_FAILED', skipped: 'CUI_TASK_SKIPPED',
+  };
+  function parsePlanSteps(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [title = '', detail = '', status = ''] = line.split('|').map((t) => t.trim());
+      return { title, detail, status: TASK_STATUS_MAP[status] || 'CUI_TASK_PENDING' };
+    });
+  }
+  function parseSources(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [title = '', url = '', snippet = ''] = line.split('|').map((t) => t.trim());
+      return { title, url, snippet };
+    });
+  }
+  function parsePrompts(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [title = '', detail = '', icon = ''] = line.split('|').map((t) => t.trim());
+      return { title, detail, icon };
+    });
+  }
+  function parseModels(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 16).map((line) => {
+      const [name = '', detail = '', badge = '', icon = ''] = line.split('|').map((t) => t.trim());
+      return { name, detail, badge, icon };
+    });
+  }
+  function parseWeekEvents(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [title = '', day = '', start = '', end = '', tone = '', detail = ''] = line.split('|').map((t) => t.trim());
+      const d = Math.trunc(Number(day)), st = Number(start), en = Number(end);
+      return {
+        title, day: Number.isFinite(d) ? Math.max(0, Math.min(6, d)) : 0,
+        start: Number.isFinite(st) ? st : 9, end: Number.isFinite(en) ? en : 10,
+        tone: TONE_MAP[tone] || null, detail,
+      };
+    });
+  }
+  function parseMonthEvents(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [title = '', start = '', end = '', time = '', allDay = '', tone = ''] = line.split('|').map((t) => t.trim());
+      const sd = parseDate(start) || [2026, 11, 1];
+      const ed = parseDate(end) || sd;
+      const tm = Number(time);
+      return { title, start: sd, end: ed, time: Number.isFinite(tm) ? tm : 0, allDay: allDay === 'true' || allDay === '1', tone: TONE_MAP[tone] || null };
+    });
+  }
+  function parseGanttTasks(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 32).map((line) => {
+      const [name = '', owner = '', start = '', end = '', prog = '', tone = '', dep = ''] = line.split('|').map((t) => t.trim());
+      const st = Math.trunc(Number(start)), en = Math.trunc(Number(end)), pr = Number(prog), dp = Math.trunc(Number(dep));
+      return {
+        name, owner, start: Number.isFinite(st) ? st : 0, end: Number.isFinite(en) ? en : 1,
+        progress: Number.isFinite(pr) ? pr : 0, tone: TONE_MAP[tone] || null,
+        dependsOn: dep !== '' && Number.isFinite(dp) ? dp : -1,
+      };
+    });
+  }
   // A metric's sparkline: the plain numbers between commas: native/designer.c dsg_parse_spark
   function parseSpark(text) {
     return String(text || '').split(',').map((t) => t.trim())
@@ -193,11 +437,13 @@
     const names = resolveNames(doc);
     const fields = [], arrays = [], handlers = new Map(), inits = [], dataFunctions = [];
     let usesIcons = false, usesText = false;
-    const modals = new Set();   // the state fields "opens" and "closes" may name
+    const modals = new Set();   // the state fields "opens" and "closes" may name (bool open/trigger)
+    const popovers = new Set(); // the ids "opens" and "closes" may name (cui_popover_open/close)
     const texts = new Set();    // the text fields a password strength meter may rate
     walk(doc.root, (n) => {
       const spec = C.byType[n.type];
-      if (spec && spec.modal) modals.add(names.get(n.id));
+      if (spec && (spec.modal || spec.trigger)) modals.add(names.get(n.id));
+      if (spec && spec.popover) popovers.add(names.get(n.id));
       if (spec && spec.state === 'text') texts.add(names.get(n.id));
     });
 
@@ -217,11 +463,13 @@
       if (o.includes('CUI_ICON_') || (n.type === 'icon_button')) usesIcons = true;
       const field = names.get(n.id);
       const ref = field ? `s->${field}` : null;
-      // "if (call) ..." with what the event does: open or close a dialog, store a value, call the handler
+      // "if (call) ..." with what the event does: open or close a dialog/popover, store a value, call the handler
       const wrap = (call, key, test, first = []) => {
         const acts = [...first];
         if (modals.has(p.opens)) acts.push(`s->${p.opens} = true;`);
+        else if (popovers.has(p.opens)) acts.push(`cui_popover_open(ui, ${str(p.opens)});`);
         if (modals.has(p.closes)) acts.push(`s->${p.closes} = false;`);
+        else if (popovers.has(p.closes)) acts.push(`cui_popover_close(ui, ${str(p.closes)});`);
         const h = handlerCall(p, key);
         if (h) acts.push(h);
         const cond = test ? test(call) : call;
@@ -255,13 +503,97 @@
         const inner = (first ? emit(first, depth + 1) : '') + `${pad}    cui_split_next(ui);\n` + rest.map((c) => emit(c, depth + 1)).join('');
         return `${pad}cui_split(ui, ${str(field)}, &${ref}${o}) {\n${inner}${pad}}\n`;
       }
+      if (n.type === 'reorder_list') {
+        const kids = (n.children || []).slice(0, 32);
+        if (!kids.length) return `${pad}/* reorder list "${field}": no items */\n`;
+        fields.push(`    int ${field}[${kids.length}];`);
+        inits.push(`    for (int i = 0; i < ${kids.length}; i++) s->${field}[i] = i;`);
+        const idx = `${field}_i`;
+        const cases = kids.map((c, k) => `${pad}            case ${k}:\n${emit(c, depth + 4)}${pad}                break;\n`).join('');
+        return `${pad}cui_reorder_begin(ui, ${str(field)}, ${ref}, ${kids.length});\n` +
+          `${pad}for (int ${idx} = 0; ${idx} < ${kids.length}; ${idx}++) {\n` +
+          `${pad}    cui_reorder_item(ui, ${idx}) {\n` +
+          `${pad}        switch (${ref}[${idx}]) {\n${cases}${pad}        }\n` +
+          `${pad}    }\n${pad}}\n` +
+          wrap('cui_reorder_end(ui)', 'on_change');
+      }
+      if (n.type === 'tree') {
+        fields.push(`    bool ${field};`);
+        if (p.value === true) inits.push(`    s->${field} = true;`);
+        const h = handlerCall(p, 'on_click');
+        if (!h) {
+          const kids = (n.children || []).map((c) => emit(c, depth + 1)).join('');
+          const head = `cui_tree(ui, ${str(p.label || '')}, &${ref}${o})`;
+          return kids ? `${pad}${head} {\n${kids}${pad}}\n` : `${pad}${head} {}\n`;
+        }
+        const optsArg = o ? `&(cui_tree_opts){ 0${o} }` : 'NULL';
+        const inner = (n.children || []).map((c) => emit(c, depth + 2)).join('');
+        return `${pad}{\n` +
+          `${pad}    bool open = cui_tree_begin(ui, ${str(p.label || '')}, &${ref}, ${optsArg});\n` +
+          `${pad}    if (cui_tree_clicked(ui)) ${h}\n` +
+          `${pad}    if (open) {\n${inner}${pad}        cui_tree_end(ui);\n${pad}    }\n${pad}}\n`;
+      }
+      if (n.type === 'swipe_item') {
+        const left = parseSwipeActions(p.left), right = parseSwipeActions(p.right);
+        const mkArr = (list, side) => {
+          if (!list.length) return 'NULL, 0';
+          if (list.some((a) => a.icon)) usesIcons = true;
+          const arr = `${prefix}_${field}_${side}`;
+          const one = (a) => `{ .icon = ${a.icon ? iconMacro(a.icon) : 'NULL'}, .label = ${str(a.label)}${a.tone ? `, .tone = ${a.tone}` : ''} }`;
+          arrays.push(`static const cui_swipe_action ${arr}[] = {\n${list.map((a) => `    ${one(a)},`).join('\n')}\n};`);
+          return `${arr}, ${list.length}`;
+        };
+        const kids = (n.children || []).map((c) => emit(c, depth + 1)).join('');
+        return `${pad}cui_swipe_item_begin(ui, ${str(field)}, ${mkArr(left, 'left')}, ${mkArr(right, 'right')});\n` +
+          kids + wrap('cui_swipe_item_end(ui)', 'on_click', (c) => `${c} >= 0`);
+      }
+      if (n.type === 'kanban') {
+        const kids = (n.children || []).map((c) => emit(c, depth)).join('');
+        const h = handlerCall(p, 'on_change');
+        return `${pad}cui_kanban_begin(ui, ${str(field)});\n${kids}${pad}{\n${pad}    cui_kanban_move m;\n` +
+          (h ? `${pad}    if (cui_kanban_end(ui, &m)) ${h}\n` : `${pad}    cui_kanban_end(ui, &m);\n${pad}    (void)m;\n`) + `${pad}}\n`;
+      }
+      if (n.type === 'kanban_column') {
+        const kids = (n.children || []).map((c) => emit(c, depth + 1)).join('');
+        return `${pad}cui_kanban_column_begin(ui, ${str(p.title || '')}, ${(n.children || []).length}${o});\n${kids}${pad}cui_kanban_column_end(ui);\n`;
+      }
+      if (n.type === 'kanban_card') {
+        const kids = (n.children || []).map((c) => emit(c, depth + 1)).join('');
+        return wrap(`cui_kanban_card_begin(ui, ${whole(p.card_id, 1)})`, 'on_click') + kids + `${pad}cui_kanban_card_end(ui);\n`;
+      }
+      if (n.type === 'carousel') {
+        fields.push(`    int ${field};`);
+        initNumber(whole);
+        const kids = (n.children || []).map((c) => emit(c, depth + 1)).join('');
+        const head = `cui_carousel(ui, ${str(field)}, ${(n.children || []).length}, &${ref}${o})`;
+        return kids ? `${pad}${head} {\n${kids}${pad}}\n` : `${pad}${head} {}\n`;
+      }
+      if (n.type === 'card_stack') {
+        const kids = n.children || [];
+        const optsArg = o ? `&(cui_card_stack_opts){ 0${o} }` : 'NULL';
+        const itemsCode = kids.map((c, k) => `${pad}cui_card_stack_item(ui, ${k}) {\n${emit(c, depth + 1)}${pad}}\n`).join('');
+        return `${pad}cui_card_stack_begin(ui, ${str(field)}, ${kids.length}, ${optsArg});\n${itemsCode}` +
+          wrap('cui_card_stack_end(ui)', 'on_click', (c) => `${c} != 0`);
+      }
       if (spec.container) {
         let head;
-        if (spec.state === 'bool') {   // accordion, dialog, sheet, expandable card: open while the field is true
+        if (n.type === 'veil') {
+          fields.push(`    bool ${field};`);
+          if (p.value === true) inits.push(`    s->${field} = true;`);
+          head = `cui_veil(ui, ${str(field)}, &${ref}${o})`;
+        } else if (spec.state === 'bool') {   // accordion, dialog, sheet, expandable card, dock panel: open while the field is true
           fields.push(`    bool ${field};`);
           if (p.value === true) inits.push(`    s->${field} = true;`);
           head = `cui_${n.type}(ui, ${str(p.title || '')}, &${ref}${o})`;
-        } else if (n.type === 'dialog_footer') head = 'cui_dialog_footer(ui)';
+        } else if (n.type === 'popover' || n.type === 'hover_card' || n.type === 'context_menu' ||
+                   n.type === 'title_bar' || n.type === 'menu_bar' || n.type === 'toolbar' ||
+                   n.type === 'status_bar' || n.type === 'dock' || n.type === 'dockspace' || n.type === 'spotlight' || n.type === 'reasoning') {
+          head = `cui_${n.type}(ui, ${str(field)}${o})`;
+        } else if (n.type === 'user_menu') {
+          head = `cui_user_menu(ui, ${str(p.name || '')}${o})`;
+        } else if (n.type === 'menu' || n.type === 'menu_bar_menu') {
+          head = `cui_${n.type}(ui, ${str(p.label || '')}${o})`;
+        } else if (n.type === 'dialog_footer' || n.type === 'toolbar_group' || n.type === 'carousel_slide') head = `cui_${n.type}(ui)`;
         else if (n.type === 'grid') head = `cui_box(ui, .dir = CUI_GRID${o})`;
         else head = `cui_${n.type}(ui${o})`;
         const kids = (n.children || []).map((c) => emit(c, depth + 1)).join('');
@@ -338,6 +670,57 @@
           if (d) inits.push(`    s->${field} = (cui_date){ ${d.join(', ')} };`);
           return wrap(`cui_date_picker(ui, ${str(field)}, &${ref}${o})`, 'on_change');
         }
+        case 'calendar': {
+          fields.push(`    cui_date ${field};`);
+          const d = parseDate(p.value);
+          if (d) inits.push(`    s->${field} = (cui_date){ ${d.join(', ')} };`);
+          return wrap(`cui_calendar(ui, ${str(field)}, &${ref})`, 'on_change');
+        }
+        case 'confirm_popover': return wrap(`cui_confirm_popover(ui, ${str(field)}${o})`, 'on_click');
+        case 'menu_item': return wrap(`cui_menu_item(ui, ${str(p.label || '')}${o})`, 'on_click');
+        case 'menu_label': return `${pad}cui_menu_label(ui, ${str(p.text || '')});\n`;
+        case 'menu_separator': return `${pad}cui_menu_separator(ui);\n`;
+        case 'tooltip': return `${pad}cui_tooltip(ui, ${str(p.text || '')});\n`;
+        case 'command_palette': {
+          fields.push(`    bool ${field};`, `    int ${field}_choice;`);
+          if (p.value === true) inits.push(`    s->${field} = true;`);
+          const cmds = parseCommands(p.commands);
+          let arg = 'NULL, 0';
+          if (cmds.length) {
+            const arr = `${prefix}_${field}_commands`;
+            const one = (c) => `{ .title = ${str(c.title)}${c.icon ? `, .icon = ${iconMacro(c.icon)}` : ''}` +
+              `${c.group ? `, .group = ${str(c.group)}` : ''}${c.shortcut ? `, .shortcut = ${str(c.shortcut)}` : ''} }`;
+            if (cmds.some((c) => c.icon)) usesIcons = true;
+            arrays.push(`static const cui_command ${arr}[] = {\n${cmds.map((c) => `    ${one(c)},`).join('\n')}\n};`);
+            arg = `${arr}, ${cmds.length}`;
+          }
+          const call = `cui_command_palette(ui, &${ref}, ${arg})`;
+          return `${pad}{\n${pad}    int r = ${call};\n` + indent(wrap('r', 'on_click', (c) => `${c} >= 0`, [`s->${field}_choice = r;`]), 1) + `${pad}}\n`;
+        }
+        case 'toast': {
+          fields.push(`    bool ${field};`, `    int ${field}_handle;`);
+          if (p.value === true) inits.push(`    s->${field} = true;`);
+          const show = `${pad}if (${ref}) {\n${pad}    ${ref} = false;\n${pad}    ${ref}_handle = cui_toast(ui, ${str(p.title || '')}${o});\n${pad}}\n`;
+          const act = handlerCall(p, 'on_click');
+          return show + (act ? `${pad}if (${ref}_handle && cui_toast_action_clicked(ui, ${ref}_handle)) ${act}\n` : '');
+        }
+        case 'gauge': return `${pad}cui_gauge(ui, ${str(p.label || '')}, ${floatLit(p.value ?? 0)}, ${floatLit(p.size ?? 0)});\n`;
+        case 'avatar_group': return `${pad}cui_avatar_group(ui, ${itemsArg()}, ${whole(p.max_visible, 0)}, ${floatLit(p.size ?? 0)});\n`;
+        case 'image':
+          fields.push(`    cui_texture ${field};`);
+          return `${pad}cui_image(ui, ${ref}${o});\n`;
+        case 'pattern_meter': {
+          const parts = parseMeterParts(p.parts);
+          let arg = 'NULL, 0';
+          if (parts.length) {
+            const arr = `${prefix}_${field}_parts`;
+            const one = (pt) => `{ .name = ${str(pt.name)}, .value = ${floatLit(pt.value)}` +
+              `${pt.color ? `, .color = ${pt.color}` : ''}${pt.density ? `, .density = ${floatLit(pt.density)}` : ''} }`;
+            arrays.push(`static const cui_meter_part ${arr}[] = {\n${parts.map((pt) => `    ${one(pt)},`).join('\n')}\n};`);
+            arg = `${arr}, ${parts.length}`;
+          }
+          return `${pad}cui_pattern_meter(ui, ${str(field)}, ${arg}${o});\n`;
+        }
         case 'nav_section': return `${pad}cui_nav_section(ui, ${str(p.title || '')});\n`;
         case 'nav_item': return wrap(`cui_nav_item(ui, ${str(p.label || '')}${o})`, 'on_click');
         case 'breadcrumb': return wrap(`cui_breadcrumb(ui, ${itemsArg()})`, 'on_click', (c) => `${c} >= 0`);
@@ -346,6 +729,288 @@
           if (Number(p.value)) inits.push(`    s->${field} = ${num(Math.trunc(Number(p.value)))};`);
           return wrap(`cui_pagination(ui, ${str(field)}, &${ref}, ${num(Math.trunc(Number(p.count ?? 1)))})`, 'on_change');
         case 'stepper': return `${pad}cui_stepper(ui, ${itemsArg()}, ${num(Math.trunc(Number(p.current ?? 0)))});\n`;
+        case 'path_bar': {
+          fields.push(`    int ${field};`);
+          inits.push(`    s->${field} = -1;`);
+          const call = `cui_path_bar(ui, ${str(field)}, ${itemsArg()}${o})`;
+          return `${pad}{\n${pad}    cui_path_bar_result r = ${call};\n` + indent(wrap('r.clicked', 'on_click', (c) => `${c} >= 0`, [`s->${field} = r.clicked;`]), 1) + `${pad}}\n`;
+        }
+        case 'tab_bar': {
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          const ts = parseTabBar(p.tabs);
+          let arg = 'NULL, 0';
+          if (ts.length) {
+            const arr = `${prefix}_${field}_tabs`;
+            const one = (t) => `{ .icon = ${t.icon ? iconMacro(t.icon) : 'NULL'}, .label = ${str(t.label)}${t.badge ? `, .badge = ${t.badge}` : ''} }`;
+            if (ts.some((t) => t.icon)) usesIcons = true;
+            arrays.push(`static const cui_tab_bar_item ${arr}[] = {\n${ts.map((t) => `    ${one(t)},`).join('\n')}\n};`);
+            arg = `${arr}, ${ts.length}`;
+          }
+          return wrap(`cui_tab_bar(ui, ${str(field)}, ${arg}, &${ref}${o})`, 'on_change');
+        }
+        case 'toolbar_button':
+        case 'toolbar_primary': {
+          const ic = p.icon ? (usesIcons = true, iconMacro(p.icon)) : 'NULL';
+          return wrap(`cui_${n.type}(ui, ${ic}${o})`, 'on_click');
+        }
+        case 'toolbar_radio': {
+          const iconNames = String(p.icons || '').split('\n').map((t) => t.trim()).filter(Boolean).slice(0, 32);
+          if (!iconNames.length) return `${pad}/* toolbar radio "${field}": no icons */\n`;
+          usesIcons = true;
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          const iconArr = `${prefix}_${field}_icons`;
+          arrays.push(`static const char *const ${iconArr}[] = { ${iconNames.map(iconMacro).join(', ')} };`);
+          const lbls = lines(p.items);
+          let labelsOpt = '';
+          if (lbls.length >= iconNames.length) {
+            const lblArr = `${prefix}_${field}_labels`;
+            arrays.push(`static const char *const ${lblArr}[] = { ${lbls.slice(0, iconNames.length).map(str).join(', ')} };`);
+            labelsOpt = `, .labels = ${lblArr}`;
+          }
+          return wrap(`cui_toolbar_radio(ui, ${str(field)}, ${iconArr}, ${iconNames.length}, &${ref}${labelsOpt})`, 'on_change');
+        }
+        case 'toolbar_cycle':
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          return wrap(`cui_toolbar_cycle(ui, ${str(field)}, ${itemsArg()}, &${ref}${o})`, 'on_change');
+        case 'toolbar_separator': return `${pad}cui_toolbar_separator(ui);\n`;
+        case 'toolbar_spacer': return `${pad}cui_toolbar_spacer(ui);\n`;
+        case 'doc_tabs': {
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          const ts = parseDocTabs(p.tabs);
+          let arg = 'NULL, 0';
+          if (ts.length) {
+            const arr = `${prefix}_${field}_tabs`;
+            const one = (t) => `{ .title = ${str(t.title)}${t.icon ? `, .icon = ${iconMacro(t.icon)}` : ''}` +
+              `${t.tooltip ? `, .tooltip = ${str(t.tooltip)}` : ''}${t.dirty ? ', .dirty = true' : ''} }`;
+            if (ts.some((t) => t.icon)) usesIcons = true;
+            arrays.push(`static const cui_doc_tab ${arr}[] = {\n${ts.map((t) => `    ${one(t)},`).join('\n')}\n};`);
+            arg = `${arr}, ${ts.length}`;
+          }
+          const call = `cui_doc_tabs(ui, ${str(field)}, ${arg}, &${ref}${o})`;
+          const h = handlerCall(p, 'on_change');
+          return h ? `${pad}{\n${pad}    cui_doc_tabs_result r = ${call};\n${pad}    if (r.changed) ${h}\n${pad}}\n` : `${pad}${call};\n`;
+        }
+        case 'status_bar_text': return `${pad}cui_status_bar_text(ui, ${str(p.text || '')}${o});\n`;
+        case 'status_bar_item': return wrap(`cui_status_bar_item(ui, ${str(p.label || '')}${o})`, 'on_click');
+        case 'status_bar_progress': return `${pad}cui_status_bar_progress(ui, ${floatLit(p.value ?? 0)}${o});\n`;
+        case 'status_bar_spacer': return `${pad}cui_status_bar_spacer(ui);\n`;
+        case 'dock_item':
+          usesIcons = true;
+          return wrap(`cui_dock_item(ui, ${iconMacro(p.icon || 'terminal')}, ${str(p.label || '')}${o})`, 'on_click');
+        case 'dock_separator': return `${pad}cui_dock_separator(ui);\n`;
+        case 'filter_bar': {
+          const flts = parseFilters(p.filters);
+          if (!flts.length) return `${pad}/* filter bar "${field}": no filters */\n`;
+          fields.push(`    uint32_t ${field}_masks[${flts.length}];`, `    char ${field}_search[${TEXT_CAP}];`);
+          if (p.value) { usesText = true; inits.push(`    snprintf(s->${field}_search, sizeof s->${field}_search, "%s", ${str(p.value)});`); }
+          const defs = flts.map((f, k) => {
+            let optArg = 'NULL, 0';
+            if (f.options.length) {
+              const oArr = `${prefix}_${field}_opts_${k}`;
+              arrays.push(`static const char *const ${oArr}[] = { ${f.options.map(str).join(', ')} };`);
+              optArg = `${oArr}, ${f.options.length}`;
+            }
+            if (f.icon) usesIcons = true;
+            return `    { .name = ${str(f.name)}${f.icon ? `, .icon = ${iconMacro(f.icon)}` : ''}, .options = ${optArg.split(', ')[0]}, .option_count = ${optArg.split(', ')[1]} },`;
+          });
+          const fArr = `${prefix}_${field}_fields`;
+          arrays.push(`static const cui_filter_field ${fArr}[] = {\n${defs.join('\n')}\n};`);
+          return wrap(`cui_filter_bar(ui, ${str(field)}, ${fArr}, ${flts.length}, ${ref}_masks, ${ref}_search, sizeof ${ref}_search)`, 'on_change');
+        }
+        case 'tree_table': {
+          const cols = parseColumns(p.columns);
+          const tree = parseTreeRows(p.rows, cols.length);
+          if (!cols.length || !tree.nodes.length) return `${pad}/* tree table "${field}": no columns or rows */\n`;
+          usesIcons = true;
+          fields.push(`    int ${field};`, `    cui_tree_node ${field}_nodes[${tree.nodes.length}];`);
+          const colArr = `${prefix}_${field}_columns`;
+          const colInit = (c) => `{ .title = ${str(c.title)}${c.points ? `, .width = ${num(c.points)}` : ''}${c.align ? `, .align = ${c.align}` : ''} }`;
+          arrays.push(`static const cui_grid_column ${colArr}[] = {\n${cols.map((c) => `    ${colInit(c)},`).join('\n')}\n};`);
+          const nodeInitArr = `${prefix}_${field}_init_nodes`;
+          const flagExpr = (f) => (f ? 'CUI_TREE_HAS_CHILDREN | CUI_TREE_OPEN' : '0');
+          arrays.push(`static const cui_tree_node ${nodeInitArr}[] = {\n${tree.nodes.map((nd) => `    { ${nd.parent}, ${nd.first_child}, ${nd.next_sibling}, ${flagExpr(nd.flags)} },`).join('\n')}\n};`);
+          const cellArr = `${prefix}_${field}_cells`;
+          arrays.push(`static const char *const ${cellArr}[${tree.cells.length}][${cols.length}] = {\n${tree.cells.map((r) => `    { ${r.map(str).join(', ')} },`).join('\n')}\n};`);
+          inits.push(`    s->${field} = -1;`, `    memcpy(s->${field}_nodes, ${nodeInitArr}, sizeof s->${field}_nodes);`);
+          const h = handlerCall(p, 'on_click');
+          const endLine = h ? `${pad}if (cui_tree_table_end(ui).activated >= 0) ${h}\n` : `${pad}cui_tree_table_end(ui);\n`;
+          const extraCells = cols.length > 1 ? `${pad}    for (int c = 1; c < ${cols.length}; c++) cui_data_grid_cell_text(ui, ${cellArr}[r][c]);\n` : '';
+          return `${pad}cui_tree_table_begin(ui, ${str(field)}, ${colArr}, ${cols.length}, ${ref}_nodes, ${tree.nodes.length}, .cursor = &${ref}${o});\n` +
+            `${pad}for (int r; (r = cui_tree_table_row(ui)) >= 0;) {\n` +
+            `${pad}    cui_tree_table_name(ui, ${cellArr}[r][0], (${ref}_nodes[r].flags & CUI_TREE_HAS_CHILDREN) ? CUI_ICON_FOLDER : CUI_ICON_FILE);\n` +
+            extraCells +
+            `${pad}}\n` + endLine;
+        }
+        case 'line_chart':
+        case 'bar_chart': {
+          const ser = parseSeries(p.series);
+          if (!ser.length) return `${pad}/* ${n.type} "${field}": no series */\n`;
+          const defs = ser.map((s, k) => {
+            const vArr = `${prefix}_${field}_s${k}`;
+            arrays.push(`static const float ${vArr}[] = { ${s.values.map(floatLit).join(', ')} };`);
+            return `    { .name = ${str(s.name)}, .values = ${vArr}, .count = ${s.values.length}${s.color ? `, .color = ${s.color}` : ''} },`;
+          });
+          const sArr = `${prefix}_${field}_series`;
+          arrays.push(`static const cui_series ${sArr}[] = {\n${defs.join('\n')}\n};`);
+          const lbls = parseCsv(p.labels, 64);
+          let lblOpt = '';
+          if (lbls.length) {
+            const lArr = `${prefix}_${field}_labels`;
+            arrays.push(`static const char *const ${lArr}[] = { ${lbls.map(str).join(', ')} };`);
+            lblOpt = `, .labels = ${lArr}, .label_count = ${lbls.length}`;
+          }
+          return `${pad}cui_${n.type}(ui, ${str(field)}, ${sArr}, ${ser.length}${o}${lblOpt});\n`;
+        }
+        case 'donut_chart': {
+          const its = parseVizItems(p.items);
+          if (!its.length) return `${pad}/* donut chart "${field}": no slices */\n`;
+          const vArr = `${prefix}_${field}_values`, lArr = `${prefix}_${field}_labels`;
+          arrays.push(`static const float ${vArr}[] = { ${its.map((x) => floatLit(x.value)).join(', ')} };`);
+          arrays.push(`static const char *const ${lArr}[] = { ${its.map((x) => str(x.label)).join(', ')} };`);
+          return `${pad}cui_donut_chart(ui, ${str(field)}, ${vArr}, ${lArr}, ${its.length}${o});\n`;
+        }
+        case 'sparkline': {
+          const vals = parseFloats(p.values, 64);
+          if (!vals.length) return `${pad}/* sparkline: no values */\n`;
+          const vArr = `${prefix}_${n.id}_values`;
+          arrays.push(`static const float ${vArr}[] = { ${vals.map(floatLit).join(', ')} };`);
+          return `${pad}cui_sparkline(ui, ${vArr}, ${vals.length}, ${size(p.width) || 'CUI_PX(120)'}, ${floatLit(p.height ?? 28)}, ${colorExpr(spec, 'color', p.color) || 'CUI_COLOR_ACCENT'});\n`;
+        }
+        case 'heatmap': {
+          const mat = parseMatrix(p.values);
+          if (!mat.rows || !mat.cols) return `${pad}/* heatmap "${field}": no values */\n`;
+          const vArr = `${prefix}_${field}_values`;
+          arrays.push(`static const float ${vArr}[] = { ${mat.values.map(floatLit).join(', ')} };`);
+          let extra = '';
+          const rLbls = parseCsv(p.row_labels, 16);
+          if (rLbls.length >= mat.rows) {
+            const arr = `${prefix}_${field}_rlabels`;
+            arrays.push(`static const char *const ${arr}[] = { ${rLbls.slice(0, mat.rows).map(str).join(', ')} };`);
+            extra += `, .row_labels = ${arr}`;
+          }
+          const cLbls = parseCsv(p.col_labels, 16);
+          if (cLbls.length >= mat.cols) {
+            const arr = `${prefix}_${field}_clabels`;
+            arrays.push(`static const char *const ${arr}[] = { ${cLbls.slice(0, mat.cols).map(str).join(', ')} };`);
+            extra += `, .col_labels = ${arr}`;
+          }
+          return wrap(`cui_heatmap(ui, ${str(field)}, ${vArr}, ${mat.rows}, ${mat.cols}${o}${extra})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'calendar_heatmap': {
+          const vals = parseFloats(p.values, 366);
+          if (!vals.length) return `${pad}/* calendar heatmap "${field}": no values */\n`;
+          const d = parseDate(p.start) || [2026, 1, 1];
+          const vArr = `${prefix}_${field}_values`;
+          arrays.push(`static const float ${vArr}[] = { ${vals.map(floatLit).join(', ')} };`);
+          return wrap(`cui_calendar_heatmap(ui, ${str(field)}, ((cui_date){ ${d.join(', ')} }), ${vArr}, ${vals.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'treemap':
+        case 'funnel':
+        case 'split_bar':
+        case 'waffle':
+        case 'bar_list':
+        case 'activity_rings': {
+          const its = parseVizItems(p.items);
+          if (!its.length) return `${pad}/* ${n.type} "${field}": no items */\n`;
+          const arr = `${prefix}_${field}_items`;
+          const one = (x) => `{ .label = ${str(x.label)}, .value = ${floatLit(x.value)}${x.color ? `, .color = ${x.color}` : ''} }`;
+          arrays.push(`static const cui_viz_item ${arr}[] = {\n${its.map((x) => `    ${one(x)},`).join('\n')}\n};`);
+          let extra = '';
+          if (n.type === 'treemap') {
+            fields.push(`    int ${field};`);
+            inits.push(`    s->${field} = -1;`);
+            extra = `, .selected = &${ref}`;
+          }
+          return wrap(`cui_${n.type}(ui, ${str(field)}, ${arr}, ${its.length}${o}${extra})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'radar_chart': {
+          const axes = parseCsv(p.axes, 16);
+          const ser = parseSeries(p.series);
+          if (axes.length < 3 || !ser.length) return `${pad}/* radar chart "${field}": need at least 3 axes and 1 series */\n`;
+          const aArr = `${prefix}_${field}_axes`;
+          arrays.push(`static const char *const ${aArr}[] = { ${axes.map(str).join(', ')} };`);
+          const defs = ser.map((s, k) => {
+            const vals = Array.from({ length: axes.length }, (_, j) => s.values[j] ?? 0);
+            const vArr = `${prefix}_${field}_s${k}`;
+            arrays.push(`static const float ${vArr}[] = { ${vals.map(floatLit).join(', ')} };`);
+            return `    { .name = ${str(s.name)}, .values = ${vArr}, .count = ${axes.length}${s.color ? `, .color = ${s.color}` : ''} },`;
+          });
+          const sArr = `${prefix}_${field}_series`;
+          arrays.push(`static const cui_series ${sArr}[] = {\n${defs.join('\n')}\n};`);
+          return wrap(`cui_radar_chart(ui, ${str(field)}, ${sArr}, ${ser.length}, ${aArr}, ${axes.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'sankey': {
+          const nds = lines(p.nodes);
+          const lnks = parseSankeyLinks(p.links, nds.length);
+          if (!nds.length || !lnks.length) return `${pad}/* sankey "${field}": need nodes and links */\n`;
+          const nArr = `${prefix}_${field}_nodes`, lArr = `${prefix}_${field}_links`;
+          arrays.push(`static const char *const ${nArr}[] = { ${nds.map(str).join(', ')} };`);
+          arrays.push(`static const cui_sankey_link ${lArr}[] = {\n${lnks.map((l) => `    { ${l.from}, ${l.to}, ${floatLit(l.value)} },`).join('\n')}\n};`);
+          return wrap(`cui_sankey(ui, ${str(field)}, ${nArr}, ${nds.length}, ${lArr}, ${lnks.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'scatter_chart': {
+          const ser = parseScatterSeries(p.series);
+          if (!ser.length) return `${pad}/* scatter chart "${field}": no series */\n`;
+          const defs = ser.map((s, k) => {
+            const pArr = `${prefix}_${field}_p${k}`;
+            arrays.push(`static const cui_vec2 ${pArr}[] = { ${s.points.map(([x, y]) => `{ ${floatLit(x)}, ${floatLit(y)} }`).join(', ')} };`);
+            let szPart = '';
+            if (s.sizes) {
+              const zArr = `${prefix}_${field}_z${k}`;
+              arrays.push(`static const float ${zArr}[] = { ${s.sizes.map(floatLit).join(', ')} };`);
+              szPart = `, .sizes = ${zArr}`;
+            }
+            return `    { .name = ${str(s.name)}, .points = ${pArr}${szPart}, .count = ${s.points.length}${s.color ? `, .color = ${s.color}` : ''} },`;
+          });
+          const sArr = `${prefix}_${field}_series`;
+          arrays.push(`static const cui_scatter_series ${sArr}[] = {\n${defs.join('\n')}\n};`);
+          return wrap(`cui_scatter_chart(ui, ${str(field)}, ${sArr}, ${ser.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'candlestick': {
+          const cnds = parseCandles(p.candles);
+          if (!cnds.length) return `${pad}/* candlestick "${field}": no candles */\n`;
+          const cArr = `${prefix}_${field}_candles`;
+          arrays.push(`static const cui_candle ${cArr}[] = {\n${cnds.map((c) => `    { ${floatLit(c.open)}, ${floatLit(c.high)}, ${floatLit(c.low)}, ${floatLit(c.close)}, ${floatLit(c.volume)} },`).join('\n')}\n};`);
+          let lblOpt = '';
+          if (cnds.some((c) => c.label)) {
+            const lArr = `${prefix}_${field}_labels`;
+            arrays.push(`static const char *const ${lArr}[] = { ${cnds.map((c) => str(c.label)).join(', ')} };`);
+            lblOpt = `, .labels = ${lArr}`;
+          }
+          return `${pad}cui_candlestick(ui, ${str(field)}, ${cArr}, ${cnds.length}${o}${lblOpt});\n`;
+        }
+        case 'dot_chart': {
+          const ser = parseSeries(p.series);
+          const count = ser.reduce((m, s) => Math.max(m, s.values.length), 0);
+          if (!ser.length || !count) return `${pad}/* dot chart "${field}": no series */\n`;
+          const defs = ser.map((s, k) => {
+            const vals = Array.from({ length: count }, (_, j) => s.values[j] ?? 0);
+            const vArr = `${prefix}_${field}_s${k}`;
+            arrays.push(`static const float ${vArr}[] = { ${vals.map(floatLit).join(', ')} };`);
+            return `    { .values = ${vArr}, .name = ${str(s.name)}${s.accent ? ', .accent = true' : ''} },`;
+          });
+          const sArr = `${prefix}_${field}_series`;
+          arrays.push(`static const cui_dot_series ${sArr}[] = {\n${defs.join('\n')}\n};`);
+          const call = `cui_dot_chart(ui, ${str(field)}, ${sArr}, ${ser.length}, ${count}${o})`;
+          const h = handlerCall(p, 'on_click');
+          return h ? `${pad}if (${call}.clicked) ${h}\n` : `${pad}${call};\n`;
+        }
+        case 'event_track': {
+          const vals = parseFloats(p.values, 32);
+          fields.push(`    double ${field}[32];`, `    int ${field}_count, ${field}_selected;`);
+          inits.push(`    s->${field}_selected = -1;`);
+          if (vals.length) {
+            inits.push(`    s->${field}_count = ${vals.length};`);
+            vals.forEach((v, k) => inits.push(`    s->${field}[${k}] = ${num(v)};`));
+          }
+          const call = `cui_event_track(ui, ${str(field)}, ${ref}, &${ref}_count, 32, ${num(p.min ?? 0)}, ${num(p.max ?? 24)}, .selected = &${ref}_selected${o})`;
+          const h = handlerCall(p, 'on_change');
+          return h ? `${pad}if (${call}.changed) ${h}\n` : `${pad}${call};\n`;
+        }
         case 'spinner': return `${pad}cui_spinner(ui, ${floatLit(p.size ?? 0)}${o});\n`;
         case 'skeleton': return `${pad}cui_skeleton(ui, ${size(p.width) || 'CUI_FIT'}, ${floatLit(p.height ?? 0)});\n`;
         case 'empty_state': return wrap(`cui_empty_state(ui, ${str(p.title || '')}${o})`, 'on_click');
@@ -545,6 +1210,303 @@
         case 'radial_gauge':
           return `${pad}cui_radial_gauge(ui, ${str(field)}, ${floatLit(p.value ?? 0)}, ${floatLit(p.min ?? 0)}, ${floatLit(p.max ?? 100)}${o});\n`;
         case 'readout': return `${pad}cui_readout(ui, ${str(p.label || '')}, ${str(p.value ?? '')}${o});\n`;
+        case 'theme_switcher':
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          return wrap(`cui_theme_switcher(ui, &${ref}, ${p.with_system === true ? 'true' : 'false'})`, 'on_change');
+        case 'theme_toggle': return wrap('cui_theme_toggle(ui)', 'on_click');
+        case 'reactions': {
+          const rx = parseReactions(p.items);
+          if (!rx.length) return `${pad}/* reactions "${field}": no items */\n`;
+          usesIcons = true;
+          fields.push(`    cui_reaction ${field}[${rx.length}];`);
+          const initArr = `${prefix}_${field}_init`;
+          arrays.push(`static const cui_reaction ${initArr}[] = {\n${rx.map((r) => `    { ${iconMacro(r.icon)}, ${r.count}, ${r.active ? 'true' : 'false'} },`).join('\n')}\n};`);
+          inits.push(`    memcpy(s->${field}, ${initArr}, sizeof s->${field});`);
+          return wrap(`cui_reactions(ui, ${str(field)}, ${ref}, ${rx.length})`, 'on_change', (c) => `${c} >= 0`);
+        }
+        case 'speed_dial': {
+          const acts = parseSpeedActions(p.actions);
+          if (!acts.length) return `${pad}/* speed dial "${field}": no actions */\n`;
+          usesIcons = true;
+          const arr = `${prefix}_${field}_actions`;
+          arrays.push(`static const cui_speed_action ${arr}[] = {\n${acts.map((a) => `    { ${iconMacro(a.icon)}, ${str(a.label)} },`).join('\n')}\n};`);
+          return wrap(`cui_speed_dial(ui, ${str(field)}, ${arr}, ${acts.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'control_tile':
+          fields.push(`    bool ${field};`);
+          if (p.value === true) inits.push(`    s->${field} = true;`);
+          return wrap(`cui_control_tile(ui, ${str(p.label || '')}, &${ref}${o})`, 'on_change');
+        case 'range_calendar': {
+          fields.push(`    cui_date_range ${field};`);
+          const a = parseDate(p.start), b = parseDate(p.end), d = (x) => (x ? `{ ${x.join(', ')} }` : '{ 0, 0, 0 }');
+          if (a || b) inits.push(`    s->${field} = (cui_date_range){ ${d(a)}, ${d(b)} };`);
+          return wrap(`cui_range_calendar(ui, ${str(field)}, &${ref}, ${whole(p.months, 1)})`, 'on_change');
+        }
+        case 'time_dial': {
+          fields.push(`    int ${field}_hour, ${field}_minute;`);
+          const t = parseTime(p.value);
+          if (t && t[0]) inits.push(`    s->${field}_hour = ${t[0]};`);
+          if (t && t[1]) inits.push(`    s->${field}_minute = ${t[1]};`);
+          return wrap(`cui_time_dial(ui, ${str(field)}, &${ref}_hour, &${ref}_minute, ${floatLit(p.size ?? 0)})`, 'on_change');
+        }
+        case 'histogram_slider': {
+          const bins = parseFloats(p.bins, 64);
+          if (!bins.length) return `${pad}/* histogram slider "${field}": no bins */\n`;
+          fields.push(`    float ${field}_low, ${field}_high;`);
+          if (Number(p.low)) inits.push(`    s->${field}_low = ${floatLit(p.low)};`);
+          if (Number(p.high)) inits.push(`    s->${field}_high = ${floatLit(p.high)};`);
+          const bArr = `${prefix}_${field}_bins`;
+          arrays.push(`static const float ${bArr}[] = { ${bins.map(floatLit).join(', ')} };`);
+          return wrap(`cui_histogram_slider(ui, ${str(p.label || '')}, ${bArr}, ${bins.length}, &${ref}_low, &${ref}_high, ${floatLit(p.min ?? 0)}, ${floatLit(p.max ?? 100)}${o})`, 'on_change');
+        }
+        case 'level_meter': {
+          const lvls = parseFloats(p.levels, 8);
+          if (!lvls.length) return `${pad}/* level meter "${field}": no levels */\n`;
+          const lArr = `${prefix}_${field}_levels`;
+          arrays.push(`static const float ${lArr}[] = { ${lvls.map(floatLit).join(', ')} };`);
+          return `${pad}cui_level_meter(ui, ${str(field)}, ${lArr}, ${lvls.length}${o});\n`;
+        }
+        case 'emoji_picker': return wrap(`cui_emoji_picker(ui, ${str(field)}${o})`, 'on_click', (c) => `${c} != NULL`);
+        case 'dropzone': return wrap(`cui_dropzone(ui, ${str(field)}${o})`, 'on_click', (c) => `${c} != 0`);
+        case 'avatar_upload':
+          fields.push(`    cui_texture ${field};`);
+          return wrap(`cui_avatar_upload(ui, ${str(field)}, ${str(p.name || '')}, &${ref}, ${floatLit(p.size ?? 0)})`, 'on_change', (c) => `${c} != 0`);
+        case 'signature_pad': return wrap(`cui_signature_pad(ui, ${str(field)}${o})`, 'on_change');
+        case 'checklist': {
+          const steps = parseChecklist(p.steps);
+          if (!steps.length) return `${pad}/* checklist "${field}": no steps */\n`;
+          fields.push(`    cui_check_step ${field}[${steps.length}];`);
+          const initArr = `${prefix}_${field}_init`;
+          const one = (st) => `{ .title = ${str(st.title)}${st.description ? `, .description = ${str(st.description)}` : ''}` +
+            `${st.action ? `, .action = ${str(st.action)}` : ''}${st.done ? ', .done = true' : ''} }`;
+          arrays.push(`static const cui_check_step ${initArr}[] = {\n${steps.map((st) => `    ${one(st)},`).join('\n')}\n};`);
+          inits.push(`    memcpy(s->${field}, ${initArr}, sizeof s->${field});`);
+          return wrap(`cui_checklist(ui, ${str(field)}, ${ref}, ${steps.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'palette_strip': {
+          const cols = parseHexList(p.colors);
+          if (!cols.length) return `${pad}/* palette strip "${field}": no colors */\n`;
+          fields.push(`    cui_color ${field}[${cols.length}];`, `    bool ${field}_locked[${cols.length}];`, `    uint32_t ${field}_seed;`);
+          const initArr = `${prefix}_${field}_init`;
+          arrays.push(`static const cui_color ${initArr}[] = { ${cols.map((c) => `{ ${c.join(', ')}, 255 }`).join(', ')} };`);
+          inits.push(`    memcpy(s->${field}, ${initArr}, sizeof s->${field});`, `    s->${field}_seed = 7u;`);
+          return wrap(`cui_palette_strip(ui, ${str(p.label || '')}, ${ref}, ${ref}_locked, ${cols.length}, .seed = &${ref}_seed${o})`, 'on_change', (c) => `${c} != 0`);
+        }
+        case 'option_action':
+          usesIcons = true;
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          return wrap(`cui_option_action(ui, ${str(p.label || '')}, ${itemsArg()}, &${ref}, ${iconMacro(p.icon || 'download')}${o})`, 'on_click', (c) => `${c} & CUI_WELL_ACTION`);
+        case 'code_block': return `${pad}cui_code_block(ui, ${str(field)}, ${str(p.code || '')}${o});\n`;
+        case 'json_view': return `${pad}cui_json_view(ui, ${str(field)}, ${str(p.json || '')}${o});\n`;
+        case 'markdown': return `${pad}cui_markdown(ui, ${str(field)}, ${str(p.text || '')}${o});\n`;
+        case 'code_editor': {
+          fields.push(`    char ${field}[4096];`);
+          if (p.value) { usesText = true; inits.push(`    snprintf(s->${field}, sizeof s->${field}, "%s", ${str(p.value)});`); }
+          const call = `cui_code_editor(ui, ${str(field)}, ${ref}, sizeof ${ref}${o})`;
+          const h = handlerCall(p, 'on_change');
+          return h ? `${pad}if (${call}.changed) ${h}\n` : `${pad}${call};\n`;
+        }
+        case 'diff_view':
+          fields.push(`    int ${field};`);
+          inits.push(`    s->${field} = -1;`);
+          return `${pad}cui_diff_view(ui, ${str(field)}, ${str(p.old_text || '')}, ${str(p.new_text || '')}, .current = &${ref}${o});\n`;
+        case 'presence': {
+          const us = parsePresence(p.users);
+          if (!us.length) return `${pad}/* presence "${field}": no users */\n`;
+          const arr = `${prefix}_${field}_users`;
+          const one = (u) => `{ .name = ${str(u.name)}${u.color ? `, .color = ${u.color}` : ''}${u.idle ? ', .idle = true' : ''} }`;
+          arrays.push(`static const cui_presence_user ${arr}[] = {\n${us.map((u) => `    ${one(u)},`).join('\n')}\n};`);
+          return `${pad}cui_presence(ui, ${str(field)}, ${arr}, ${us.length}, ${whole(p.max_visible, 0)}, ${floatLit(p.size ?? 0)});\n`;
+        }
+        case 'ticker': {
+          const ts = parseTicker(p.items);
+          if (!ts.length) return `${pad}/* ticker "${field}": no items */\n`;
+          const arr = `${prefix}_${field}_items`;
+          const one = (t) => `{ .label = ${str(t.label)}${t.value ? `, .value = ${str(t.value)}` : ''}${t.delta ? `, .delta = ${floatLit(t.delta)}` : ''} }`;
+          arrays.push(`static const cui_ticker_item ${arr}[] = {\n${ts.map((t) => `    ${one(t)},`).join('\n')}\n};`);
+          return `${pad}cui_ticker(ui, ${str(field)}, ${arr}, ${ts.length}${o});\n`;
+        }
+        case 'dot_display': return `${pad}cui_dot_display(ui, ${str(p.text || '')}${o});\n`;
+        case 'number_roll':
+        case 'typewriter':
+        case 'text_reveal': return `${pad}cui_${n.type}(ui, ${str(field)}, ${str(p.text || '')}${o});\n`;
+        case 'word_rotate': return `${pad}cui_word_rotate(ui, ${str(field)}, ${itemsArg()}, ${floatLit(p.interval ?? 2)}${o});\n`;
+        // ---- Package 5: AI & Chat, Planning, Media
+        case 'chat_divider': return `${pad}cui_chat_divider(ui, ${str(p.label || '')});\n`;
+        case 'chat_message': return `${pad}cui_chat_message(ui, ${str(p.text || '')}${o});\n`;
+        case 'typing_indicator': return `${pad}cui_typing_indicator(ui, ${str(p.name || '')});\n`;
+        case 'comment':
+          fields.push(`    int ${field}_likes;`, `    bool ${field}_liked;`);
+          if (Number(p.likes)) inits.push(`    s->${field}_likes = ${whole(p.likes)};`);
+          if (p.liked === true) inits.push(`    s->${field}_liked = true;`);
+          return wrap(`cui_comment(ui, ${str(field)}, ${str(p.author || '')}, ${str(p.text || '')}, .likes = &${ref}_likes, .liked = &${ref}_liked${o})`, 'on_click', (c) => `${c} != 0`);
+        case 'tool_call': return `${pad}cui_tool_call(ui, ${str(field)}, ${str(p.name || '')}${o});\n`;
+        case 'agent_plan': {
+          const steps = parsePlanSteps(p.steps);
+          if (!steps.length) return `${pad}/* agent plan "${field}": no steps */\n`;
+          const arr = `${prefix}_${field}_steps`;
+          const one = (st) => `{ .title = ${str(st.title)}${st.detail ? `, .detail = ${str(st.detail)}` : ''}, .status = ${st.status} }`;
+          arrays.push(`static const cui_plan_step ${arr}[] = {\n${steps.map((st) => `    ${one(st)},`).join('\n')}\n};`);
+          return wrap(`cui_agent_plan(ui, ${str(field)}, ${arr}, ${steps.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'agent_status': return `${pad}cui_agent_status(ui, ${str(p.text || '')}${o});\n`;
+        case 'citation':
+          return wrap(`cui_citation(ui, ${whole(p.number, 1)}, &(cui_source){ .title = ${p.title ? str(p.title) : 'NULL'}, .url = ${str(p.url || '')}, .snippet = ${p.snippet ? str(p.snippet) : 'NULL'} })`, 'on_click');
+        case 'source_list': {
+          const srcs = parseSources(p.sources);
+          if (!srcs.length) return `${pad}/* source list "${field}": no sources */\n`;
+          const arr = `${prefix}_${field}_sources`;
+          const one = (sc) => `{ .title = ${sc.title ? str(sc.title) : 'NULL'}, .url = ${str(sc.url)}${sc.snippet ? `, .snippet = ${str(sc.snippet)}` : ''} }`;
+          arrays.push(`static const cui_source ${arr}[] = {\n${srcs.map((sc) => `    ${one(sc)},`).join('\n')}\n};`);
+          return wrap(`cui_source_list(ui, ${str(field)}, ${arr}, ${srcs.length})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'context_meter': {
+          const pts = parseVizItems(p.parts);
+          let extra = '';
+          if (pts.length) {
+            const arr = `${prefix}_${field}_parts`;
+            const one = (x) => `{ .label = ${str(x.label)}, .value = ${floatLit(x.value)}${x.color ? `, .color = ${x.color}` : ''} }`;
+            arrays.push(`static const cui_viz_item ${arr}[] = {\n${pts.map((x) => `    ${one(x)},`).join('\n')}\n};`);
+            extra = `, .parts = ${arr}, .part_count = ${pts.length}`;
+          }
+          return `${pad}cui_context_meter(ui, ${str(field)}, ${floatLit(p.used ?? 0)}, ${floatLit(p.limit ?? 128000)}${o}${extra});\n`;
+        }
+        case 'response_actions':
+          fields.push(`    int ${field};`);
+          return wrap(`cui_response_actions(ui, ${str(field)}, .vote = &${ref}${o})`, 'on_click', (c) => `${c} != 0`);
+        case 'prompt_suggestions': {
+          const its = parsePrompts(p.items);
+          if (!its.length) return `${pad}/* prompt suggestions "${field}": no items */\n`;
+          if (its.some((x) => x.icon)) usesIcons = true;
+          const arr = `${prefix}_${field}_items`;
+          const one = (x) => `{ .icon = ${x.icon ? iconMacro(x.icon) : 'NULL'}, .title = ${str(x.title)}${x.detail ? `, .detail = ${str(x.detail)}` : ''} }`;
+          arrays.push(`static const cui_prompt_suggestion ${arr}[] = {\n${its.map((x) => `    ${one(x)},`).join('\n')}\n};`);
+          return wrap(`cui_prompt_suggestions(ui, ${str(field)}, ${arr}, ${its.length}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'model_picker': {
+          const ms = parseModels(p.models);
+          if (!ms.length) return `${pad}/* model picker "${field}": no models */\n`;
+          if (ms.some((x) => x.icon)) usesIcons = true;
+          fields.push(`    int ${field};`);
+          initNumber(whole);
+          const arr = `${prefix}_${field}_models`;
+          const one = (x) => `{ .name = ${str(x.name)}${x.detail ? `, .detail = ${str(x.detail)}` : ''}${x.badge ? `, .badge = ${str(x.badge)}` : ''}${x.icon ? `, .icon = ${iconMacro(x.icon)}` : ''} }`;
+          arrays.push(`static const cui_model ${arr}[] = {\n${ms.map((x) => `    ${one(x)},`).join('\n')}\n};`);
+          return wrap(`cui_model_picker(ui, ${str(field)}, ${arr}, ${ms.length}, &${ref}${o})`, 'on_change');
+        }
+        case 'chat_composer':
+          fields.push(`    char ${field}[${TEXT_CAP}];`);
+          if (p.value) { usesText = true; inits.push(`    snprintf(s->${field}, sizeof s->${field}, "%s", ${str(p.value)});`); }
+          return wrap(`cui_chat_composer(ui, ${str(field)}, ${ref}, sizeof ${ref}${o})`, 'on_submit', (c) => `${c} & CUI_COMPOSER_SEND`);
+        case 'voice_orb': {
+          const st = spec.props.find((x) => x.key === 'state').options.find((x) => x[0] === p.state) || ['idle', 'CUI_VOICE_IDLE'];
+          return wrap(`cui_voice_orb(ui, ${str(field)}, ${st[1]}, ${floatLit(p.level ?? 0)}${o})`, 'on_click');
+        }
+        case 'voice_wave': {
+          const lvls = parseFloats(p.levels, 128);
+          if (!lvls.length) return `${pad}/* voice wave "${field}": no levels */\n`;
+          const lArr = `${prefix}_${field}_levels`;
+          arrays.push(`static const float ${lArr}[] = { ${lvls.map(floatLit).join(', ')} };`);
+          let extra = '';
+          if (p.seekable === true) {
+            fields.push(`    float ${field};`);
+            initNumber(floatLit);
+            extra = `, .progress = &${ref}`;
+          }
+          return wrap(`cui_voice_wave(ui, ${str(field)}, ${lArr}, ${lvls.length}${o}${extra})`, 'on_change');
+        }
+        case 'voice_note': {
+          const lvls = parseFloats(p.levels, 128);
+          if (!lvls.length) return `${pad}/* voice note "${field}": no levels */\n`;
+          const lArr = `${prefix}_${field}_levels`;
+          arrays.push(`static const float ${lArr}[] = { ${lvls.map(floatLit).join(', ')} };`);
+          fields.push(`    cui_voice_note ${field};`);
+          inits.push(`    s->${field} = (cui_voice_note){ .levels = ${lArr}, .count = ${lvls.length}, .position = ${floatLit(p.position ?? 0)}, .duration = ${floatLit(p.duration ?? 15)}, .speed = 1.0f };`);
+          return wrap(`cui_voice_note(ui, ${str(field)}, &${ref}${o})`, 'on_click', (c) => `${c} != 0`);
+        }
+        case 'voice_session': {
+          const lvls = parseFloats(p.levels, 128);
+          const st = spec.props.find((x) => x.key === 'state').options.find((x) => x[0] === p.state) || ['idle', 'CUI_VOICE_IDLE'];
+          fields.push(`    bool ${field};`);
+          if (p.value === true) inits.push(`    s->${field} = true;`);
+          let arg = 'NULL, 0';
+          if (lvls.length) {
+            const lArr = `${prefix}_${field}_levels`;
+            arrays.push(`static const float ${lArr}[] = { ${lvls.map(floatLit).join(', ')} };`);
+            arg = `${lArr}, ${lvls.length}`;
+          }
+          return wrap(`cui_voice_session(ui, ${str(field)}, ${st[1]}, ${arg}, .muted = &${ref}${o})`, 'on_click', (c) => `${c} != 0`);
+        }
+        case 'week_calendar': {
+          const evs = parseWeekEvents(p.events);
+          const sd = parseDate(p.start) || [2026, 11, 23];
+          let arg = 'NULL, 0';
+          if (evs.length) {
+            fields.push(`    cui_cal_event ${field}[${evs.length}];`);
+            const initArr = `${prefix}_${field}_init`;
+            const one = (e) => `{ .title = ${str(e.title)}${e.detail ? `, .detail = ${str(e.detail)}` : ''}, .day = ${e.day}, .start = ${floatLit(e.start)}, .end = ${floatLit(e.end)}${e.tone ? `, .tone = ${e.tone}` : ''} }`;
+            arrays.push(`static const cui_cal_event ${initArr}[] = {\n${evs.map((e) => `    ${one(e)},`).join('\n')}\n};`);
+            inits.push(`    memcpy(s->${field}, ${initArr}, sizeof s->${field});`);
+            arg = `${ref}, ${evs.length}`;
+          }
+          return wrap(`cui_week_calendar(ui, ${str(field)}, ((cui_date){ ${sd.join(', ')} }), ${arg}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'month_calendar': {
+          const evs = parseMonthEvents(p.events);
+          const md = parseDate(p.month) || [2026, 11, 1];
+          const td = parseDate(p.today);
+          fields.push(`    cui_date ${field}, ${field}_selected;`);
+          inits.push(`    s->${field} = (cui_date){ ${md.join(', ')} };`);
+          let arg = 'NULL, 0';
+          if (evs.length) {
+            const arr = `${prefix}_${field}_events`;
+            const one = (e) => `{ .title = ${str(e.title)}, .start = { ${e.start.join(', ')} }, .end = { ${e.end.join(', ')} }${e.time ? `, .time = ${floatLit(e.time)}` : ''}${e.allDay ? ', .all_day = true' : ''}${e.tone ? `, .tone = ${e.tone}` : ''} }`;
+            arrays.push(`static const cui_month_event ${arr}[] = {\n${evs.map((e) => `    ${one(e)},`).join('\n')}\n};`);
+            arg = `${arr}, ${evs.length}`;
+          }
+          const todayOpt = td ? `, .today = ((cui_date){ ${td.join(', ')} })` : '';
+          const call = `cui_month_calendar(ui, ${str(field)}, &${ref}, ${arg}, .selected = &${ref}_selected${todayOpt}${o})`;
+          const h = handlerCall(p, 'on_click');
+          return h ? `${pad}if (${call}.event >= 0) ${h}\n` : `${pad}${call};\n`;
+        }
+        case 'gantt': {
+          const tks = parseGanttTasks(p.tasks);
+          if (!tks.length) return `${pad}/* gantt "${field}": no tasks */\n`;
+          const od = parseDate(p.origin) || [2026, 11, 1];
+          fields.push(`    cui_gantt_task ${field}[${tks.length}];`);
+          const initArr = `${prefix}_${field}_init`;
+          const one = (t) => `{ .name = ${str(t.name)}${t.owner ? `, .owner = ${str(t.owner)}` : ''}, .start = ${t.start}, .end = ${t.end}, .progress = ${floatLit(t.progress)}${t.tone ? `, .tone = ${t.tone}` : ''}, .depends_on = ${t.dependsOn} }`;
+          arrays.push(`static const cui_gantt_task ${initArr}[] = {\n${tks.map((t) => `    ${one(t)},`).join('\n')}\n};`);
+          inits.push(`    memcpy(s->${field}, ${initArr}, sizeof s->${field});`);
+          return wrap(`cui_gantt(ui, ${str(field)}, ${ref}, ${tks.length}, ((cui_date){ ${od.join(', ')} }), ${whole(p.days, 21)}${o})`, 'on_click', (c) => `${c} >= 0`);
+        }
+        case 'waveform': {
+          const pks = parseFloats(p.peaks, 128);
+          if (!pks.length) return `${pad}/* waveform "${field}": no peaks */\n`;
+          fields.push(`    float ${field};`);
+          initNumber(floatLit);
+          const pArr = `${prefix}_${field}_peaks`;
+          arrays.push(`static const float ${pArr}[] = { ${pks.map(floatLit).join(', ')} };`);
+          return wrap(`cui_waveform(ui, ${str(field)}, ${pArr}, ${pks.length}, &${ref}${o})`, 'on_change');
+        }
+        case 'now_playing': {
+          fields.push(`    cui_now_playing ${field};`);
+          const col = colorExpr(spec, 'art_color', p.art_color);
+          inits.push(`    s->${field} = (cui_now_playing){ .title = ${str(p.title || '')}, .artist = ${str(p.artist || '')}${col ? `, .art_color = ${col}` : ''}, .position = ${floatLit(p.position ?? 0)}, .duration = ${floatLit(p.duration ?? 180)}, .playing = ${p.playing === true ? 'true' : 'false'} };`);
+          return wrap(`cui_now_playing(ui, ${str(field)}, &${ref}${o})`, 'on_click', (c) => `${c} != 0`);
+        }
+        case 'image_compare':
+          fields.push(`    cui_texture ${field}_before, ${field}_after;`, `    float ${field}_pos;`);
+          inits.push(`    s->${field}_pos = ${floatLit(p.value ?? 0.5)};`);
+          return wrap(`cui_image_compare(ui, ${str(field)}, ${ref}_before, ${ref}_after, &${ref}_pos${o})`, 'on_change');
+        case 'image_viewer':
+          fields.push(`    cui_texture ${field}_tex;`, `    cui_image_view ${field}_view;`);
+          return `${pad}cui_image_viewer(ui, ${str(field)}, ${ref}_tex, ${whole(p.image_w, 640)}, ${whole(p.image_h, 400)}, &${ref}_view${o});\n`;
+        case 'cropper':
+          fields.push(`    cui_texture ${field}_tex;`, `    cui_rect ${field}_crop;`);
+          return wrap(`cui_cropper(ui, ${str(field)}, ${ref}_tex, ${whole(p.image_w, 640)}, ${whole(p.image_h, 400)}, &${ref}_crop${o})`, 'on_change');
         case 'progress': return `${pad}cui_progress(ui, ${floatLit(p.value ?? 0)}${o});\n`;
         case 'badge': return `${pad}cui_badge(ui, ${str(p.text || '')}${o});\n`;
         case 'alert': return `${pad}cui_alert(ui, ${str(p.title || '')}${o});\n`;
@@ -589,5 +1551,5 @@
     };
   }
 
-  return { generate, resolveNames, ident, isIdent, newDocument, walk, parseColumns, parseRows, parseHex, parseChoices, parseSpark, parseIndexes, parseTime };
+  return { generate, resolveNames, ident, isIdent, newDocument, walk, parseColumns, parseRows, parseHex, parseChoices, parseCommands, parseMeterParts, parseDocTabs, parseTabBar, parseFilters, parseTreeRows, parseSpark, parseIndexes, parseTime };
 });
