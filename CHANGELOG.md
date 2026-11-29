@@ -2,9 +2,10 @@
 
 All notable changes to **CUI Visual Designer** are documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-11-29
 
 ### Added
+- General Availability release (preview status removed).
 - Full coverage of **271 CUI components** across **20 palette groups** (`Layout`, `Overlays`, `Text`, `Controls`, `Actions`, `Inputs`, `Dials`, `Navigation`, `App Chrome`, `Data`, `Charts`, `Code`, `AI & Chat`, `Planning`, `Media`, `Tool Panels`, `Dev Tools`, `Canvas`, `Feedback`, `Display`).
 - Palette search and filter bar (`/` or `Ctrl+K` / `Cmd+K`, multi-token matching across title, C type, group, and notes, group dropdown, Fold/Expand All toggle, `↑`/`↓`/`Enter`/`Esc` keyboard workflow).
 - One-click **Copy .h / Copy .c / Copy all** buttons and an **All / Selected** scope toggle in the *C code* tab to inspect and copy C code for either the whole document or just the selected component.

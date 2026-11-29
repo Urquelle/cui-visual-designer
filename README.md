@@ -1,37 +1,39 @@
-# CUI Designer for VS Code (prototype)
+# CUI Visual Designer for VS Code
 
-Put a CUI interface together with the mouse and get the C code that builds it.
-A design is a `*.cui.json` file. VS Code opens it in the designer, and saving
-it writes `<name>.ui.h` and `<name>.ui.c` next to it.
+Build [CUI](https://github.com/yappologistic/CUI) interfaces visually with drag and drop, a real WebAssembly live preview, and instant C99 code generation. A design is a `*.cui.json` file: VS Code opens it in the visual designer, and saving writes `<name>.ui.h` and `<name>.ui.c` next to it.
 
-This is an experimental prototype. It covers the layout containers and the most
-common components, not all of CUI. It is maintained in
-[Urquelle/cui-visual-designer](https://github.com/Urquelle/cui-visual-designer)
-for [yappologistic/CUI](https://github.com/yappologistic/CUI)
-(originally proposed in [yappologistic/CUI#139](https://github.com/yappologistic/CUI/issues/139)).
+Maintained in [Urquelle/cui-visual-designer](https://github.com/Urquelle/cui-visual-designer) for [yappologistic/CUI](https://github.com/yappologistic/CUI) (originally proposed in [yappologistic/CUI#139](https://github.com/yappologistic/CUI/issues/139)).
 
 ![The designer with a login form: the palette, the live preview with the selected button, and its properties](docs/designer-login.png)
 
 ## What it does
 
-- **Palette**: 93 kinds in eleven groups. A click on a group's heading folds it. Drag a component onto the preview, or click it to add it after the selection.
-  - *Layout*: column, row and grid (with a theme background, border and radius), scroll area, accordion, split view (the first child is the first pane), card, expandable card, separator, spacer.
-  - *Overlays*: dialog, dialog footer (the dialog's button row) and sheet. A dialog shows in the designer while it or something in it is selected; in *Try it* and in the app it opens when its state field is true. A button, icon button or link opens or closes one with its *Opens* and *Closes* properties.
-  - *Text*: heading, text, link, key cap, icon, expandable text (with *Show more*), shimmer text, gradient text.
-  - *Controls*: button, icon button, checkbox, switch, slider, text field, text area, select (with *Searchable*, a combobox), segmented control, tabs, radio group, search, number field, chip, rating, range slider, date picker, color picker, tag input, one-time code, radio cards (choices are lines like `Team | Up to ten people | users | Popular`), button group (a container for buttons), copy button, hold button.
-  - *Actions*: split button (its state field says which part was clicked: 0 the main part, 1 + i menu item i), toggle group (the items that are on are numbers like `0, 2`; an icon per item with *Icons only*), confirm button (a second click confirms), status button (its state field is a `cui_status` the app sets to busy, success or error).
-  - *Inputs*: inline edit, scrub field, money field, shortcut recorder, multi-select, date range, time picker (two fields, `_hour` and `_minute`), wheel picker.
-  - *Dials*: knob, fader, ruler slider, ratio slider, step slider (with a name for each stop), gradient slider (hue, temperature or opacity), aspect ratio picker, seed field (with a lock).
-  - *Navigation*: nav section, nav item, breadcrumb, pagination, stepper.
-  - *Data*: table and data grid (the grid builds only its visible rows). Columns are lines like `Size, 90, right` (a title, then a width and an alignment); rows are lines of cells between `|`. With *Data* set to *code*, the generated header declares two functions that give the rows, and the preview keeps showing the sample rows.
-  - *Feedback*: progress, progress ring, badge, alert, spinner, skeleton, empty state, password strength (it rates a text field you pick, live in *Try it*), banner (its state field says whether it shows), countdown, status spinner, loader, status tag.
-  - *Display*: avatar, list item, meter, metric (with a change and a sparkline), timeline item, counter, radial gauge, readout.
-  - The kinds after *Controls* come from [More components](https://github.com/yappologistic/CUI/blob/master/docs/components-more.md): those whose options the designer can set without data from your code.
-- **Panels**: the palette, the outline and the properties sit in columns beside the preview. Drag the lines between them to change widths and heights (a double-click on a column's line gives its default width). Drag a panel by its header (the dots, for the properties) to another place in a column, to a column's edge for a new column there, or to the outer quarter of the preview for a new column on that side. VS Code keeps the layout and the folded groups for every design.
-- **Preview**: the real library compiled to WebAssembly and drawn by its software renderer. *Fit* zooms a large design out to the editor's size; the other zoom levels are fixed. It is not an imitation: what you see is what the generated code draws (see [Checks](#checks)). In **Design** mode you select, drag and move. In **Try it** mode the preview takes the mouse and keyboard like the app, and the status line names the event handler that a click or change would call.
-- **Outline** and **properties**: every option from the component's options struct, edited in place. <kbd>Del</kbd> deletes, <kbd>Alt+↑/↓</kbd> moves, <kbd>Ctrl+D</kbd> duplicates, <kbd>Esc</kbd> selects the parent. *Wrap in row* and *Wrap in column* put a container around the selection.
-- **Undo, redo, save** come from VS Code: the designer edits the JSON text. *Reopen Editor With… → Text Editor* shows the JSON itself.
-- **C code**: the *C code* tab shows it live, *Generate C* (or saving, or *CUI: Generate C Code*) writes it to disk.
+- **Full CUI Palette (271 components across 20 groups):** Search instantly by name, C type, group, or description with <kbd>/</kbd> or <kbd>Ctrl+K</kbd> (<kbd>Cmd+K</kbd>), narrow by group dropdown, collapse/expand all groups, navigate matches with <kbd>↑</kbd>/<kbd>↓</kbd> and insert with <kbd>Enter</kbd> — or drag and click directly onto the preview.
+  - **Layout (12):** `column`, `row`, `grid`, `scroll`, `accordion`, `split`, `reorder_list`, `spotlight`, `card`, `separator`, `spacer`, `expandable_card`
+  - **Overlays (15):** `dialog`, `dialog_footer`, `sheet`, `popover`, `confirm_popover`, `hover_card`, `menu`, `context_menu`, `menu_item`, `menu_label`, `menu_separator`, `command_palette`, `toast`, `tooltip`, `veil`
+  - **Text (12):** `heading`, `text`, `link`, `kbd`, `icon`, `expandable_text`, `shimmer_text`, `gradient_text`, `number_roll`, `typewriter`, `text_reveal`, `word_rotate`
+  - **Controls (26):** `button`, `icon_button`, `checkbox`, `switch`, `slider`, `input`, `textarea`, `select`, `segmented`, `tabs`, `radio_group`, `search`, `number`, `chip`, `rating`, `range_slider`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `otp`, `radio_cards`, `button_group`, `copy_button`, `hold_button`, `control_tile`
+  - **Actions (10):** `split_button`, `toggle_group`, `confirm_button`, `status_button`, `theme_switcher`, `theme_toggle`, `reactions`, `speed_dial`, `user_menu`, `swipe_item`
+  - **Inputs (14):** `inline_edit`, `scrub`, `money`, `shortcut_recorder`, `multi_select`, `date_range`, `time_picker`, `wheel_picker`, `range_calendar`, `time_dial`, `emoji_picker`, `dropzone`, `avatar_upload`, `signature_pad`
+  - **Dials (12):** `knob`, `fader`, `ruler_slider`, `ratio_slider`, `step_slider`, `gradient_slider`, `aspect_picker`, `seed_field`, `histogram_slider`, `level_meter`, `palette_strip`, `option_action`
+  - **Navigation (7):** `nav_section`, `nav_item`, `breadcrumb`, `pagination`, `stepper`, `path_bar`, `tab_bar`
+  - **App Chrome (22):** `title_bar`, `menu_bar`, `menu_bar_menu`, `toolbar`, `toolbar_group`, `toolbar_button`, `toolbar_primary`, `toolbar_radio`, `toolbar_cycle`, `toolbar_separator`, `toolbar_spacer`, `doc_tabs`, `status_bar`, `status_bar_text`, `status_bar_item`, `status_bar_progress`, `status_bar_spacer`, `dock`, `dock_item`, `dock_separator`, `dockspace`, `dock_panel`
+  - **Data (5):** `tree`, `table`, `data_grid`, `tree_table`, `filter_bar`
+  - **Charts (18):** `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `heatmap`, `calendar_heatmap`, `treemap`, `radar_chart`, `funnel`, `split_bar`, `waffle`, `sankey`, `bar_list`, `activity_rings`, `scatter_chart`, `candlestick`, `dot_chart`, `event_track`
+  - **Code (5):** `code_block`, `json_view`, `markdown`, `code_editor`, `diff_view`
+  - **AI & Chat (19):** `chat_divider`, `chat_message`, `typing_indicator`, `comment`, `reasoning`, `tool_call`, `agent_plan`, `agent_status`, `citation`, `source_list`, `context_meter`, `response_actions`, `prompt_suggestions`, `model_picker`, `chat_composer`, `voice_orb`, `voice_wave`, `voice_note`, `voice_session`
+  - **Planning (6):** `kanban`, `kanban_column`, `kanban_card`, `week_calendar`, `month_calendar`, `gantt`
+  - **Media (8):** `carousel`, `carousel_slide`, `card_stack`, `waveform`, `now_playing`, `image_compare`, `image_viewer`, `cropper`
+  - **Tool Panels (19):** `inspector`, `inspector_group`, `prop_float`, `prop_int`, `prop_text`, `prop_bool`, `prop_enum`, `prop_color`, `prop_vec`, `log_view`, `terminal`, `hex_view`, `flame_graph`, `curve_editor`, `gradient_editor`, `timeline_editor`, `kv_editor`, `file_browser`, `file_picker`
+  - **Dev Tools (20):** `problems`, `pipeline`, `query_builder`, `schedule_picker`, `keymap`, `commit_graph`, `graph_view`, `waterfall`, `trace_view`, `regex_tester`, `test_explorer`, `stack_trace`, `request_bar`, `response_status`, `uptime`, `time_histogram`, `coverage`, `blame`, `feature_flags`, `api_explorer`
+  - **Canvas (11):** `node_editor`, `node_card`, `board`, `board_item`, `format_bar`, `result_card`, `selection_bar`, `live_cursors`, `presence_pill`, `selection_ring`, `canvas_controls`
+  - **Feedback (15):** `progress`, `badge`, `alert`, `spinner`, `skeleton`, `skeleton_group`, `checklist`, `password_strength`, `progress_ring`, `empty_state`, `banner`, `countdown`, `status_spinner`, `loader`, `status_tag`
+  - **Display (15):** `avatar`, `avatar_group`, `image`, `gauge`, `pattern_meter`, `list_item`, `metric`, `timeline_item`, `meter`, `counter`, `radial_gauge`, `readout`, `presence`, `ticker`, `dot_display`
+- **Dockable panels:** Palette, outline, and inspector sit in resizable, reorderable columns beside the preview. Drag column splitters to resize (double-click resets to default width) and drag panel headers to move or dock panels. VS Code persists your panel layout, folded groups, and C code scope across designs.
+- **Byte-for-byte WebAssembly preview:** Runs the real CUI library compiled to WebAssembly with its software renderer. Switch between **Design** mode (select, drag, reorder) and **Try it** mode (live interaction with real keyboard/mouse input and event reporting). Every sample is verified for **0 differing bytes** between the live preview and the compiled generated C code.
+- **Outline & Properties:** Edit every component option in place. <kbd>Del</kbd> deletes, <kbd>Alt+↑/↓</kbd> reorders, <kbd>Ctrl+D</kbd> duplicates, <kbd>Esc</kbd> selects the parent. *Wrap in row* and *Wrap in column* wrap any selection. Buttons and links can wire *Opens* and *Closes* to dialogs, sheets, popovers, command palettes, file pickers, toasts, and veils.
+- **Live C code tab:** Inspect generated C99 live with an **All | Selected** toggle (view either the full `.ui.h`/`.ui.c` files or just the selected component's state, static data, init, and build snippet) and one-click **Copy .h / Copy .c / Copy all** buttons. Saving or clicking *Generate C* (or *CUI: Generate C Code*) writes `<name>.ui.h` and `<name>.ui.c` to disk.
+- **Undo, redo, save & JSON Schema:** Designs are plain JSON (`*.cui.json`) with built-in VS Code schema validation and autocompletion (`schemas/cui.schema.json`), full VS Code undo/redo, and *Reopen Editor With… → Text Editor*.
 
 ![A larger design: a split view with navigation, a scroll area, an accordion with a grid of fields, a stepper and pagination](docs/designer-workspace.png)
 
@@ -39,11 +41,9 @@ for [yappologistic/CUI](https://github.com/yappologistic/CUI)
 
 ![The panels moved: the components alone on the left, the outline above the properties on the right, some palette groups folded](docs/designer-panels.png)
 
-![A sign-up form with the newer kinds: password strength, a one-time code, tags, a combobox, a color, radio cards, a button group, copy and hold buttons, metrics, a progress ring and a timeline](docs/designer-signup.png)
+![A sign-up form with password strength, a one-time code, tags, a combobox, a color picker, radio cards, a button group, copy and hold buttons, metrics, a progress ring and a timeline](docs/designer-signup.png)
 
-![Kinds from More components: a banner, a toggle group, confirm and split buttons, a multi-select, a date range, money and time fields, a wheel, knobs and a fader, the creative sliders, a gauge, a counter, a countdown and an expandable card](docs/designer-studio.png)
-
-The images show the webview in a browser (`test/serve.js`), where it looks as it does in VS Code's dark theme.
+![Studio layout with a banner, toggle group, confirm and split buttons, multi-select, date range, money and time fields, wheel, knobs, fader, creative sliders, gauge, counter, countdown and expandable card](docs/designer-studio.png)
 
 ## The generated code
 
@@ -76,18 +76,19 @@ int main(void) {
 }
 ```
 
-A control's state field is its *State field* property, or a name made from its
-label. An event handler is called when its *On click*, *On change* or
-*On Enter* property names a function. A dialog's state field says whether it is
-open; a button with *Opens* sets it. A table's state field is its selected row
-(-1 for none). For a table whose *Data* is *code*, the header also declares
+A control's state field is its *State field* property, or an identifier derived from its label. An event handler is called when *On click*, *On change*, or *On Enter* names a C function. For tables whose *Data* is set to *code*, the generated header also declares:
 
 ```c
 int team_file_rows(team_ui *s);                                 /* how many rows */
 const char *team_file_cell(team_ui *s, int row, int column);   /* the text of one cell */
 ```
 
-Do not edit the generated files: the next save overwrites them.
+Do not edit the generated `.ui.h` / `.ui.c` files directly — the next save overwrites them.
+
+## Samples
+
+The `samples/` folder includes 12 complete designs exercising all 271 components:
+`login`, `settings`, `signup`, `studio`, `team`, `workspace`, `overlays`, `ide`, `charts`, `showcase`, `ai-media`, and `devtools`.
 
 ## Build and run
 
@@ -98,51 +99,47 @@ npm run build                    # builds media/designer.wasm and media/runtime.
 code --extensionDevelopmentPath="$PWD" samples
 ```
 
-To install it in your own VS Code, package it after `npm run build` and install the file:
+To package and install locally:
 
 ```sh
 npm run package
-code --install-extension cui-visual-designer-0.3.0.vsix
+code --install-extension cui-visual-designer-1.0.0.vsix
 ```
 
-To publish a new version automatically to the VS Code Marketplace, bump `version`
-in `package.json`, push to GitHub, and create the matching tag `v<version>` (requires
-the `VSCE_PAT` repository secret; see `docs/ci-cd.md`).
+To publish a release automatically to the VS Code Marketplace, bump `version` in `package.json`, push to GitHub, and create the matching tag `v<version>` (requires the `VSCE_PAT` repository secret; see `docs/ci-cd.md`).
 
-Then open a `*.cui.json` file, or run *CUI: New Design* from the command palette or
-the explorer's context menu on a folder. To work on the webview without VS Code,
-`node test/serve.js` serves it at http://localhost:8790/ with a stand-in
-for the VS Code API (`?design=samples/settings.cui.json` loads another design).
+To work on the webview without VS Code, `node test/serve.js` serves it at http://localhost:8790/ with a stand-in for the VS Code API (`?design=samples/devtools.cui.json` loads another design).
 
 ## How it works
 
 | File | What it is |
 |---|---|
-| `native/designer.c` | The preview's interpreter: the webview sends the tree in (`dsg_add`, `dsg_set`) and it builds it with the real components every frame, and reports each node's rectangle for selection and drop targets. Linked with `web/host/web_host.c`, like the documentation site's modules. |
-| `media/components.js` | The components, their properties and the C option each property sets. The palette, the property panel and the code generator read it. |
-| `media/codegen.js` | The C generator. It runs in the extension (on save) and in the webview (the *C code* tab). |
-| `media/designer.js` | The webview: palette, outline, overlay, drag and drop, property panel and input for *Try it*. |
-| `media/layout.js` | The panels' columns: the splitters and moving a panel by its header. |
-| `extension.js` | The custom editor for `*.cui.json`, the commands, and writing the C files on save. |
+| `native/designer.c` | The WebAssembly preview interpreter: receives the component tree (`dsg_add`, `dsg_set`), builds every frame using the real CUI library, and reports node rectangles for selection and drag-and-drop. |
+| `media/components.js` | Metadata for all 271 components, their properties, defaults, and C option mappings. |
+| `media/palette.js` | Pure search, relevance ranking, and group filtering for the component palette. |
+| `media/codegen.js` | C99 code generator (`generate` for full `.ui.h`/`.ui.c` files and `generateNode` for selected-component snippets). |
+| `media/designer.js` | The webview editor: palette, outline, stage overlay, drag and drop, property panel, C code view, and *Try it* input. |
+| `media/layout.js` | Dockable columns, splitters, and drag-by-header panel docking. |
+| `schemas/cui.schema.json` | JSON Schema for `*.cui.json` validation and IntelliSense in VS Code. |
+| `extension.js` | VS Code custom editor provider for `*.cui.json`, commands, and generate-on-save. |
 
-`native/designer.c` and `media/codegen.js` make the same calls with the same
-options. A change to one needs the same change to the other, and the fidelity
-check below catches a mismatch.
+`native/designer.c` and `media/codegen.js` make the same CUI calls with the same options; `test/parity.test.js` and `test/fidelity.mjs` enforce 1:1 parity continuously in CI.
 
 ## Checks
 
 ```sh
 npm test
 # or individually:
-node test/codegen.test.js          # the generated C of every sample compiles (clang -Wall -Wextra -Werror)
-node test/fidelity.mjs             # every sample's generated C, compiled to wasm, draws byte for byte what the preview draws
-node test/extension.test.js        # the extension against a stand-in for the vscode API
-node test/smoke.mjs                # the preview module builds a tree and reports rectangles
+node test/parity.test.js           # 1:1 JS <-> C <-> JSON schema parity, valid icons, 100% sample coverage
+node test/codegen.test.js          # every sample's generated C compiles (clang -Wall -Wextra -Werror) + generateNode tests
+node test/fidelity.mjs             # every sample's generated C, compiled to wasm, matches the live preview byte for byte
+node test/palette.test.js          # palette search, ranking, group filter, and webview markup tests
+node test/extension.test.js        # extension activation, webview HTML/CSP, edits both ways, generate on save, layout prefs
+node test/smoke.mjs                # preview module builds a tree, reports rectangles, and renders pixels
 ```
 
-## Not done yet
+## Scope & limitations
 
-- The rest of CUI's components, most of them fed by data from your code: trees, tree tables, charts, kanban boards, calendars, popovers, menus, toasts, toolbars, images, code and log views, the developer tool panels and the rest.
-- Tables show text only: no components in cells, no sortable headers, no editable cells, and no checkbox selection in the data grid.
-- Dynamic text (a label that shows a value from the state), lists built from data, and showing parts of the UI only under a condition.
-- Reading hand-written C back into a design. The generator writes in one direction.
+- Code generation is one-way (`*.cui.json` → `.ui.h` / `.ui.c`); hand-written C is not parsed back into JSON.
+- Dynamic data-bound expressions, runtime loops, and conditional UI visibility live in your own C code alongside the generated layout.
+- Tables and data grids render text cells directly from the designer (custom cell widgets, sorting, and inline cell editing are implemented in your C callbacks when *Data* is set to *code*).

@@ -6,7 +6,7 @@ Dieses Repository nutzt GitHub Actions unter `https://github.com/Urquelle/cui-vi
 
 | Workflow | Datei | Auslöser | Aufgaben |
 |---|---|---|---|
-| **CI** | `.github/workflows/ci.yml` | Push (alle Branches, ohne `v*`-Tags), Pull Requests, manuell | Installiert `clang`/`lld`/`llvm` + Node 22, cached `build/cui` per `cui.json`, führt `npm run build`, `npm test` (alle 4 Suites inkl. Pixel-Fidelity) und `vsce package` aus und lädt die `.vsix` als Artefakt hoch. |
+| **CI** | `.github/workflows/ci.yml` | Push (alle Branches, ohne `v*`-Tags), Pull Requests, manuell | Installiert `clang`/`lld`/`llvm` + Node 22, cached `build/cui` per `cui.json`, führt `npm run build`, `npm test` (alle 6 Suites inkl. Parität & Pixel-Fidelity) und `vsce package` aus und lädt die `.vsix` als Artefakt hoch. |
 | **Release & Publish** | `.github/workflows/release.yml` | Tag-Push `v*` (z. B. `v0.3.1`), manuell (`dry_run`-Option) | Prüft Übereinstimmung zwischen Tag und `package.json`-Version, baut, testet, paketiert `.vsix` mit Commit-gepinnten Screenshot-URLs, veröffentlicht im VS Code Marketplace (`vsce publish --packagePath`) und erstellt das passende GitHub Release inkl. `.vsix`-Anhang. |
 
 ## Einmalige Einrichtung in GitHub

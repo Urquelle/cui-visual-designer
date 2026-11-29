@@ -1,8 +1,8 @@
 {
   "name": "cui-visual-designer",
   "displayName": "CUI Visual Designer",
-  "description": "Unofficial preview: put CUI interfaces together with the mouse and generate the C code that builds them.",
-  "version": "0.3.0",
+  "description": "Visual UI designer for CUI: build CUI interfaces with drag and drop, live WebAssembly preview, and instant C99 code generation.",
+  "version": "1.0.0",
   "publisher": "urquelle",
   "license": "MIT",
   "icon": "icon.png",
@@ -20,7 +20,6 @@
     "immediate-mode",
     "wasm"
   ],
-  "preview": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/Urquelle/cui-visual-designer.git"
