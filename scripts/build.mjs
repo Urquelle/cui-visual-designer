@@ -15,7 +15,7 @@ import {
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { ensureCuiDir, REPO_ROOT } from './cui.js';
+import { API_JSON_PATH, ensureCuiDir, exportCuiApi, readCuiApi, REPO_ROOT } from './cui.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -65,13 +65,11 @@ async function runPool(tasks, concurrency) {
   await Promise.all(workers);
 }
 
-function generateIconsInc(iconsHeaderPath, outPath) {
-  const header = readFileSync(iconsHeaderPath, 'utf8');
-  const lines = [];
-  for (const line of header.split(/\r?\n/)) {
-    const m = /^#define CUI_ICON_([A-Z0-9_]+) /.exec(line);
-    if (m) lines.push(`{ "${m[1].toLowerCase()}", CUI_ICON_${m[1]} },`);
-  }
+function generateIconsInc(icons, outPath) {
+  const lines = icons.map((icon) => {
+    const shortName = icon.name.replace(/^CUI_ICON_/, '').toLowerCase();
+    return `{ "${shortName}", ${icon.name} },`;
+  });
   const next = lines.join('\n') + '\n';
   if (!existsSync(outPath) || readFileSync(outPath, 'utf8') !== next) {
     writeFileSync(outPath, next, 'utf8');
@@ -88,15 +86,19 @@ async function main() {
   // Reset object directory whenever the CUI source location changes or --clean is requested.
   const sourceStampPath = path.join(OBJ, '.cui-source');
   const prevSource = existsSync(sourceStampPath) ? readFileSync(sourceStampPath, 'utf8').trim() : '';
-  if (CLEAN || prevSource !== cuiDir) {
+  const sourceChanged = CLEAN || prevSource !== cuiDir;
+  if (sourceChanged) {
     rmSync(OBJ, { recursive: true, force: true });
   }
   mkdirSync(OBJ, { recursive: true });
   writeFileSync(sourceStampPath, `${cuiDir}\n`, 'utf8');
 
+  const apiPath = exportCuiApi(cuiDir, API_JSON_PATH, { force: sourceChanged });
+  const api = readCuiApi(apiPath);
+
   const iconsHeaderPath = path.join(cuiDir, 'include/cui/cui_icons.h');
   const iconsIncPath = path.join(OUT, 'dsg_icons.inc');
-  generateIconsInc(iconsHeaderPath, iconsIncPath);
+  generateIconsInc(api.icons, iconsIncPath);
 
   const cflags = [
     '--target=wasm32',

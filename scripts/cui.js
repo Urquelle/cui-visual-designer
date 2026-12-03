@@ -6,11 +6,13 @@
 
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } = require('node:fs');
+const { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(REPO_ROOT, 'cui.json');
+const API_JSON_PATH = path.join(REPO_ROOT, 'build', 'cui-api.json');
+const EXPECTED_API_SCHEMA_VERSION = 1;
 
 function readCuiManifest() {
   const data = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
@@ -21,13 +23,82 @@ function readCuiManifest() {
 }
 
 function validateCuiDir(dir, sourceLabel) {
-  const required = ['include/cui/cui.h', 'include/cui/cui_icons.h', 'src/cui_internal.h', 'web/host/web_host.h'];
+  const required = [
+    'include/cui/cui.h',
+    'include/cui/cui_icons.h',
+    'src/cui_internal.h',
+    'web/host/web_host.h',
+    'tools/export_api.py',
+  ];
   for (const rel of required) {
     if (!existsSync(path.join(dir, rel))) {
       throw new Error(`Invalid CUI directory (${sourceLabel}): missing ${rel} in ${dir}`);
     }
   }
   return dir;
+}
+
+function resolvePython() {
+  const candidates = process.env.PYTHON ? [process.env.PYTHON] : ['python3', 'python'];
+  for (const bin of candidates) {
+    try {
+      const out = execFileSync(bin, ['-c', 'import sys; print(sys.version_info[:2] >= (3, 8))'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+      if (out === 'True') return bin;
+    } catch {
+      // try next candidate
+    }
+  }
+  throw new Error('Python 3.8+ is required to run CUI tools/export_api.py (set PYTHON to override).');
+}
+
+function exportCuiApi(cuiDir = resolveCuiDir(), outPath = API_JSON_PATH, { force = false } = {}) {
+  const script = path.join(cuiDir, 'tools', 'export_api.py');
+  const inputs = [
+    script,
+    path.join(cuiDir, 'web', 'tools', 'gen_catalog.py'),
+    path.join(cuiDir, 'CMakeLists.txt'),
+    path.join(cuiDir, 'include', 'cui', 'cui.h'),
+    path.join(cuiDir, 'include', 'cui', 'cui_app.h'),
+    path.join(cuiDir, 'include', 'cui', 'cui_render.h'),
+    path.join(cuiDir, 'include', 'cui', 'cui_icons.h'),
+    path.join(cuiDir, 'docs', 'components.md'),
+    path.join(cuiDir, 'docs', 'components-more.md'),
+    path.join(cuiDir, 'docs', 'icons.md'),
+  ];
+
+  let stale = force || !existsSync(outPath);
+  if (!stale) {
+    const outMtime = statSync(outPath).mtimeMs;
+    for (const file of inputs) {
+      if (existsSync(file) && statSync(file).mtimeMs > outMtime) {
+        stale = true;
+        break;
+      }
+    }
+  }
+
+  if (stale) {
+    mkdirSync(path.dirname(outPath), { recursive: true });
+    const python = resolvePython();
+    execFileSync(python, [script, '-o', outPath], { stdio: 'inherit' });
+  }
+  return outPath;
+}
+
+function readCuiApi(apiPath = API_JSON_PATH) {
+  if (!existsSync(apiPath)) {
+    throw new Error(`CUI API metadata not found at ${apiPath}. Run "npm run build" first.`);
+  }
+  const api = JSON.parse(readFileSync(apiPath, 'utf8'));
+  if (api.schema_version !== EXPECTED_API_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported cui-api.json schema_version ${api.schema_version} (expected ${EXPECTED_API_SCHEMA_VERSION})`
+    );
+  }
+  return api;
 }
 
 function getCachedCuiDir(manifest = readCuiManifest()) {
@@ -106,10 +177,14 @@ async function ensureCuiDir() {
 
 module.exports = {
   REPO_ROOT,
+  API_JSON_PATH,
+  EXPECTED_API_SCHEMA_VERSION,
   readCuiManifest,
   getCachedCuiDir,
   resolveCuiDir,
   ensureCuiDir,
+  exportCuiApi,
+  readCuiApi,
 };
 
 if (require.main === module) {

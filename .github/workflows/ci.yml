@@ -37,6 +37,7 @@ jobs:
       - name: Print toolchain versions
         run: |
           node --version
+          python3 --version
           clang --version
           wasm-ld --version
 

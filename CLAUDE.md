@@ -60,7 +60,7 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ## Build & Test
 
-Requires Node.js, `clang` (`wasm32` target), `wasm-ld`, and `tar`. The pinned CUI source from `cui.json` is fetched automatically into `build/cui/` (override with `CUI_DIR=/path/to/CUI`).
+Requires Node.js, Python 3.8+ (for CUI's `tools/export_api.py`), `clang` (`wasm32` target), `wasm-ld`, and `tar`. The pinned CUI source from `cui.json` is fetched automatically into `build/cui/` (override with `CUI_DIR=/path/to/CUI`).
 
 ```sh
 npm run build      # fetch pinned CUI (if needed) and build media/designer.wasm + media/runtime.js
