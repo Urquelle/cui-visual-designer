@@ -92,7 +92,7 @@ The `samples/` folder includes 12 complete designs exercising all 271 components
 
 ## Build and run
 
-Needs Node.js, `clang` with the `wasm32` target, `wasm-ld`, and `tar`. On the first build, the pinned revision of [yappologistic/CUI](https://github.com/yappologistic/CUI) from `cui.json` is fetched into `build/cui/` automatically (set `CUI_DIR=/path/to/CUI` to build against a local checkout instead):
+Needs Node.js, Python 3.8+, `clang` with the `wasm32` target, `wasm-ld`, and `tar`. On the first build, the pinned revision of [yappologistic/CUI](https://github.com/yappologistic/CUI) from `cui.json` is fetched into `build/cui/` automatically (set `CUI_DIR=/path/to/CUI` to build against a local checkout instead):
 
 ```sh
 npm run build                    # builds media/designer.wasm and media/runtime.js
@@ -103,7 +103,7 @@ To package and install locally:
 
 ```sh
 npm run package
-code --install-extension cui-visual-designer-1.1.0.vsix
+code --install-extension cui-visual-designer-1.2.0.vsix
 ```
 
 To publish a release automatically to the VS Code Marketplace, bump `version` in `package.json`, push to GitHub, and create the matching tag `v<version>` (requires the `VSCE_PAT` repository secret; see `docs/ci-cd.md`).

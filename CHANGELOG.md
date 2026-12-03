@@ -4,6 +4,8 @@ All notable changes to **CUI Visual Designer** are documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
 ### Changed
 - **CUI `cui-api.json` integration & upstream bump:** Bumped pinned CUI to `bca8c1d` (includes `tools/export_api.py` v1), replaced manual `cui_icons.h` / `cui.h` regex parsing in `scripts/build.mjs` and `test/parity.test.js` with `build/cui-api.json`, and expanded `test/parity.test.js` to validate all 271 component option fields, typed enums, accents, icons, colors, doc coverage, and CUI call symbols against `cui-api.json`.
 - **Release workflow resilience & notes:** GitHub Releases now use the matching version section from `CHANGELOG.md` (`scripts/release-notes.js`) as release notes and still run when `Publish to VS Code Marketplace` fails (as long as build, tests, and VSIX packaging succeeded).
